@@ -158,6 +158,11 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .bar-drag-clone{position:fixed;z-index:50;margin:0;pointer-events:none;opacity:.95;
   border-color:var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.55);transform:scale(1.04) rotate(-1deg)}
 .bar-drag-clone .bar-clear{display:none}
+.bar-grip{position:absolute;top:6px;right:10px;color:var(--muted);font-size:15px;
+  line-height:1;opacity:.55;pointer-events:none}
+.drag-hint{display:flex;align-items:center;gap:6px;margin:-14px 0 18px;
+  color:var(--muted);font-size:12.5px}
+.drag-hint-grip{font-size:15px;line-height:1;opacity:.7}
 
 /* Editor: diagram with insert / clear icon buttons on its right */
 .editor-diagram-wrap{display:flex;align-items:flex-start;gap:10px}
@@ -211,19 +216,22 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .feedback-close{position:absolute;top:12px;right:12px;width:38px;height:38px;padding:0;
   display:grid;place-items:center;border-radius:10px;font-size:16px}
 
-/* Share prompt: small card, bottom centre, shown once after ~3 min */
-.share-prompt{position:fixed;z-index:65;left:50%;bottom:18px;transform:translateX(-50%);
-  width:min(460px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:10px;
-  padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;
-  box-shadow:0 18px 44px rgba(0,0,0,.55);animation:share-prompt-in .35s ease}
+/* Share prompt: big card in the centre, shown once after ~3 min.
+   Deliberately hard to miss; the dimmed backdrop blocks the page
+   until it is shared or closed (✕ / Escape). */
+.share-prompt{position:fixed;z-index:65;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(520px,calc(100vw - 32px));display:grid;justify-items:center;gap:16px;
+  padding:36px 28px 30px;background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.65);animation:share-prompt-in .35s ease}
+.share-prompt::before{content:"";position:fixed;inset:0;z-index:-1;background:rgba(4,6,10,.68)}
 .share-prompt[hidden]{display:none}
-@keyframes share-prompt-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-.share-prompt-heart{color:#ff5c7a;font-size:18px;line-height:1}
-.share-prompt-text{flex:1;min-width:180px;margin:0;font-size:14px}
-.share-prompt-share{border-radius:999px;padding:8px 18px}
-.share-prompt-close{width:34px;height:34px;padding:0;display:grid;place-items:center;
-  border-radius:999px;font-size:14px;color:var(--muted)}
-.share-prompt-choices{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+@keyframes share-prompt-in{from{opacity:0;transform:translate(-50%,-46%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.share-prompt-heart{color:#ff5c7a;font-size:44px;line-height:1}
+.share-prompt-text{margin:0;font-size:23px;font-weight:800;line-height:1.55}
+.share-prompt-share{border-radius:999px;padding:13px 44px;font-size:17px;font-weight:800}
+.share-prompt-close{position:absolute;top:12px;right:12px;width:38px;height:38px;padding:0;
+  display:grid;place-items:center;border-radius:10px;font-size:16px;color:var(--muted)}
+.share-prompt-choices{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}
 .share-prompt-choices[hidden]{display:none}
 .share-prompt-choices button{border-radius:999px;padding:7px 14px;font-size:13px}
 
@@ -659,6 +667,7 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
       </div>
     </div>
     <div id="barGrid" class="bar-grid" aria-label="Bars"></div>
+    <p class="drag-hint"><span class="drag-hint-grip" aria-hidden="true">⠿</span> <span data-i18n="dragHint">Long-press a bar to drag and reorder</span></p>
     <div class="pad-actions">
       <div class="playback-controls">
         <button id="clearBtn" type="button" data-i18n="clear">Clear</button>
@@ -1807,7 +1816,7 @@ const I18N = {
     copyLink: "Copy link", linkCopied: "Link copied.",
     sharePrompt: "Love it? Share it — it makes the developer's day.",
     shareText: "GAR CHORD LAB — every guitar voicing, any shape named, save your progressions. By GAR STUDIO.",
-    whimsy: "Whimsy", tapToAdd: "+ Tap to add a chord",
+    whimsy: "Whimsy", dragHint: "Long-press a bar to drag and reorder", tapToAdd: "+ Tap to add a chord",
     pickChord: "Pick a chord for bar {n}", pickChordHint: "Tap a chord to hear it. When you like it, put it in the bar.",
     diatonic: "In this key",
   },
@@ -1852,7 +1861,7 @@ const I18N = {
     copyLink: "リンクをコピー", linkCopied: "リンクをコピーした。",
     sharePrompt: "気に入ったらシェアしてね！開発者が喜ぶよ",
     shareText: "GAR CHORD LAB — 指板表の全ての押さえ方、見つけた形に名前を、進行は保存できる。開発：GAR STUDIO。",
-    whimsy: "気まぐれ", tapToAdd: "+ タップしてコードを追加",
+    whimsy: "気まぐれ", dragHint: "小節を長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
     pickChord: "{n}小節目に入れるコードを選ぶ", pickChordHint: "コードをタップすると音が鳴る。気に入ったら小節に入れてね。",
     diatonic: "このキーのコード",
   },
@@ -1897,7 +1906,7 @@ const I18N = {
     copyLink: "複製連結", linkCopied: "連結已複製。",
     sharePrompt: "喜歡的話分享一下吧！開發者會很開心",
     shareText: "GAR CHORD LAB — 指板上的每種按法，任何形狀都有名字，和弦進行可以儲存。由 GAR STUDIO 開發。",
-    whimsy: "隨心", tapToAdd: "+ 點按加入和弦",
+    whimsy: "隨心", dragHint: "長按小節即可拖曳重新排序", tapToAdd: "+ 點按加入和弦",
     pickChord: "選擇放入第 {n} 小節的和弦", pickChordHint: "點按和弦可以試聽，喜歡就放入小節。",
     diatonic: "這個調的和弦",
   },
@@ -1905,6 +1914,13 @@ const I18N = {
 
 
 const $ = (id) => document.getElementById(id);
+// Every popup opens scrolled to its top, whatever position it was
+// left in last time.
+function scrollPopupTop(el) {
+  if (!el) return;
+  el.scrollTop = 0;
+  requestAnimationFrame(() => { el.scrollTop = 0; });
+}
 const store = {
   get(key, fallback) {
     try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
@@ -2620,6 +2636,7 @@ function renderBars() {
          data-bar="${i}" role="button" tabindex="0"
          aria-label="${i + 1}: ${slot ? chordName(slot) : t("empty")}">
       <span class="bar-num">${i + 1}</span>
+      <span class="bar-grip" aria-hidden="true">⠿</span>
       <span class="bar-diagram">${diagram}</span>
       <span class="bar-chord">${slot ? chordName(slot) + (slot.bassName && slot.bassPc !== slot.rootPc ? "/" + slot.bassName : "") : t("empty")}</span>
       <span class="bar-notation">${slot ? toneNamesOf(slot) : t("tapToAdd")}</span>
@@ -2838,6 +2855,7 @@ function closeBarPicker() {
 function openBarPicker(index) {
   barPickerBar = index;
   renderBarPicker();
+  scrollPopupTop($("barPicker"));
 }
 function renderBarPicker() {
   if (barPickerBar === null) return;
@@ -2857,12 +2875,7 @@ function renderBarPicker() {
       aria-label="${t("close")}" title="${t("close")}">✕</button>
     <h3 id="barPickerTitle">${t("pickChord").replace("{n}", String(barPickerBar + 1))}</h3>
     <p class="note">${t("pickChordHint")}</p>
-    <p class="picker-label">${t("diatonic")}</p>
-    <div class="chip-row">
-      ${chords.map((c, i) => `<button data-picker-dia="${i}"
-        aria-pressed="${chordName(c.spec) === chordName(spec)}">${DEGREE[c.degree]} ${chordName(c.spec)}</button>`).join("")}
-    </div>
-    <p class="picker-label" style="margin-top:14px">${t("root")} = ${t("key")}</p>
+    <p class="picker-label">${t("root")} = ${t("key")}</p>
     <div class="chip-row">
       ${ROOTS.map((r) => `<button data-picker-root="${r.pc}"
         aria-pressed="${r.pc === compose.rootPc}">${r.name}</button>`).join("")}
@@ -2882,6 +2895,11 @@ function renderBarPicker() {
         <p class="notation">${piano ? toneNamesOf(spec) : fretNotation(frets)}</p>
         <button type="button" class="primary bar-picker-put" data-picker-put="1">${t("putInBar")}</button>
       </div>
+    </div>
+    <p class="picker-label" style="margin-top:18px">${t("diatonic")}</p>
+    <div class="chip-row">
+      ${chords.map((c, i) => `<button data-picker-dia="${i}"
+        aria-pressed="${chordName(c.spec) === chordName(spec)}">${DEGREE[c.degree]} ${chordName(c.spec)}</button>`).join("")}
     </div>`;
   const hear = () => playFrets(frets, instruments.compose, spec, piano ? midis : null);
   box.querySelector("[data-picker-close]").addEventListener("click", closeBarPicker);
@@ -3145,6 +3163,7 @@ function setSaveOpen(open) {
   $("saveBackdrop").hidden = !open;
   if (open) {
     $("saveStatus").textContent = "";
+    scrollPopupTop($("saveDialog"));
     $("saveName").focus();
   }
 }
@@ -3261,6 +3280,7 @@ function openChordDetail(chord, variant = "base", tab = "chords", focusInversion
   chordsState.tab = tab;
   chordsState.focusInversions = focusInversions;
   renderChordDetail();
+  scrollPopupTop($("chordDetail"));
 }
 function closeChordDetail() {
   chordsState.detail = null;
@@ -3384,10 +3404,6 @@ function renderChordDetail() {
         addFromPopup(b, invSpec, v ? v.frets : null, null);
       }
     }));
-  if (chordsState.focusInversions) {
-    const target = box.querySelector("#detailInversions");
-    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
-  }
   const addBtn = box.querySelector("[data-add-detail]");
   if (addBtn) addBtn.addEventListener("click", () =>
     addFromPopup(addBtn, spec, null, piano ? pianoMidisForSpec(spec) : null));
@@ -3589,6 +3605,7 @@ function openHintDetail(hintIndex) {
         </div>`;
       }).join("")}
     </div>`;
+  scrollPopupTop(box);
   box.querySelector("[data-close-hint]").addEventListener("click", closeHintDetail);
   const hear = (i) => {
     const spec = chords[i].spec;
@@ -4047,6 +4064,7 @@ function setCommunityOpen(open) {
   $("communityModal").hidden = !open;
   $("communityBackdrop").hidden = !open;
   if (open) {
+    scrollPopupTop($("communityModal"));
     $("communityChoices").hidden = true;
     $("communityStatus").textContent = "";
     $("communityClose").focus();
@@ -4090,7 +4108,7 @@ document.addEventListener("keydown", (e) => {
 function setFeedbackOpen(open) {
   $("panel-feedback").hidden = !open;
   $("feedbackBackdrop").hidden = !open;
-  if (open) { track("feedback_open", {}); $("fbMessage").focus(); }
+  if (open) { track("feedback_open", {}); scrollPopupTop($("panel-feedback")); $("fbMessage").focus(); }
 }
 $("feedbackOpen").addEventListener("click", () => setFeedbackOpen(true));
 $("analyticsToggle").addEventListener("click", () => {
@@ -4178,6 +4196,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-21-share-and-popups", date: "2026-12-21", title: "シェアのお願いとポップアップを見やすくしました",
+    body: "シェアのお願いが画面の真ん中に出るようになりました。ポップアップは開いた時に一番上から表示されます。コード選択ではこのキーのコードを下へ移し、スケッチの小節は長押しで入れ替えできることを表示しました。" },
   { id: "2026-12-20-someones-chords", date: "2026-12-20", title: "進行ヒントと誰かのコード進行を追加しました",
     body: "進行ヒントが4パターンになり、度数で見られるようになりました。ヒーローのGawをタップすると、開発中の誰かのコード進行が見られます。意見箱の種別も選びやすくなりました。" },
   { id: "2026-12-20-6tab", date: "2026-12-20", title: "検索タブと指板表を追加しました",
@@ -4210,6 +4230,7 @@ function initNews() {
           <div class="news-body">${escapeHtml(n.body)}</div>
         </div>`).join("");
       panel.hidden = false;
+      scrollPopupTop(panel);
       btn.setAttribute("aria-expanded", "true");
       store.set("gar-news-read", NEWS_ITEMS.map((n) => n.id));
       renderNewsBadge();
