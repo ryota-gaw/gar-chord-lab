@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAR CHORD LAB — Chord Progression, Guitar TAB &amp; Fretboard Chord Finder</title>
+<meta name="description" content="GAR CHORD LAB by GAR STUDIO: a fretboard chord finder and chord progression sketchpad. See every guitar voicing and TAB shape, name any chord by fretboard, and play back your コード進行. For composers, producers and guitarists.">
+<meta name="keywords" content="chord progression, guitar TAB, fretboard, chord finder by fretboard, tritone substitution guitar, add9 guitar, コード進行, 裏コード 押さえ方, コード 逆引き 指板, add9 ギター">
+<meta name="author" content="GAR STUDIO">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://garchordlab.com/">
+<meta property="og:site_name" content="GAR CHORD LAB">
+<meta property="og:title" content="GAR CHORD LAB — Chord Progression, Guitar TAB &amp; Fretboard Chord Finder">
+<meta property="og:description" content="Every voicing on the fretboard. Any shape, named. Chord progressions that play back. By GAR STUDIO.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://garchordlab.com/">
+<meta property="og:image" content="https://garchordlab.com/og-image.svg">
+<meta property="og:image:alt" content="GAR CHORD LAB by GAR STUDIO">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GAR CHORD LAB — Chord Progression, Guitar TAB &amp; Fretboard Chord Finder">
+<meta name="twitter:description" content="Every voicing on the fretboard. Any shape, named. Chord progressions that play back. By GAR STUDIO.">
+<meta name="twitter:image" content="https://garchordlab.com/og-image.svg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"GAR CHORD LAB","applicationCategory":"MusicApplication","operatingSystem":"Web","author":{"@type":"Organization","name":"GAR STUDIO"},"description":"Fretboard chord finder, guitar TAB voicing dictionary and chord progression sketchpad for composers, producers and guitarists.","inLanguage":["en","ja","zh-Hant"]}
+</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<!-- Analytics: set window.GAR_CF_BEACON_TOKEN in js/config.js to enable. No token = no tracking. -->
+<script src="js/config.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#" aria-label="GAR CHORD LAB home">
+    <span class="brand-mark" aria-hidden="true">G</span>
+    <span class="brand-text">GAR CHORD LAB</span>
+  </a>
+  <nav class="dev-links" aria-label="Developer links">
+    <a href="#" data-placeholder="hp" title="GAR STUDIO homepage (coming soon)">GAR STUDIO</a>
+    <a href="https://note.com/nakano_ryota" target="_blank" rel="noopener">note</a>
+    <a href="https://www.threads.com/@nakano_ryota_" target="_blank" rel="noopener">Threads</a>
+    <a href="https://x.com/nakano_ryota_" target="_blank" rel="noopener">X</a>
+    <label class="lang-picker">
+      <span class="sr-only" data-i18n="language">Language</span>
+      <select id="langSelect" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="ja">日本語</option>
+        <option value="zh-Hant">繁體中文</option>
+      </select>
+    </label>
+    <span class="share-wrap">
+      <button id="shareOpen" class="share-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Share" title="Share"><span aria-hidden="true">❤</span></button>
+      <span id="shareMenu" class="share-menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-share="x" data-i18n="shareOnX">Share on X</button>
+        <button type="button" role="menuitem" data-share="threads" data-i18n="shareOnThreads">Share on Threads</button>
+        <button type="button" role="menuitem" data-share="copy" data-i18n="copyLink">Copy link</button>
+        <span id="shareStatus" class="share-status" role="status"></span>
+      </span>
+    </span>
+    <button id="feedbackOpen" class="feedback-open" type="button" data-i18n="tabFeedback">Feedback</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <h1 data-i18n="heroTitle">The chord tool you always wanted.</h1>
+    <p class="hero-sub" data-i18n="heroSub">Every voicing on the fretboard. Any shape, named. Progressions that play back.</p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Tools">
+    <button role="tab" data-tab="chords" aria-selected="true" data-i18n="tabChords">Chords</button>
+    <button role="tab" data-tab="reverse" aria-selected="false" data-i18n="tabReverse">Name a shape</button>
+    <button role="tab" data-tab="compose" aria-selected="false" data-i18n="tabCompose">Compose</button>
+    <button role="tab" data-tab="saved" aria-selected="false" data-i18n="tabSaved">Saved</button>
+  </nav>
+
+  <!-- COMPOSE -->
+  <section id="panel-compose" class="panel" role="tabpanel" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="composeTitle">Progression sketchpad</h2>
+      <div class="controls compose-controls">
+        <div class="compose-row compose-row-top">
+          <label><span data-i18n="bars">Bars</span>
+            <select id="barCount"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select>
+          </label>
+          <label><span data-i18n="tempo">Tempo</span>
+            <input id="tempo" type="number" min="40" max="220" value="120">
+          </label>
+          <label class="check"><input id="loopToggle" type="checkbox" checked> <span data-i18n="loop">Loop</span></label>
+          <label class="check"><input id="clickToggle" type="checkbox"> <span data-i18n="click">Click</span></label>
+        </div>
+        <div class="compose-row compose-row-play">
+          <button id="playToggleBtn" class="play-toggle" type="button" aria-pressed="false" aria-label="Play" title="Play"><span id="playToggleIcon" aria-hidden="true">▶</span></button>
+          <div class="instrument-toggle" role="group" aria-label="Instrument" data-instrument-for="compose"></div>
+          <button id="whimsyBtn" class="whimsy-btn" type="button">✦ <span data-i18n="whimsy">Whimsy</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="barGrid" class="bar-grid" aria-label="Bars"></div>
+    <div class="pad-actions">
+      <div class="playback-controls">
+        <button id="clearBtn" type="button" data-i18n="clear">Clear</button>
+      </div>
+      <button id="quickSaveBtn" class="primary" type="button" data-i18n="save">Save</button>
+    </div>
+    <div id="barPickerBackdrop" class="chord-detail-backdrop" hidden></div>
+    <div id="barPicker" class="chord-detail bar-picker" role="dialog" aria-modal="true" aria-labelledby="barPickerTitle" hidden></div>
+
+    <div class="editor">
+      <h3><span data-i18n="editBar">Edit bar</span> <span id="editBarNum">1</span></h3>
+      <div class="picker">
+        <div class="root-key-area">
+          <div class="root-key-head">
+            <p class="picker-label"><span data-i18n="root">Root</span> = <span data-i18n="key">Key</span></p>
+            <label class="scale-picker"><span data-i18n="scale">Scale</span> <select id="composeScale"></select></label>
+          </div>
+          <div id="rootPicker" class="chip-row"></div>
+          <div id="composeDiatonic" class="chip-row diatonic-row" aria-label="Diatonic chords"></div>
+        </div>
+        <div>
+          <p class="picker-label" data-i18n="quality">Quality</p>
+          <div id="qualityPicker" class="chip-row"></div>
+        </div>
+      </div>
+      <div class="editor-preview">
+        <div class="editor-diagram-wrap">
+          <div id="editorDiagram" role="button" tabindex="0" aria-label="Hear it"></div>
+          <div class="editor-icon-actions">
+            <button id="addToBarBtn" class="icon-btn primary" type="button" aria-label="Put in bar" title="Put in bar">↑</button>
+            <button id="removeBarBtn" class="icon-btn" type="button" aria-label="Empty bar" title="Empty bar">✕</button>
+          </div>
+        </div>
+        <div class="editor-actions">
+          <p id="editorChordName" class="chord-name-big">—</p>
+          <p id="editorNotation" class="notation"></p>
+        </div>
+        <div>
+          <p class="picker-label" data-i18n="voicings">Voicings</p>
+          <div id="editorVoicings" class="voicing-row"></div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SAVED -->
+  <section id="panel-saved" class="panel" role="tabpanel" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="savedTitle">Saved progressions</h2>
+    </div>
+    <p class="note" data-i18n="savedNote">Saved in this browser only. No account needed.</p>
+    <ul id="savedList" class="saved-list"></ul>
+  </section>
+
+  <!-- SAVE DIALOG (opened from beside the sketchpad) -->
+  <div id="saveBackdrop" class="feedback-backdrop" hidden></div>
+  <section id="saveDialog" class="panel feedback-modal save-modal" role="dialog" aria-modal="true" aria-labelledby="saveHeading" hidden>
+    <button id="saveClose" class="feedback-close" type="button" aria-label="Close">✕</button>
+    <h2 id="saveHeading" data-i18n="saveTitle">Save this progression</h2>
+    <p class="note" data-i18n="savedNote">Saved in this browser only. No account needed.</p>
+    <form id="saveForm" class="feedback-form">
+      <label><span data-i18n="nameLabel">Name</span>
+        <input id="saveName" type="text" placeholder="Name this progression">
+      </label>
+      <label><span data-i18n="memoLabel">Memo (optional)</span>
+        <input id="saveMemo" type="text" placeholder="Memo (optional)">
+      </label>
+      <button id="saveBtn" type="submit" class="primary" data-i18n="save">Save</button>
+      <p id="saveStatus" class="note" role="status"></p>
+    </form>
+  </section>
+
+  <!-- CHORDS -->
+  <section id="panel-chords" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <h2 data-i18n="chordsTitle">Chord dictionary</h2>
+      <div class="controls">
+        <label><span data-i18n="key">Key</span> <select id="chordKey"></select></label>
+        <label><span data-i18n="scale">Scale</span> <select id="chordScale"></select></label>
+        <label class="check"><input id="seventhToggle" type="checkbox" checked> <span data-i18n="sevenths">7th chords</span></label>
+        <div class="instrument-toggle" role="group" aria-label="Instrument" data-instrument-for="chords"></div>
+      </div>
+    </div>
+    <p id="scaleNotes" class="scale-notes"></p>
+    <div id="diatonicGrid" class="diatonic-grid"></div>
+    <div id="chordDetailBackdrop" class="chord-detail-backdrop" hidden></div>
+    <div id="chordDetail" class="chord-detail" role="dialog" aria-modal="true" aria-labelledby="chordDetailTitle" hidden></div>
+    <details class="theory">
+      <summary data-i18n="theoryTitle">How it works</summary>
+      <div data-i18n-html="theoryBody"></div>
+    </details>
+  </section>
+
+  <!-- REVERSE -->
+  <section id="panel-reverse" class="panel" role="tabpanel" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="reverseTitle">Name a shape</h2>
+      <div class="controls">
+        <button id="reverseClear" data-i18n="clear">Clear</button>
+        <button id="reversePlay" class="play-icon" type="button" aria-label="Hear it" title="Hear it">▶</button>
+        <button id="reverseToCompose" class="primary" data-i18n="sendToCompose">Send to Compose</button>
+        <div class="instrument-toggle" role="group" aria-label="Instrument" data-instrument-for="reverse"></div>
+        <div id="reversePianoSize" class="instrument-toggle" role="group" aria-label="Keyboard size" hidden></div>
+      </div>
+    </div>
+    <p class="note" id="reverseNote">Tap the fretboard to place your fingers. Each note sounds as you place it.</p>
+    <div id="reverseBoard" class="reverse-board" aria-label="Fretboard"></div>
+    <div id="reverseResult" class="reverse-result"></div>
+  </section>
+
+  <!-- FEEDBACK (opened from the header, top right) -->
+  <div id="feedbackBackdrop" class="feedback-backdrop" hidden></div>
+  <section id="panel-feedback" class="panel feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedbackHeading" hidden>
+    <button id="feedbackClose" class="feedback-close" type="button" aria-label="Close">✕</button>
+    <h2 id="feedbackHeading" data-i18n="feedbackTitle">Feedback</h2>
+    <p class="note" data-i18n="feedbackNote">Requests and bug reports go straight to the developer. Name is optional, no account needed.</p>
+    <form id="feedbackForm" class="feedback-form">
+      <label><span data-i18n="fbCategory">Category</span>
+        <select id="fbCategory">
+          <option value="request">Feature request</option>
+          <option value="bug">Bug report</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label><span data-i18n="fbName">Name (optional)</span>
+        <input id="fbName" type="text" autocomplete="name">
+      </label>
+      <label><span data-i18n="fbMessage">Message</span>
+        <textarea id="fbMessage" rows="6" required></textarea>
+      </label>
+      <button type="submit" class="primary" data-i18n="fbSend">Send</button>
+      <p id="fbStatus" class="note" role="status"></p>
+    </form>
+  </section>
+
+  <!-- SHARE PROMPT (once, after a few minutes of use) -->
+  <aside id="sharePrompt" class="share-prompt" role="status" aria-label="Share" hidden>
+    <span class="share-prompt-heart" aria-hidden="true">❤</span>
+    <p class="share-prompt-text" data-i18n="sharePrompt">Love it? Share it — it makes the developer's day.</p>
+    <button id="sharePromptShare" class="primary share-prompt-share" type="button" data-i18n="share">Share</button>
+    <button id="sharePromptClose" class="share-prompt-close" type="button" aria-label="Close">✕</button>
+    <span id="sharePromptChoices" class="share-prompt-choices" hidden>
+      <button type="button" data-share="x" data-i18n="shareOnX">Share on X</button>
+      <button type="button" data-share="threads" data-i18n="shareOnThreads">Share on Threads</button>
+      <button type="button" data-share="copy" data-i18n="copyLink">Copy link</button>
+      <span id="sharePromptStatus" class="share-status" role="status"></span>
+    </span>
+  </aside>
+</main>
+
+<footer class="site-footer">
+  <p><strong>GAR CHORD LAB</strong> <span data-i18n="byGar">by GAR STUDIO</span></p>
+  <nav class="dev-links" aria-label="Developer links">
+    <a href="#" data-placeholder="hp">GAR STUDIO</a>
+    <a href="guide.html">Guides</a>
+    <a href="https://note.com/nakano_ryota" target="_blank" rel="noopener">note</a>
+    <a href="https://www.threads.com/@nakano_ryota_" target="_blank" rel="noopener">Threads</a>
+    <a href="https://x.com/nakano_ryota_" target="_blank" rel="noopener">X</a>
+  </nav>
+  <p class="note" data-i18n="privacyNote">Your progressions stay in your browser. Analytics, when enabled, counts visits and feature use without identifying you.</p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
