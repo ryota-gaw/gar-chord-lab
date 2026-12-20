@@ -164,6 +164,9 @@
       <label><span data-i18n="memoLabel">Memo (optional)</span>
         <input id="saveMemo" type="text" placeholder="Memo (optional)">
       </label>
+      <label class="share-stats"><input id="shareStatsOptIn" type="checkbox">
+        <span data-i18n="shareStatsLabel">Share this progression anonymously for popularity stats (chord names only, no name or memo)</span>
+      </label>
       <button id="saveBtn" type="submit" class="primary" data-i18n="save">Save</button>
       <p id="saveStatus" class="note" role="status"></p>
     </form>
@@ -257,6 +260,7 @@
     <a href="https://x.com/nakano_ryota_" target="_blank" rel="noopener">X</a>
   </nav>
   <p class="note" data-i18n="privacyNote">Your progressions stay in your browser. Analytics, when enabled, counts visits and feature use without identifying you.</p>
+  <p class="note"><button id="analyticsToggle" class="analytics-toggle" type="button" aria-pressed="false">Turn off anonymous analytics</button></p>
 </footer>
 
 <script type="module" src="js/app.js"></script>

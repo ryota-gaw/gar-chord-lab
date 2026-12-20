@@ -100,6 +100,9 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .site-footer{border-top:1px solid var(--line);padding:28px 22px 40px;max-width:1120px;margin:0 auto;
   display:flex;flex-direction:column;gap:10px}
 .site-footer p{margin:0}
+.analytics-toggle{background:none;border:none;padding:0;color:var(--muted);
+  font:inherit;text-decoration:underline;cursor:pointer}
+.analytics-toggle:hover{color:var(--text)}
 @media (max-width:760px){
   main{padding:0 14px 48px}
   .picker,.editor-preview{grid-template-columns:1fr}

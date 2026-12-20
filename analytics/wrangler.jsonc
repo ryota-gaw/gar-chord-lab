@@ -1,0 +1,22 @@
+{
+  // GAR CHORD LAB analytics Worker. Fill in database_id after creating
+  // the D1 database (see analytics/README.md). Do not deploy without
+  // the owner's approval.
+  "name": "gar-chord-lab-analytics",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-20",
+  "vars": {
+    "ALLOWED_ORIGINS": "https://garchordlab.com,https://www.garchordlab.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gar-chord-lab-analytics",
+      "database_id": "427ea693-895c-4acc-9a9e-b45b8fb30834"
+    }
+  ],
+  "routes": [
+    { "pattern": "analytics.garchordlab.com", "custom_domain": true }
+  ],
+  "triggers": { "crons": ["17 3 * * *"] }
+}

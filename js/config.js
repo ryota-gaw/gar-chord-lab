@@ -16,3 +16,11 @@ window.GAR_FEEDBACK_ENDPOINT = "https://api.web3forms.com/submit";
 
 // GAR STUDIO homepage URL. Empty = placeholder link.
 window.GAR_STUDIO_HP_URL = "";
+
+// Anonymous analytics endpoint (Cloudflare Worker + D1, see
+// analytics/README.md). Empty = nothing is sent and no visitor ID is
+// created. When set, allowlisted events only are counted; chord names,
+// progressions and feedback text are dropped before sending. Visitors
+// can opt out in the footer. If this is set, leave GAR_CF_BEACON_TOKEN
+// empty so page views are not counted in two systems.
+window.GAR_ANALYTICS_ENDPOINT = "https://analytics.garchordlab.com/events";

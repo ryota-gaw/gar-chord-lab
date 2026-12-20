@@ -37,13 +37,14 @@ and composition-memo tools (`js/music.js`, `js/audio.js`).
 
 | Setting | Effect when empty |
 | --- | --- |
-| `GAR_CF_BEACON_TOKEN` | No analytics script is loaded, nothing is tracked. Leave empty if Cloudflare automatic setup (edge injection) is on, to avoid double counting. |
+| `GAR_ANALYTICS_ENDPOINT` | Anonymous event analytics is off: nothing is sent and no visitor ID is created. Set it to the Worker `/events` URL to count visits, repeat use, saves and feature use. See `analytics/README.md`. |
+| `GAR_CF_BEACON_TOKEN` | No Cloudflare Web Analytics script is loaded. Leave empty when `GAR_ANALYTICS_ENDPOINT` is set, so page views are not counted in two systems. |
 | `GAR_WEB3FORMS_ACCESS_KEY` | Feedback is stored in the visitor's browser only; nothing is sent. Endpoint defaults to `https://api.web3forms.com/submit`. |
 | `GAR_STUDIO_HP_URL` | The GAR STUDIO link is a placeholder. |
 
-Before launch, set the Cloudflare Web Analytics site token and the
-Web3Forms access key in `js/config.js` — those are the only two values
-left to fill in.
+Before launch, deploy the analytics Worker (owner approval, see
+`analytics/README.md`), set `GAR_ANALYTICS_ENDPOINT`, and set the
+Web3Forms access key in `js/config.js`.
 
 ## Files
 
@@ -56,6 +57,9 @@ js/i18n.js      EN / JA / zh-Hant dictionary
 js/music.js     chord, scale, voicing and reverse-lookup logic
 js/audio.js     WebAudio playback (single-note, strum, progression)
 js/app.js       UI wiring
+js/analytics.js anonymous allowlisted event client (opt-out in footer)
+analytics/      Cloudflare Worker + D1 schema, queries, deploy guide
+tests/          node --test tests/*.test.mjs
 ```
 
 ## SEO

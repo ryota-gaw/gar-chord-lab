@@ -5,6 +5,7 @@ import {
 } from "./music.js";
 import { playFrets, playNoteAt, playMidi, playProgression, pianoMidisForSpec } from "./audio.js";
 import { I18N } from "./i18n.js";
+import { createAnalytics } from "./analytics.js";
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -15,10 +16,28 @@ const store = {
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
 };
 
-// ---- analytics: Cloudflare Web Analytics beacon, cookieless ----
-// No token configured = no script loaded, nothing tracked. Cloudflare Web
-// Analytics counts page views/visits only, so track() stays a no-op hook.
-function track(event, params = {}) {}
+// ---- analytics: anonymous allowlisted events (Worker + D1) ----
+// Empty endpoint = nothing sent, no visitor ID created. track() callers
+// may pass chord names; js/analytics.js drops everything that is not an
+// allowlisted coarse property before anything leaves the browser.
+const analytics = createAnalytics({
+  endpoint: window.GAR_ANALYTICS_ENDPOINT || "",
+  localStorage: window.localStorage,
+  sessionStorage: window.sessionStorage,
+  navigator: window.navigator,
+  location: window.location,
+  document: window.document,
+  innerWidth: window.innerWidth,
+  cryptoObj: window.crypto,
+  fetchFn: (...args) => window.fetch(...args),
+});
+function track(event, params = {}) { analytics.track(event, params); }
+function renderAnalyticsToggle() {
+  const btn = $("analyticsToggle");
+  if (!btn) return;
+  btn.textContent = t(analytics.optedOut() ? "analyticsOptIn" : "analyticsOptOut");
+  btn.setAttribute("aria-pressed", String(analytics.optedOut()));
+}
 (function initAnalytics() {
   const token = window.GAR_CF_BEACON_TOKEN;
   if (!token) return;
@@ -64,6 +83,7 @@ function applyLang() {
   $("sharePromptClose").setAttribute("aria-label", t("close"));
   $("sharePromptClose").title = t("close");
   $("sharePromptStatus").textContent = "";
+  renderAnalyticsToggle();
   $("reversePlay").setAttribute("aria-label", t("hearIt"));
   $("reversePlay").title = t("hearIt");
   renderAll();
@@ -72,6 +92,7 @@ $("langSelect").addEventListener("change", (e) => {
   lang = e.target.value;
   store.set("gar-lang", lang);
   applyLang();
+  track("language_switch", { language: lang });
 });
 
 // ---- tabs ----
@@ -573,7 +594,8 @@ function putSlot(spec, frets, instrument = instruments.compose, midis = null) {
     ...(midis ? { pianoMidis: [...midis] } : {}) };
   persistBars();
   playFrets(chosen, instrument, spec, midis);
-  track("chord_add", { chord: chordName(spec) });
+  track("chord_add", { chord: chordName(spec), instrument });
+  analytics.shareStats({ chords: [chordName(spec)] });
   if (compose.selected < compose.bars.length - 1) compose.selected++;
   renderBars();
 }
@@ -884,6 +906,7 @@ function renderSaved() {
       compose.bars = item.bars.map((x) => x ? { ...x, frets: [...x.frets], ...(x.pianoMidis ? { pianoMidis: [...x.pianoMidis] } : {}) } : null);
       $("barCount").value = String(compose.bars.length);
       compose.selected = 0; persistBars(); renderBars(); showTab("compose");
+      track("progression_load", {});
     }));
   $("savedList").querySelectorAll("[data-del]").forEach((b) =>
     b.addEventListener("click", () => {
@@ -917,7 +940,10 @@ $("saveForm").addEventListener("submit", (e) => {
   });
   store.set("gar-saved", items);
   $("saveName").value = ""; $("saveMemo").value = "";
-  track("progression_save", {});
+  track("progression_save", { saved_count: items.length });
+  const barChords = compose.bars.filter(Boolean).map((b) => chordName(b));
+  analytics.shareStats({ chords: barChords,
+    progression: $("shareStatsOptIn").checked ? barChords : null });
   renderSaved();
   setSaveOpen(false);
   const tab = document.querySelector('.tabs [data-tab="saved"]');
@@ -1271,7 +1297,8 @@ function renderReverseResult() {
     box.innerHTML = `<p class="note">${t("notes")}: ${result.noteNames.join(" ") || "—"} · ${t("noCandidate")}</p>`;
     return;
   }
-  track("reverse_lookup", { chord: result.candidates[0].displayName });
+  track("reverse_lookup", { chord: result.candidates[0].displayName, instrument: instruments.reverse });
+  analytics.shareStats({ chords: [result.candidates[0].displayName] });
   box.innerHTML = `<p class="note">${t("notes")}: ${result.noteNames.join(" ")}</p>` +
     result.candidates.map((c, i) => `
       <div class="candidate">
@@ -1460,6 +1487,10 @@ function setFeedbackOpen(open) {
   if (open) { track("feedback_open", {}); $("fbMessage").focus(); }
 }
 $("feedbackOpen").addEventListener("click", () => setFeedbackOpen(true));
+$("analyticsToggle").addEventListener("click", () => {
+  analytics.setOptOut(!analytics.optedOut());
+  renderAnalyticsToggle();
+});
 $("feedbackClose").addEventListener("click", () => setFeedbackOpen(false));
 $("feedbackBackdrop").addEventListener("click", () => setFeedbackOpen(false));
 document.addEventListener("keydown", (e) => {
