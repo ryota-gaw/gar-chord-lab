@@ -11,7 +11,7 @@ window.GAR_CF_BEACON_TOKEN = "";
 // Web3Forms access key (issued by email at web3forms.com, no account).
 // It is public by design: it only routes submissions to the owner's inbox.
 // Empty = feedback is stored in the visitor's browser only; nothing is sent.
-window.GAR_WEB3FORMS_ACCESS_KEY = "";
+window.GAR_WEB3FORMS_ACCESS_KEY = "43b4838c-224a-4129-a1bb-0a684e239790";
 window.GAR_FEEDBACK_ENDPOINT = "https://api.web3forms.com/submit";
 
 // GAR STUDIO homepage URL. Empty = placeholder link.
