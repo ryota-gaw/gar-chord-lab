@@ -24,8 +24,8 @@ export const ANALYTICS_EVENTS = Object.freeze([
 export const CHORD_NAME_RE = /^[A-G](#|b)?[A-Za-z0-9#+\-()]{0,12}(\/[A-G](#|b)?)?$/;
 
 const PROP_RULES = {
-  tab: ["chords", "reverse", "compose", "saved"],
-  instrument: ["guitar", "piano"],
+  tab: ["chords", "search", "scale", "reverse", "compose", "saved", "fretboard"],
+  instrument: ["guitar", "piano", "score"],
   method: ["native", "x", "threads", "copy"],
   category: ["request", "bug", "other"],
   language: ["en", "ja", "zh-Hant"],

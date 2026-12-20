@@ -26,8 +26,8 @@ export const ALLOWED_EVENTS = new Set([
 ]);
 
 const PROP_RULES = {
-  tab: ["chords", "reverse", "compose", "saved"],
-  instrument: ["guitar", "piano"],
+  tab: ["chords", "search", "scale", "reverse", "compose", "saved", "fretboard"],
+  instrument: ["guitar", "piano", "score"],
   method: ["native", "x", "threads", "copy"],
   category: ["request", "bug", "other"],
   language: ["en", "ja", "zh-Hant"],

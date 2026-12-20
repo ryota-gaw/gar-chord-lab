@@ -43,6 +43,12 @@ test("sanitizeProps drops chord names and content, keeps coarse props", () => {
     { saved_count_bucket: "6-20" });
   assert.equal(sanitizeProps("purchase_completed", { amount: 100 }), null);
   assert.deepEqual(sanitizeProps("tab_view", { tab: "evil" }), {});
+  for (const tab of ["search", "scale", "fretboard"]) {
+    assert.deepEqual(sanitizeProps("tab_view", { tab }), { tab });
+  }
+  assert.deepEqual(
+    sanitizeProps("instrument_switch", { tab: "search", instrument: "score" }),
+    { tab: "search", instrument: "score" });
 });
 
 test("client sends session_start + page_view with anonymous IDs, no content", async () => {
@@ -169,6 +175,16 @@ test("worker rejects bad origin, unknown events, oversize and bots", async () =>
     workerRequest(VALID, { "User-Agent": "Googlebot/2.1" }), env);
   assert.equal(bot.status, 204);
   assert.equal(env.DB.inserts.length, 0);
+});
+
+test("worker accepts 6-tab names and score instrument", () => {
+  for (const tab of ["search", "scale", "fretboard"]) {
+    assert.deepEqual(sanitizeEvent({ ...VALID, event_name: "tab_view", props: { tab } }).props, { tab });
+  }
+  assert.deepEqual(
+    sanitizeEvent({ ...VALID, event_name: "instrument_switch",
+      props: { tab: "search", instrument: "score" } }).props,
+    { tab: "search", instrument: "score" });
 });
 
 test("sanitizeEvent strips content server-side too", () => {
