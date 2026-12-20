@@ -24,7 +24,477 @@
 {"@context":"https://schema.org","@type":"WebApplication","name":"GAR CHORD LAB","applicationCategory":"MusicApplication","operatingSystem":"Web","author":{"@type":"Organization","name":"GAR STUDIO"},"description":"Fretboard chord finder, guitar TAB voicing dictionary and chord progression sketchpad for composers, producers and guitarists.","inLanguage":["en","ja","zh-Hant"]}
 </script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
+<style>
+:root{
+  --bg:#0b0e14; --panel:#121722; --panel2:#171e2c; --line:#232c3f;
+  --text:#eef1f6; --muted:#9aa7ba; --accent:#f5b942; --accent2:#4cc9c0;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Hiragino Sans","Noto Sans JP","Noto Sans TC",sans-serif;
+  line-height:1.55}
+a{color:var(--accent2);text-decoration:none}
+a:hover{text-decoration:underline}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.site-header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:14px 22px;background:rgba(11,14,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:800;letter-spacing:.14em}
+.brand:hover{text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--accent);color:#14100a;font-size:20px}
+.dev-links{display:flex;align-items:center;gap:16px;font-size:14px;flex-wrap:wrap}
+.dev-links a{color:var(--muted);font-weight:600}
+.dev-links a:hover{color:var(--text)}
+select,input,textarea{background:var(--panel2);color:var(--text);border:1px solid var(--line);
+  border-radius:9px;padding:7px 10px;font:inherit;font-size:14px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;
+  padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#14100a}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#14100a}
+main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
+.hero{padding:30px 0 0;text-align:left}
+.hero h1{font-size:clamp(28px,5vw,52px);line-height:1.12;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+.hero-sub{color:var(--muted);font-size:clamp(16px,2.4vw,20px);line-height:1.45;margin:0;max-width:760px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{border-radius:999px;padding:9px 18px}
+.tabs button[aria-selected="true"]{background:var(--text);color:#0b0e14;border-color:var(--text)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.panel h2{margin:0;font-size:22px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.controls label{display:flex;align-items:center;gap:6px}
+.note{color:var(--muted);font-size:14px}
+.bar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:22px}
+.bar{min-height:104px;text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px}
+.bar .bar-num{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em}
+.bar .bar-chord{font-size:20px;font-weight:800}
+.bar .bar-notation{color:var(--muted);font-size:13px}
+.bar.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.bar.playing{background:#2a2113;border-color:var(--accent)}
+.bar.empty .bar-chord{color:var(--muted);font-weight:600}
+.editor{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.root-key-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.root-key-head .picker-label{margin-bottom:8px}
+.scale-picker{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);margin-bottom:8px}
+.diatonic-row{margin-top:12px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip-row button{padding:6px 11px;border-radius:999px;font-size:13px}
+.picker{display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:16px}
+.picker-label{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.editor-preview{display:grid;grid-template-columns:auto auto 1fr;gap:26px;align-items:start}
+.chord-name-big{font-size:30px;font-weight:800;margin:0}
+.notation{color:var(--muted);margin:2px 0 12px}
+.editor-actions{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.voicing-row{display:flex;gap:14px;flex-wrap:wrap}
+.voicing{text-align:center}
+.voicing button{display:block;margin:6px auto 0;padding:4px 10px;font-size:12px}
+.voicing .vlabel{color:var(--muted);font-size:12px;margin-top:4px;max-width:110px}
+.diagram{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px}
+.save-row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.save-row input{flex:1;min-width:180px}
+.saved-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.saved-list li{display:flex;justify-content:space-between;gap:14px;align-items:center;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;flex-wrap:wrap}
+.saved-list .sname{font-weight:700}
+.saved-list .smeta{color:var(--muted);font-size:13px}
+.saved-list .sactions{display:flex;gap:8px}
+.scale-notes{color:var(--muted);margin:0 0 14px}
+.diatonic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px}
+.dcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.dcard .roman{color:var(--accent);font-weight:800;letter-spacing:.06em}
+.dcard .dname{font-size:20px;font-weight:800;margin:2px 0 8px}
+.dcard .dactions{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.dcard .dactions button{padding:5px 10px;font-size:12px}
+.chord-detail{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.chord-detail h3{margin:0 0 4px;font-size:24px}
+.variant-row{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.theory{margin-top:24px;color:var(--muted)}
+.theory summary{cursor:pointer;color:var(--text);font-weight:700}
+.reverse-board{overflow-x:auto;padding-bottom:6px}
+.reverse-grid{display:grid;gap:4px;min-width:720px}
+.reverse-grid .cell{height:38px;border-radius:8px;padding:0;font-size:12px;color:var(--muted)}
+.reverse-grid .cell.on{background:var(--accent);color:#14100a;border-color:var(--accent);font-weight:800}
+.reverse-grid .cell.open-string{border-style:dashed}
+.reverse-result{margin-top:18px;display:grid;gap:10px}
+.candidate{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.candidate .cname{font-size:22px;font-weight:800}
+.candidate .ctones{color:var(--muted);font-size:14px}
+.feedback-form{display:grid;gap:14px;max-width:560px}
+.feedback-form label{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.site-footer{border-top:1px solid var(--line);padding:28px 22px 40px;max-width:1120px;margin:0 auto;
+  display:flex;flex-direction:column;gap:10px}
+.site-footer p{margin:0}
+.analytics-toggle{background:none;border:none;padding:0;color:var(--muted);
+  font:inherit;text-decoration:underline;cursor:pointer}
+.analytics-toggle:hover{color:var(--text)}
+@media (max-width:760px){
+  main{padding:0 14px 48px}
+  .picker,.editor-preview{grid-template-columns:1fr}
+  .hero{padding-top:20px}
+  .tabs{margin:14px 0}
+  .panel{padding:16px}
+}
+
+/* Sketchpad bars: tap to hear, ✕ to clear, long-press to drag */
+.bar{position:relative;cursor:pointer;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;touch-action:none;padding-right:44px;padding-bottom:40px}
+.bar:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.bar-clear{position:absolute;right:8px;bottom:8px;width:34px;height:34px;padding:0;
+  display:grid;place-items:center;border-radius:9px;font-size:15px;line-height:1;color:var(--muted)}
+.bar-clear:hover{color:var(--text);border-color:#e0655a}
+.bar.drag-source{opacity:.35;border-style:dashed}
+.bar.drop-target{border-color:var(--accent2);box-shadow:0 0 0 2px var(--accent2) inset}
+.bar-drag-clone{position:fixed;z-index:50;margin:0;pointer-events:none;opacity:.95;
+  border-color:var(--accent);box-shadow:0 14px 34px rgba(0,0,0,.55);transform:scale(1.04) rotate(-1deg)}
+.bar-drag-clone .bar-clear{display:none}
+
+/* Editor: diagram with insert / clear icon buttons on its right */
+.editor-diagram-wrap{display:flex;align-items:flex-start;gap:10px}
+#editorDiagram{cursor:pointer;border-radius:10px}
+#editorDiagram:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.editor-icon-actions{display:flex;flex-direction:column;gap:10px}
+.icon-btn{width:48px;height:48px;padding:0;display:grid;place-items:center;
+  border-radius:12px;font-size:20px;line-height:1}
+
+/* Instrument toggle (per tab) */
+.instrument-toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.instrument-toggle button{border:0;border-radius:0;padding:7px 14px;background:transparent;color:var(--muted)}
+.instrument-toggle button[aria-pressed="true"]{background:var(--accent);color:#14100a}
+.feedback-open{border-radius:999px;padding:7px 16px}
+/* Share (❤) + Feedback, top right */
+.share-wrap{position:relative;display:inline-flex}
+.share-open{width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:999px;
+  color:#ff5c7a;font-size:17px;line-height:1}
+.share-open:hover{border-color:#ff5c7a}
+.share-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:70;min-width:196px;
+  display:grid;gap:4px;padding:8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.55)}
+.share-menu[hidden]{display:none}
+.share-menu button{text-align:left;border:0;background:transparent;padding:9px 11px;border-radius:8px}
+.share-menu button:hover{background:var(--panel2);border-color:transparent}
+.share-status{color:var(--accent2);font-size:13px;padding:2px 11px 4px}
+.share-status:empty{display:none}
+/* Piano keyboard diagram */
+.keyboard{max-width:100%;height:auto;display:block;margin:0 auto}
+.dcard .keyboard,.voicing .keyboard{width:100%}
+#editorDiagram .keyboard{width:230px}
+/* Interactive piano (Name a shape) */
+.piano-board{position:relative;display:flex;min-width:560px;height:190px;user-select:none}
+.piano-board .white-key{position:relative;flex:1;background:#eef1f6;border:1px solid #9aa7ba;border-radius:0 0 7px 7px;padding:0;cursor:pointer}
+.piano-board .white-key span{position:absolute;left:0;right:0;bottom:7px;text-align:center;color:#5b6a80;font-size:11px;font-weight:700}
+.piano-board .black-key{position:absolute;top:0;width:3.4%;height:118px;background:#141a26;border:1px solid #000;border-radius:0 0 6px 6px;padding:0;cursor:pointer;z-index:2;transform:translateX(-50%)}
+.piano-board .white-key.on{background:var(--accent)}
+.piano-board .black-key.on{background:var(--accent);border-color:var(--accent)}
+.piano-board .white-key.on span{color:#14100a}
+/* Full 88 keys: two stacked rows fitting the screen width (no sideways scroll) */
+.piano-board-stack{display:grid;gap:5px;width:100%}
+.piano-row-label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;padding:0 2px}
+.piano-board.full-row{min-width:0;width:100%;height:150px}
+.piano-board.full-row .black-key{height:92px}
+.piano-board.full-row .white-key span{font-size:8px;bottom:4px}
+/* Feedback modal */
+.feedback-modal{position:fixed;z-index:60;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(600px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;
+  box-shadow:0 24px 70px rgba(0,0,0,.65)}
+.feedback-backdrop{position:fixed;inset:0;background:rgba(4,6,10,.66);z-index:59}
+.feedback-close{position:absolute;top:12px;right:12px;width:38px;height:38px;padding:0;
+  display:grid;place-items:center;border-radius:10px;font-size:16px}
+
+/* Share prompt: small card, bottom centre, shown once after ~3 min */
+.share-prompt{position:fixed;z-index:65;left:50%;bottom:18px;transform:translateX(-50%);
+  width:min(460px,calc(100vw - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 18px 44px rgba(0,0,0,.55);animation:share-prompt-in .35s ease}
+.share-prompt[hidden]{display:none}
+@keyframes share-prompt-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.share-prompt-heart{color:#ff5c7a;font-size:18px;line-height:1}
+.share-prompt-text{flex:1;min-width:180px;margin:0;font-size:14px}
+.share-prompt-share{border-radius:999px;padding:8px 18px}
+.share-prompt-close{width:34px;height:34px;padding:0;display:grid;place-items:center;
+  border-radius:999px;font-size:14px;color:var(--muted)}
+.share-prompt-choices{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.share-prompt-choices[hidden]{display:none}
+.share-prompt-choices button{border-radius:999px;padding:7px 14px;font-size:13px}
+
+/* Header: keep language, share and Feedback on one row, even on phones */
+.dev-links{justify-content:flex-end;row-gap:8px}
+.lang-picker select{width:92px}
+.feedback-open{white-space:nowrap}
+@media (max-width:760px){
+  .site-header{gap:10px;padding:12px 14px}
+  .brand{gap:8px;flex:0 0 auto}
+  .brand-mark{width:32px;height:32px}
+  .brand-text{font-size:13px;letter-spacing:.1em;line-height:1.3}
+  .dev-links{gap:8px 11px;font-size:13px;margin-left:auto}
+  .lang-picker select{width:72px;padding:6px 7px;font-size:13px}
+  .share-open{width:36px;height:36px}
+  .feedback-open{padding:6px 12px;font-size:13px}
+}
+
+/* Play icon buttons (▶ instead of "Hear it" text) */
+.play-icon{width:38px;height:38px;padding:0;display:inline-grid;place-items:center;
+  border-radius:999px;font-size:14px;line-height:1;color:var(--accent)}
+.play-icon:hover{border-color:var(--accent)}
+.dcard .dactions .play-icon{padding:0}
+.dcard .dactions button{padding:7px 12px}
+.voicing .play-icon{margin:0}
+/* Voicings popup */
+.chord-detail-backdrop{position:fixed;inset:0;background:rgba(4,6,10,.66);z-index:58}
+.chord-detail-backdrop[hidden]{display:none}
+.chord-detail{position:fixed;z-index:59;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(760px,calc(100vw - 28px));max-height:calc(100vh - 44px);overflow:auto;
+  margin:0;padding:22px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);
+  animation:chord-detail-in .22s ease}
+.chord-detail[hidden]{display:none}
+@keyframes chord-detail-in{from{opacity:0;transform:translate(-50%,-48%) scale(.98)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.chord-detail-close{position:absolute;top:12px;right:12px;width:38px;height:38px;padding:0;
+  display:grid;place-items:center;border-radius:10px;font-size:16px}
+.voicing-diagram{display:block;width:100%;padding:6px;background:transparent;border:0;cursor:pointer}
+.voicing-diagram:hover{border-color:transparent}
+.voicing-diagram .vlabel{display:block}
+.voicing-actions{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:6px}
+.voicing-actions .add-compose{padding:7px 11px;font-size:12px;border-radius:999px;white-space:nowrap}
+/* + Compose: iridescent four-pointed star flies to the Compose tab,
+   trailing sparkles, and bursts there. Screen does not switch. */
+.fly-to-compose{position:fixed;z-index:80;pointer-events:none;
+  width:64px;height:64px;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 14px rgba(255,122,217,.85))
+         drop-shadow(0 0 30px rgba(90,168,255,.6))}
+.fly-to-compose svg{width:100%;height:100%;display:block}
+.fly-to-compose span{position:absolute;left:50%;top:104%;transform:translateX(-50%);
+  white-space:nowrap;font-weight:800;font-size:13px;color:#ffe9fb;
+  text-shadow:0 0 8px rgba(157,123,255,.95),0 1px 3px rgba(0,0,0,.8)}
+.compose-sparkle{position:fixed;z-index:79;pointer-events:none;
+  width:18px;height:18px;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 0 8px rgba(125,240,255,.9))}
+.compose-sparkle.big{width:26px;height:26px}
+.compose-sparkle svg{width:100%;height:100%;display:block}
+.tabs button.tab-pulse{animation:tab-pulse .9s ease}
+@keyframes tab-pulse{0%{box-shadow:0 0 0 0 rgba(255,122,217,.8),0 0 18px 4px rgba(125,240,255,.7)}
+  100%{box-shadow:0 0 0 16px rgba(157,123,255,0),0 0 0 0 rgba(125,240,255,0)}}
+
+/* Tap a chord anywhere it is shown to hear it */
+.dcard-main{display:block;width:100%;padding:0;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit}
+.dcard-main:hover{border-color:transparent}
+.dcard-main .roman,.dcard-main .dname{display:block}
+.dcard-main:focus-visible,.candidate-main:focus-visible,.saved-main:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.candidate-main{display:block;padding:0;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.candidate-main:hover{border-color:transparent}
+.candidate-main .ctones{display:block}
+.saved-main{display:block;padding:0;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.saved-main:hover{border-color:transparent}
+#editorVoicings .voicing-diagram{margin:0 auto}
+
+/* Whimsy button + empty-bar chord picker */
+.whimsy-btn{border-radius:999px;padding:7px 16px;font-weight:700;
+  background:linear-gradient(120deg,#3a2b4d,#233a5e);border-color:#7a5cff;color:#f3eaff}
+.whimsy-btn:hover{border-color:#ff7ad9}
+.bar.empty .bar-notation{color:var(--accent2);font-size:12px}
+.bar.whimsy-pop{animation:whimsy-pop .65s ease}
+@keyframes whimsy-pop{0%{transform:scale(.92);box-shadow:0 0 0 0 rgba(255,122,217,.75)}
+  45%{transform:scale(1.045);box-shadow:0 0 22px 4px rgba(125,240,255,.55)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,122,217,0)}}
+.bar-picker h3{margin:0 40px 4px 0;font-size:22px}
+.bar-picker-preview{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:18px;
+  border-top:1px solid var(--line);padding-top:16px}
+.bar-picker-preview .voicing-diagram{width:150px;flex:0 0 auto}
+.bar-picker-put{border-radius:999px;padding:10px 22px;font-size:15px}
+
+/* Save button right beside the sketchpad + Saved as its own tab */
+.pad-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 18px}
+.pad-actions button{border-radius:999px;padding:9px 24px}
+.playback-controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;font-size:14px;color:var(--muted)}
+.playback-controls label{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.playback-controls button{padding:9px 16px;white-space:nowrap}
+@media (max-width:760px){
+  .pad-actions{gap:8px;flex-wrap:nowrap}
+  .playback-controls{gap:6px;font-size:13px;min-width:0}
+  .playback-controls button{padding:8px 11px}
+  .pad-actions>button{padding:8px 16px;white-space:nowrap}
+}
+#panel-saved .note{margin:0 0 14px}
+.save-modal h2{margin-right:44px}
+
+/* Compact hero + four tabs always on one line + sketch bars as real boxes
+   (2026-12-19: no stray empty space, tabs never wrap to a second row) */
+.hero{padding:22px 0 0}
+.hero h1{margin-bottom:6px}
+.hero-sub{max-width:none}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex-wrap:nowrap;margin:14px 0}
+.tabs button{padding:9px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.bar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bar{background:var(--panel2);border:1px solid var(--line);border-radius:12px;min-width:0}
+.bar .bar-chord{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .bar-notation{overflow-wrap:anywhere}
+@media (max-width:760px){
+  .hero{padding-top:16px}
+  .hero h1{font-size:clamp(29px,8.6vw,38px);line-height:1.18}
+  .hero-sub{font-size:15px;line-height:1.5}
+  .tabs{gap:6px;margin:12px 0}
+  .tabs button{padding:8px 2px;font-size:12.5px;letter-spacing:-.01em}
+  .bar-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .bar{min-height:96px;padding:11px 40px 38px 11px}
+  .bar .bar-chord{font-size:19px}
+}
+
+/* Sketchpad: diagram first, then chord name and tones; one play/pause toggle
+   (2026-12-19). Click lives with bars / tempo / loop above the pad. */
+.bar{padding:10px 10px 42px;align-items:stretch}
+.bar-diagram{display:flex;align-items:center;justify-content:center;min-height:128px;margin:2px 0 6px}
+.bar-diagram .diagram{max-width:100%;height:auto}
+.bar-diagram .keyboard{width:100%}
+.bar-diagram-empty{display:block;width:min(108px,72%);height:118px;border:1px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.018)}
+.bar .bar-chord,.bar .bar-notation{text-align:left;padding-right:38px}
+.bar .bar-notation{letter-spacing:.04em}
+.playback-controls .play-toggle{width:52px;height:44px;padding:0;display:inline-grid;place-items:center;
+  border-radius:999px;background:var(--accent);border-color:var(--accent);color:#14100a;
+  font-size:19px;line-height:1;box-shadow:0 6px 18px rgba(245,185,66,.22)}
+.playback-controls .play-toggle:hover{border-color:#ffd27a}
+.playback-controls .play-toggle[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#06231f;
+  box-shadow:0 0 0 4px rgba(76,201,192,.16),0 6px 18px rgba(76,201,192,.24)}
+.playback-controls .play-toggle:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (max-width:760px){
+  .bar{min-height:0;padding:10px 9px 42px}
+  .bar-diagram{min-height:112px;margin-bottom:5px}
+  .bar-diagram .diagram{width:min(104px,100%)}
+  .bar-diagram .keyboard{width:100%}
+  .bar-diagram-empty{height:104px}
+  .playback-controls .play-toggle{width:50px;height:43px}
+}
+
+/* Sketchpad scroll fix + compact pads + play toggle beside Loop
+   (2026-12-19): vertical swipes scroll the page, taps stay taps,
+   long-press still drags. Play/pause lives up top so no scrolling
+   is needed to hear the pad. */
+.bar{touch-action:pan-y}
+.bar{padding:8px 8px 36px}
+.bar-diagram{min-height:86px;margin:0 0 4px}
+.bar-diagram .diagram{width:min(88px,100%)}
+.bar-diagram .keyboard{width:min(168px,100%)}
+.bar-diagram-empty{width:min(76px,64%);height:78px}
+.bar-clear{width:30px;height:30px;right:6px;bottom:6px}
+.play-toggle{width:46px;height:38px;padding:0;display:inline-grid;place-items:center;
+  border-radius:999px;background:var(--accent);border-color:var(--accent);color:#14100a;
+  font-size:17px;line-height:1;box-shadow:0 6px 18px rgba(245,185,66,.22);cursor:pointer}
+.play-toggle:hover{border-color:#ffd27a}
+.play-toggle[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#06231f;
+  box-shadow:0 0 0 4px rgba(76,201,192,.16),0 6px 18px rgba(76,201,192,.24)}
+.play-toggle:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+@media (max-width:760px){
+  .bar{padding:8px 8px 36px}
+  .bar-diagram{min-height:78px;margin-bottom:3px}
+  .bar-diagram .diagram{width:min(80px,100%)}
+  .bar-diagram-empty{height:72px}
+  .bar .bar-chord{font-size:17px}
+  .bar .bar-notation{font-size:12px}
+  .play-toggle{width:44px;height:37px}
+}
+
+/* Sketchpad controls in two fixed rows (2026-12-19): bars / tempo /
+   loop / click on the first row, then a break so play leads the second
+   row with instrument + Whimsy always beside it. Rows never wrap. */
+#panel-compose .panel-head{align-items:flex-start}
+.compose-controls{flex-direction:column;align-items:stretch;gap:10px;flex:1 1 auto;min-width:0}
+.compose-row{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
+.compose-row label{flex:0 1 auto;min-width:0}
+.compose-row .check input{width:16px;height:16px;margin:0;flex:0 0 auto}
+#barCount{width:58px}
+#tempo{width:68px}
+.compose-row-play .instrument-toggle{flex:0 1 auto}
+.compose-row-play .whimsy-btn{flex:0 1 auto}
+/* Piano pads: compact keyboard (nearby root to chord tones) shown wide.
+   This must come after the small .diagram widths above, which were
+   shrinking the keyboard SVG to guitar-diagram size. */
+.bar-diagram .keyboard{width:min(184px,100%)}
+@media (max-width:760px){
+  .compose-controls{flex-basis:100%;gap:9px}
+  .compose-row{gap:6px;font-size:12.5px}
+  .compose-row label{gap:3px}
+  .compose-row select,.compose-row input[type="number"]{padding:6px 4px;font-size:12.5px;min-width:0}
+  #barCount{width:46px}
+  #tempo{width:52px}
+  .compose-row .check{gap:3px}
+  .compose-row .check input{width:15px;height:15px}
+  .compose-row-play{gap:8px}
+  .compose-row-play .instrument-toggle button{padding:7px 11px;font-size:13px}
+  .compose-row-play .whimsy-btn{padding:7px 13px;font-size:13px}
+  .bar-diagram .keyboard{width:min(184px,100%)}
+}
+
+/* 6-tab test additions: same design, only tab count / score / fretboard */
+.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tabs [data-tab="search"],.tabs [data-tab="chords"],.tabs [data-tab="reverse"]{background:rgba(76,201,192,.12);border-color:rgba(76,201,192,.20);box-shadow:none}
+.tabs [data-tab="compose"],.tabs [data-tab="saved"]{background:rgba(245,185,66,.12);border-color:rgba(245,185,66,.22);box-shadow:none}
+.tabs [data-tab="fretboard"]{background:rgba(167,139,250,.13);border-color:rgba(167,139,250,.24);box-shadow:none}
+.tabs [data-tab="search"][aria-selected="true"],.tabs [data-tab="chords"][aria-selected="true"],.tabs [data-tab="reverse"][aria-selected="true"]{background:rgba(76,201,192,.28);border-color:rgba(76,201,192,.36);color:var(--text)}
+.tabs [data-tab="compose"][aria-selected="true"],.tabs [data-tab="saved"][aria-selected="true"]{background:rgba(245,185,66,.28);border-color:rgba(245,185,66,.38);color:var(--text)}
+.tabs [data-tab="fretboard"][aria-selected="true"]{background:rgba(167,139,250,.30);border-color:rgba(167,139,250,.42);color:var(--text)}
+.diatonic-grid{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.dcard{padding:10px 8px}
+.dcard .dname{font-size:17px;margin:1px 0 5px}
+.dcard .diagram{width:112px;height:auto}
+.dcard .keyboard,.dcard .score-diagram{width:100%;max-width:142px}
+.dcard .dactions{margin-top:7px;gap:4px}
+.dcard .dactions button{padding:5px 8px;font-size:11.5px}
+.search-carousel-head{display:flex;align-items:baseline;gap:10px;margin:2px 0 8px}
+.search-carousel-head .dname{font-size:20px;font-weight:800}
+.search-carousel-head .carousel-hint{color:var(--muted);font-size:12px}
+.search-carousel{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.search-carousel .dcard{flex:0 0 148px;scroll-snap-align:start}
+.search-carousel .vlabel{display:block;color:var(--muted);font-size:11.5px;margin-top:5px;line-height:1.35}
+.dev-links{gap:10px}
+.news-wrap{position:relative;display:inline-flex}
+.news-open{position:relative;display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:8px;background:transparent;border-color:transparent;color:var(--muted)}
+.news-open svg{width:18px;height:18px;display:block}
+.news-badge{position:absolute;top:-4px;right:-5px;min-width:15px;height:15px;padding:0 4px;border-radius:999px;background:#e5484d;color:#fff;font-size:10px;font-weight:800;line-height:15px;text-align:center}
+.news-panel{position:absolute;top:calc(100% + 10px);left:-8px;width:min(320px,84vw);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 18px 44px rgba(0,0,0,.45);z-index:30;text-align:left}
+.dev-links{display:grid;justify-items:end;gap:8px}
+.dev-row{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.dev-row-top{min-height:38px}
+@media (max-width:760px){
+  .dev-links{gap:6px}
+  .dev-row{gap:8px}
+  .dev-row-top{min-height:36px}
+}
+.news-panel h3{margin:0 0 10px;font-size:15px;color:var(--text)}
+.news-item{padding:9px 0;border-top:1px solid var(--line)}
+.news-item:first-of-type{border-top:0;padding-top:0}
+.news-item .news-date{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.news-item .news-title{color:var(--text);font-weight:700;font-size:13.5px;margin:2px 0}
+.news-item .news-body{color:var(--muted);font-size:12.5px;line-height:1.5}
+.search-related-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+.search-related-head .picker-label{margin:0}
+.search-related-head .scale-notes{margin:0}
+.score-diagram{width:min(184px,100%);height:auto;display:block;margin:0 auto}
+.dcard .score-diagram,.voicing .score-diagram{width:100%}
+.bar-diagram .score-diagram{width:min(184px,100%)}
+#editorDiagram .score-diagram{width:230px;max-width:100%}
+.bar-diagram{min-height:78px}
+.bar-diagram .diagram{width:min(128px,100%)}
+.bar-diagram-empty{width:min(112px,84%);height:72px}
+#editorDiagram .diagram{width:168px;max-width:100%;height:auto}
+.voicing .diagram{width:132px;max-width:100%;height:auto}
+.voicing .vlabel{max-width:132px}
+.hint-detail-head{margin-right:44px}
+.hint-detail-meta{color:var(--muted);margin:4px 0 2px}
+.hint-detail-degrees{color:var(--accent);font-weight:800;letter-spacing:.03em;margin:0 0 14px}
+.hint-carousel{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.hint-carousel .dcard{flex:0 0 148px;scroll-snap-align:start}
+.reverse-grid .cell.scale-root{background:var(--accent);color:#14100a;border-color:var(--accent);font-weight:800}
+.reverse-grid .cell.scale-tone{background:var(--accent2);color:#06231f;border-color:var(--accent2);font-weight:800}
+.reverse-grid .cell.off-scale{opacity:.42}
+@media (max-width:760px){
+  .tabs{gap:4px}
+  .tabs button{padding:8px 1px;font-size:11px;letter-spacing:-.02em}
+  .instrument-toggle button{padding:7px 8px;font-size:12.5px}
+}
+
+</style>
 <!-- Analytics: set window.GAR_CF_BEACON_TOKEN in js/config.js to enable. No token = no tracking. -->
 <script src="js/config.js"></script>
 </head>
@@ -35,28 +505,36 @@
     <span class="brand-text">GAR CHORD LAB</span>
   </a>
   <nav class="dev-links" aria-label="Developer links">
-    <a href="#" data-placeholder="hp" title="GAR STUDIO homepage (coming soon)">GAR STUDIO</a>
-    <a href="https://note.com/nakano_ryota" target="_blank" rel="noopener">note</a>
-    <a href="https://www.threads.com/@nakano_ryota_" target="_blank" rel="noopener">Threads</a>
-    <a href="https://x.com/nakano_ryota_" target="_blank" rel="noopener">X</a>
-    <label class="lang-picker">
-      <span class="sr-only" data-i18n="language">Language</span>
-      <select id="langSelect" aria-label="Language">
-        <option value="en">EN</option>
-        <option value="ja">日本語</option>
-        <option value="zh-Hant">繁體中文</option>
-      </select>
-    </label>
-    <span class="share-wrap">
-      <button id="shareOpen" class="share-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Share" title="Share"><span aria-hidden="true">❤</span></button>
-      <span id="shareMenu" class="share-menu" role="menu" hidden>
-        <button type="button" role="menuitem" data-share="x" data-i18n="shareOnX">Share on X</button>
-        <button type="button" role="menuitem" data-share="threads" data-i18n="shareOnThreads">Share on Threads</button>
-        <button type="button" role="menuitem" data-share="copy" data-i18n="copyLink">Copy link</button>
-        <span id="shareStatus" class="share-status" role="status"></span>
+    <div class="dev-row dev-row-top">
+      <span class="news-wrap">
+        <button id="newsOpen" class="news-open" type="button" aria-haspopup="true" aria-expanded="false" aria-label="News" title="News">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2V5z"/><path d="M17 9h2a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7M7 17h4"/></svg>
+          <span id="newsBadge" class="news-badge" hidden></span>
+        </button>
+        <span id="newsPanel" class="news-panel" hidden></span>
       </span>
-    </span>
-    <button id="feedbackOpen" class="feedback-open" type="button" data-i18n="tabFeedback">Feedback</button>
+      <a href="#" data-placeholder="hp" title="GAR STUDIO homepage (coming soon)">GAR STUDIO</a>
+      <span class="share-wrap">
+        <button id="shareOpen" class="share-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Share" title="Share"><span aria-hidden="true">❤</span></button>
+        <span id="shareMenu" class="share-menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-share="x" data-i18n="shareOnX">Share on X</button>
+          <button type="button" role="menuitem" data-share="threads" data-i18n="shareOnThreads">Share on Threads</button>
+          <button type="button" role="menuitem" data-share="copy" data-i18n="copyLink">Copy link</button>
+          <span id="shareStatus" class="share-status" role="status"></span>
+        </span>
+      </span>
+    </div>
+    <div class="dev-row dev-row-sub">
+      <label class="lang-picker">
+        <span class="sr-only" data-i18n="language">Language</span>
+        <select id="langSelect" aria-label="Language">
+          <option value="en">EN</option>
+          <option value="ja">日本語</option>
+          <option value="zh-Hant">繁體中文</option>
+        </select>
+      </label>
+      <button id="feedbackOpen" class="feedback-open" type="button" data-i18n="tabFeedback">Feedback</button>
+    </div>
   </nav>
 </header>
 
@@ -67,11 +545,48 @@
   </section>
 
   <nav class="tabs" role="tablist" aria-label="Tools">
-    <button role="tab" data-tab="chords" aria-selected="true" data-i18n="tabChords">Chords</button>
+    <button role="tab" data-tab="search" aria-selected="true" data-i18n="tabSearch">Search</button>
+    <button role="tab" data-tab="chords" aria-selected="false" data-i18n="tabChords">Scale</button>
     <button role="tab" data-tab="reverse" aria-selected="false" data-i18n="tabReverse">Name a shape</button>
     <button role="tab" data-tab="compose" aria-selected="false" data-i18n="tabCompose">Compose</button>
     <button role="tab" data-tab="saved" aria-selected="false" data-i18n="tabSaved">Saved</button>
+    <button role="tab" data-tab="fretboard" aria-selected="false" data-i18n="tabFretboard">Fretboard</button>
   </nav>
+
+  <!-- SEARCH (added) -->
+  <section id="panel-search" class="panel" role="tabpanel">
+    <div class="panel-head">
+      <h2 data-i18n="searchTitle">Chord search</h2>
+      <div class="controls">
+        <label><span data-i18n="root">Root</span> <select id="searchRoot"></select></label>
+        <label><span data-i18n="quality">Quality</span> <select id="searchQuality"></select></label>
+        <div class="instrument-toggle" role="group" aria-label="Instrument" data-instrument-for="search"></div>
+      </div>
+    </div>
+    <div id="searchResult"></div>
+    <p class="picker-label" style="margin-top:18px" data-i18n="progressionHints">Progression hints</p>
+    <div id="searchHints" class="chip-row"></div>
+    <div class="search-related-head">
+      <p class="picker-label" data-i18n="relatedChords">Related chords</p>
+      <label><span data-i18n="scale">Scale</span> <select id="searchScale"></select></label>
+      <p id="searchRelatedNote" class="scale-notes"></p>
+    </div>
+    <div id="searchRelated" class="diatonic-grid" style="margin-top:12px"></div>
+  </section>
+
+  <!-- FRETBOARD (added) -->
+  <section id="panel-fretboard" class="panel" role="tabpanel" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="tabFretboard">Fretboard</h2>
+      <div class="controls">
+        <label><span data-i18n="key">Key</span> <select id="fretboardKey"></select></label>
+        <label><span data-i18n="scale">Scale</span> <select id="fretboardScale"></select></label>
+        <div id="fretboardLabelToggle" class="instrument-toggle" role="group" aria-label="Labels"></div>
+      </div>
+    </div>
+    <p id="fretboardNotes" class="scale-notes"></p>
+    <div id="fretboardBoard" class="reverse-board" aria-label="Fretboard"></div>
+  </section>
 
   <!-- COMPOSE -->
   <section id="panel-compose" class="panel" role="tabpanel" hidden>
@@ -173,7 +688,7 @@
   </section>
 
   <!-- CHORDS -->
-  <section id="panel-chords" class="panel" role="tabpanel">
+  <section id="panel-chords" class="panel" role="tabpanel" hidden>
     <div class="panel-head">
       <h2 data-i18n="chordsTitle">Chord dictionary</h2>
       <div class="controls">
@@ -185,13 +700,16 @@
     </div>
     <p id="scaleNotes" class="scale-notes"></p>
     <div id="diatonicGrid" class="diatonic-grid"></div>
-    <div id="chordDetailBackdrop" class="chord-detail-backdrop" hidden></div>
-    <div id="chordDetail" class="chord-detail" role="dialog" aria-modal="true" aria-labelledby="chordDetailTitle" hidden></div>
     <details class="theory">
       <summary data-i18n="theoryTitle">How it works</summary>
       <div data-i18n-html="theoryBody"></div>
     </details>
   </section>
+
+  <div id="chordDetailBackdrop" class="chord-detail-backdrop" hidden></div>
+  <div id="chordDetail" class="chord-detail" role="dialog" aria-modal="true" aria-labelledby="chordDetailTitle" hidden></div>
+  <div id="hintDetailBackdrop" class="chord-detail-backdrop" hidden></div>
+  <div id="hintDetail" class="chord-detail" role="dialog" aria-modal="true" aria-labelledby="hintDetailTitle" hidden></div>
 
   <!-- REVERSE -->
   <section id="panel-reverse" class="panel" role="tabpanel" hidden>
@@ -200,7 +718,7 @@
       <div class="controls">
         <button id="reverseClear" data-i18n="clear">Clear</button>
         <button id="reversePlay" class="play-icon" type="button" aria-label="Hear it" title="Hear it">▶</button>
-        <button id="reverseToCompose" class="primary" data-i18n="sendToCompose">Send to Compose</button>
+        <button id="reverseToCompose" class="primary" data-i18n="sendToCompose">+ Compose</button>
         <div class="instrument-toggle" role="group" aria-label="Instrument" data-instrument-for="reverse"></div>
         <div id="reversePianoSize" class="instrument-toggle" role="group" aria-label="Keyboard size" hidden></div>
       </div>
@@ -263,6 +781,3318 @@
   <p class="note"><button id="analyticsToggle" class="analytics-toggle" type="button" aria-pressed="false">Turn off anonymous analytics</button></p>
 </footer>
 
-<script type="module" src="js/app.js"></script>
+<script>
+// Music core reused from GAR STUDIO's chord-traction / composition-memo tools.
+// Music core: chord specs, scales/diatonic chords, and the guitar voicing
+// search (adapted from the user's コード牽引 page, same scoring taste).
+const chordName = (c) => c.rootName + c.suffix;
+const mod12 = (n) => ((n % 12) + 12) % 12;
+// Root picker: flat spellings (Bb, Eb...), the way the user writes them.
+const ROOTS = [
+    { pc: 0, name: "C" },
+    { pc: 1, name: "D♭" },
+    { pc: 2, name: "D" },
+    { pc: 3, name: "E♭" },
+    { pc: 4, name: "E" },
+    { pc: 5, name: "F" },
+    { pc: 6, name: "G♭" },
+    { pc: 7, name: "G" },
+    { pc: 8, name: "A♭" },
+    { pc: 9, name: "A" },
+    { pc: 10, name: "B♭" },
+    { pc: 11, name: "B" },
+];
+const QUALITIES = [
+    { id: "maj", label: "Major", suffix: "", intervals: [0, 4, 7], degNums: [1, 3, 5], optional: [] },
+    { id: "m", label: "m", suffix: "m", intervals: [0, 3, 7], degNums: [1, 3, 5], optional: [] },
+    { id: "7", label: "7", suffix: "7", intervals: [0, 4, 7, 10], degNums: [1, 3, 5, 7], optional: [5] },
+    { id: "maj7", label: "maj7", suffix: "maj7", intervals: [0, 4, 7, 11], degNums: [1, 3, 5, 7], optional: [5] },
+    { id: "m7", label: "m7", suffix: "m7", intervals: [0, 3, 7, 10], degNums: [1, 3, 5, 7], optional: [5] },
+    { id: "mMaj7", label: "mMaj7", suffix: "mMaj7", intervals: [0, 3, 7, 11], degNums: [1, 3, 5, 7], optional: [5] },
+    { id: "m7b5", label: "m7♭5", suffix: "m7♭5", intervals: [0, 3, 6, 10], degNums: [1, 3, 5, 7], optional: [] },
+    { id: "dim", label: "dim", suffix: "dim", intervals: [0, 3, 6], degNums: [1, 3, 5], optional: [] },
+    { id: "dim7", label: "dim7", suffix: "dim7", intervals: [0, 3, 6, 9], degNums: [1, 3, 5, 7], optional: [] },
+    { id: "aug", label: "aug", suffix: "aug", intervals: [0, 4, 8], degNums: [1, 3, 5], optional: [] },
+    { id: "sus4", label: "sus4", suffix: "sus4", intervals: [0, 5, 7], degNums: [1, 4, 5], optional: [] },
+    { id: "7sus4", label: "7sus4", suffix: "7sus4", intervals: [0, 5, 7, 10], degNums: [1, 4, 5, 7], optional: [5] },
+    { id: "6", label: "6", suffix: "6", intervals: [0, 4, 7, 9], degNums: [1, 3, 5, 6], optional: [5] },
+    { id: "m6", label: "m6", suffix: "m6", intervals: [0, 3, 7, 9], degNums: [1, 3, 5, 6], optional: [5] },
+    { id: "add9", label: "add9", suffix: "add9", intervals: [0, 4, 7, 14], degNums: [1, 3, 5, 9], optional: [5] },
+    { id: "madd9", label: "madd9", suffix: "madd9", intervals: [0, 3, 7, 14], degNums: [1, 3, 5, 9], optional: [5] },
+    { id: "9", label: "9", suffix: "9", intervals: [0, 4, 7, 10, 14], degNums: [1, 3, 5, 7, 9], optional: [5] },
+    { id: "maj9", label: "maj9", suffix: "maj9", intervals: [0, 4, 7, 11, 14], degNums: [1, 3, 5, 7, 9], optional: [5] },
+    { id: "m9", label: "m9", suffix: "m9", intervals: [0, 3, 7, 10, 14], degNums: [1, 3, 5, 7, 9], optional: [5] },
+    { id: "m911", label: "m9(11)", suffix: "m9(11)", intervals: [0, 3, 7, 10, 14, 17], degNums: [1, 3, 5, 7, 9, 11], optional: [5] },
+];
+function specFromQuality(rootPc, rootName, q) {
+    return {
+        rootPc,
+        rootName,
+        suffix: q.suffix,
+        intervals: [...q.intervals],
+        degNums: [...q.degNums],
+        optional: [...q.optional],
+    };
+}
+function qualityIdOf(spec) {
+    const found = QUALITIES.find((q) => q.suffix === spec.suffix &&
+        q.intervals.length === spec.intervals.length &&
+        q.intervals.every((v, i) => v === spec.intervals[i]));
+    return found?.id ?? null;
+}
+const SCALES = [
+    { id: "major", label: "Major", intervals: [0, 2, 4, 5, 7, 9, 11] },
+    { id: "natminor", label: "Natural minor", intervals: [0, 2, 3, 5, 7, 8, 10] },
+    { id: "harminor", label: "Harmonic minor", intervals: [0, 2, 3, 5, 7, 8, 11] },
+    { id: "melminor", label: "Melodic minor", intervals: [0, 2, 3, 5, 7, 9, 11] },
+    { id: "dorian", label: "Dorian", intervals: [0, 2, 3, 5, 7, 9, 10] },
+    { id: "phrygian", label: "Phrygian", intervals: [0, 1, 3, 5, 7, 8, 10] },
+    { id: "lydian", label: "Lydian", intervals: [0, 2, 4, 6, 7, 9, 11] },
+    { id: "mixolydian", label: "Mixolydian", intervals: [0, 2, 4, 5, 7, 9, 10] },
+    { id: "locrian", label: "Locrian", intervals: [0, 1, 3, 5, 6, 8, 10] },
+];
+const LETTERS = ["C", "D", "E", "F", "G", "A", "B"];
+const NATURAL_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function signedDiff(a, b) {
+    let d = mod12(a - b);
+    if (d > 6)
+        d -= 12;
+    return d;
+}
+function accSymbol(acc) {
+    if (acc === 1)
+        return "♯";
+    if (acc === -1)
+        return "♭";
+    if (acc === 2)
+        return "𝄪";
+    if (acc === -2)
+        return "𝄫";
+    return "";
+}
+// Spell a pitch class preferring the given letter (for 裏コード roots etc).
+function spellPc(pc, preferredLetter) {
+    let best = null;
+    let bestAbs = 99;
+    for (const letter of LETTERS) {
+        const acc = signedDiff(pc, NATURAL_PC[letter] ?? 0);
+        const score = Math.abs(acc) * 10 + (letter === preferredLetter ? 0 : 1);
+        if (score < bestAbs) {
+            bestAbs = score;
+            best = { pc, name: letter + accSymbol(acc), letter };
+        }
+    }
+    return best ?? { pc, name: "C", letter: "C" };
+}
+function spellScale(keyPc, keyName, scale) {
+    const keyLetter = keyName.charAt(0);
+    const start = Math.max(0, LETTERS.indexOf(keyLetter));
+    return scale.intervals.map((interval, i) => {
+        const letter = LETTERS[(start + i) % 7] ?? "C";
+        const pc = mod12(keyPc + interval);
+        const acc = signedDiff(pc, NATURAL_PC[letter] ?? 0);
+        return { pc, name: letter + accSymbol(acc), letter };
+    });
+}
+const ROMAN = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"];
+function qualitySuffix(third, fifth, seventh) {
+    if (seventh === null) {
+        if (third === 4 && fifth === 7)
+            return "";
+        if (third === 3 && fifth === 7)
+            return "m";
+        if (third === 3 && fifth === 6)
+            return "dim";
+        if (third === 4 && fifth === 8)
+            return "aug";
+        return "";
+    }
+    if (third === 4 && fifth === 7 && seventh === 11)
+        return "maj7";
+    if (third === 4 && fifth === 7 && seventh === 10)
+        return "7";
+    if (third === 3 && fifth === 7 && seventh === 10)
+        return "m7";
+    if (third === 3 && fifth === 7 && seventh === 11)
+        return "mMaj7";
+    if (third === 3 && fifth === 6 && seventh === 10)
+        return "m7♭5";
+    if (third === 3 && fifth === 6 && seventh === 9)
+        return "dim7";
+    if (third === 4 && fifth === 8 && seventh === 11)
+        return "augmaj7";
+    if (third === 4 && fifth === 8 && seventh === 10)
+        return "aug7";
+    return "7";
+}
+function romanFor(degree, third, fifth, seventh) {
+    let base = ROMAN[degree] ?? "";
+    if (third === 3)
+        base = base.toLowerCase();
+    if (fifth === 6)
+        base += "°";
+    if (fifth === 8)
+        base += "+";
+    if (seventh !== null)
+        base += seventh === 11 ? "maj7" : "7";
+    return base;
+}
+function diatonicChords(keyPc, keyName, scale, seventh) {
+    const scaleNotes = spellScale(keyPc, keyName, scale);
+    const chords = [];
+    for (let d = 0; d < 7; d++) {
+        const root = scaleNotes[d];
+        if (!root)
+            continue;
+        const steps = seventh ? [0, 2, 4, 6] : [0, 2, 4];
+        const degNums = seventh ? [1, 3, 5, 7] : [1, 3, 5];
+        const intervals = steps.map((step) => {
+            const scaleDeg = (d + step) % 7;
+            const octaveUp = Math.floor((d + step) / 7);
+            return (scale.intervals[scaleDeg] ?? 0) + 12 * octaveUp - (scale.intervals[d] ?? 0);
+        });
+        const third = intervals[1] ?? 4;
+        const fifth = intervals[2] ?? 7;
+        const sev = seventh ? (intervals[3] ?? null) : null;
+        chords.push({
+            degree: d,
+            roman: romanFor(d, third, fifth, sev),
+            root,
+            spec: {
+                rootPc: root.pc,
+                rootName: root.name,
+                suffix: qualitySuffix(third, fifth, sev),
+                intervals,
+                degNums,
+                optional: seventh ? [5] : [],
+            },
+        });
+    }
+    return { scaleNotes, chords };
+}
+const VARIANTS = [
+    { id: "base", label: "Base" },
+    { id: "add9", label: "add9" },
+    { id: "m9", label: "m9" },
+    { id: "m911", label: "m9(11)" },
+    { id: "sub", label: "Sub" },
+];
+function variantSpec(chord, variant) {
+    if (variant === "base")
+        return chord.spec;
+    if (variant === "sub") {
+        const subPc = mod12(chord.root.pc + 6);
+        const preferred = LETTERS[(LETTERS.indexOf(chord.root.letter) + 4) % 7] ?? "C";
+        const subRoot = spellPc(subPc, preferred);
+        return {
+            rootPc: subRoot.pc,
+            rootName: subRoot.name,
+            suffix: "7",
+            intervals: [0, 4, 7, 10],
+            degNums: [1, 3, 5, 7],
+            optional: [5],
+        };
+    }
+    const q = QUALITIES.find((item) => item.id === variant);
+    if (!q)
+        return chord.spec;
+    return specFromQuality(chord.root.pc, chord.root.name, q);
+}
+// ---- guitar voicing search (standard tuning, low E -> high e) ----
+const OPEN_MIDI = [40, 45, 50, 55, 59, 64];
+function scoreVoicing(frets) {
+    const sounded = [];
+    const fretted = [];
+    let openCount = 0;
+    for (let s = 0; s < 6; s++) {
+        const f = frets[s] ?? -1;
+        if (f >= 0)
+            sounded.push(s);
+        if (f > 0)
+            fretted.push(f);
+        if (f === 0)
+            openCount++;
+    }
+    const minF = fretted.length ? Math.min(...fretted) : 0;
+    const maxF = fretted.length ? Math.max(...fretted) : 0;
+    const span = fretted.length > 1 ? maxF - minF : 0;
+    const bassString = sounded[0] ?? 0;
+    let score = minF * 3 + maxF * 2 + span * 8 + fretted.length - sounded.length * 10 + bassString * 4;
+    if (span >= 3)
+        score += 12;
+    if (span >= 4)
+        score += 18;
+    if (maxF <= 4)
+        score -= openCount * 3;
+    if (openCount > 0 && minF >= 3)
+        score += openCount * 10;
+    if (minF > 0) {
+        const barreIdx = [];
+        for (let i = 0; i < 6; i++)
+            if (frets[i] === minF)
+                barreIdx.push(i);
+        if (barreIdx.length >= 3) {
+            const from = barreIdx[0] ?? 0;
+            const to = barreIdx[barreIdx.length - 1] ?? 0;
+            for (let i = from; i <= to; i++)
+                if (frets[i] === 0)
+                    score += 30;
+        }
+    }
+    if (maxF >= 4) {
+        for (let i = 1; i < 5; i++)
+            if (frets[i] === 0)
+                score += 12;
+    }
+    if (minF === 1) {
+        // an open string cannot ring through an index-finger mini-barre
+        // covering 2+ strings at the 1st fret on the high side
+        for (let ok = 0; ok < 6; ok++) {
+            if (frets[ok] !== 0)
+                continue;
+            let below = false;
+            let aboveCount = 0;
+            for (let j = 0; j < ok; j++)
+                if (frets[j] === 1)
+                    below = true;
+            for (let j = ok + 1; j < 6; j++)
+                if (frets[j] === 1)
+                    aboveCount++;
+            if (below && aboveCount >= 2)
+                score += 30;
+        }
+    }
+    if (bassString >= 3)
+        score += 15;
+    for (let m = (sounded[0] ?? 0); m < (sounded[sounded.length - 1] ?? 0); m++) {
+        if ((frets[m] ?? -1) < 0)
+            score += 35;
+    }
+    if (fretted.length >= 5) {
+        const atMin = fretted.filter((f) => f === minF).length;
+        if (fretted.length - atMin > 3)
+            score += 12;
+    }
+    // a barre plus notes stretched 3+ frets away is barely a real shape
+    if (span >= 3) {
+        const atMin = fretted.filter((f) => f === minF).length;
+        const atMax = fretted.filter((f) => f === maxF).length;
+        if (atMin >= 3 && atMax >= 2)
+            score += 25;
+        else if (atMin >= 3)
+            score += 15;
+    }
+    return score;
+}
+function searchVoicings(spec, maxSpan, minSounded, bassPc = spec.rootPc) {
+    const pcSet = new Set();
+    const required = new Set();
+    spec.intervals.forEach((interval, i) => {
+        const pc = mod12(spec.rootPc + interval);
+        pcSet.add(pc);
+        const degNum = spec.degNums[i] ?? 0;
+        if (spec.optional.includes(degNum))
+            return;
+        // a perfect 5th may drop out of small high-string shapes;
+        // an altered 5th (♭5・♯5) is the chord's identity
+        if (degNum === 5 && interval === 7 && spec.intervals.length >= 4)
+            return;
+        required.add(pc);
+    });
+    const options = OPEN_MIDI.map((open) => {
+        const opts = [-1];
+        for (let f = 0; f <= 15; f++)
+            if (pcSet.has(mod12(open + f)))
+                opts.push(f);
+        return opts;
+    });
+    const results = [];
+    const current = [-1, -1, -1, -1, -1, -1];
+    const dfs = (s, minF, maxF) => {
+        if (s === 6) {
+            const sounded = current.filter((f) => f >= 0);
+            if (sounded.length < minSounded)
+                return;
+            const present = new Set();
+            let lowestPc = null;
+            for (let i = 0; i < 6; i++) {
+                const f = current[i] ?? -1;
+                if (f >= 0) {
+                    const pc = mod12((OPEN_MIDI[i] ?? 0) + f);
+                    present.add(pc);
+                    if (lowestPc === null)
+                        lowestPc = pc;
+                }
+            }
+            if (lowestPc !== bassPc)
+                return;
+            for (const pc of required)
+                if (!present.has(pc))
+                    return;
+            const fretted = current.filter((f) => f > 0);
+            const mx = fretted.length ? Math.max(...fretted) : 0;
+            const mn = fretted.length ? Math.min(...fretted) : 0;
+            const hasOpen = current.includes(0);
+            if (hasOpen && (mx > 5 || mn > 4))
+                return;
+            if (mx - mn >= 4 && fretted.length >= 4)
+                return; // unplayable stretch
+            const missing = spec.intervals.filter((interval) => !present.has(mod12(spec.rootPc + interval))).length;
+            let bassString = 0;
+            while ((current[bassString] ?? -1) < 0)
+                bassString++;
+            results.push({
+                frets: [...current],
+                score: scoreVoicing(current) + missing * 7,
+                minF: mn,
+                maxF: mx,
+                hasOpen,
+                bassString,
+                bassFret: current[bassString] ?? 0,
+            });
+            return;
+        }
+        for (const f of options[s] ?? []) {
+            let nMin = minF;
+            let nMax = maxF;
+            if (f > 0) {
+                nMin = Math.min(minF, f);
+                nMax = Math.max(maxF, f);
+                if (nMax - nMin > maxSpan)
+                    continue;
+            }
+            current[s] = f;
+            dfs(s + 1, nMin, nMax);
+        }
+        current[s] = -1;
+    };
+    dfs(0, 99, -1);
+    results.sort((a, b) => a.score - b.score);
+    return results;
+}
+// Voicing lists read from the nut upward: lowest sounded fret first
+// (open strings count as 0), then average fret, so low-position shapes
+// such as C major x32010 come before high barre shapes.
+function fretPositionKey(frets) {
+    const sounded = (frets || []).filter((f) => f >= 0);
+    if (!sounded.length)
+        return [99, 99];
+    return [Math.min(...sounded),
+        sounded.reduce((sum, f) => sum + f, 0) / sounded.length];
+}
+function compareFretPosition(a, b) {
+    const ka = fretPositionKey(a && a.frets ? a.frets : a);
+    const kb = fretPositionKey(b && b.frets ? b.frets : b);
+    return ka[0] - kb[0] || ka[1] - kb[1];
+}
+// A chord's shape depends on which string the root sits on: 6弦ルート,
+// 5弦ルート, 4弦ルート, 3弦ルート are different diagrams, each also
+// splitting into open-string and closed (barre) forms. Collect the best
+// shape of every family.
+const patternCache = new Map();
+function collectPatterns(spec, bassPc = spec.rootPc) {
+    const key = `${spec.rootPc}|${spec.intervals.join(",")}|${spec.optional.join(",")}|${bassPc}`;
+    const cached = patternCache.get(key);
+    if (cached)
+        return cached;
+    const tries = [
+        [4, 3],
+        [5, 3],
+        [6, 3],
+        [6, 2],
+    ];
+    let found = [];
+    for (const [span, minSounded] of tries) {
+        found = searchVoicings(spec, span, minSounded, bassPc);
+        if (found.length)
+            break;
+    }
+    const groups = new Map();
+    for (const v of found) {
+        const groupKey = `${v.bassString}|${v.hasOpen ? "open" : "closed"}`;
+        if (!groups.has(groupKey))
+            groups.set(groupKey, v);
+    }
+    let patterns = [...groups.values()];
+    patterns = patterns.filter((v) => {
+        if (v.bassFret >= 12 &&
+            patterns.some((o) => o !== v && o.bassString === v.bassString && o.bassFret < 12))
+            return false;
+        if (v.bassString === 3 && !v.hasOpen && v.minF >= 10 && groups.has("3|open"))
+            return false;
+        return true;
+    });
+    patterns = patterns.filter((v) => {
+        if (v.maxF - v.minF < 4)
+            return true;
+        return !patterns.some((o) => o !== v && o.bassString === v.bassString);
+    });
+    patterns.sort((a, b) => compareFretPosition(a, b) || a.score - b.score);
+    const result = { best: found[0] ?? null, patterns };
+    patternCache.set(key, result);
+    return result;
+}
+function fretNotation(frets) {
+    const parts = frets.map((f) => (f < 0 ? "x" : String(f)));
+    const wide = frets.some((f) => f >= 10);
+    return parts.join(wide ? "-" : "");
+}
+// Short voicing label: chord name + the string the root sits on,
+// e.g. C (5th) / C（5弦）. The fingering stays on the line below.
+function patternLabel(spec, v) {
+    const stringNo = 6 - v.bassString;
+    if (lang === "ja" || lang === "zh-Hant")
+        return `${chordName(spec)}（${stringNo}弦）`;
+    const ordinal = ["", "1st", "2nd", "3rd", "4th", "5th", "6th"][stringNo] || `${stringNo}th`;
+    return `${chordName(spec)} (${ordinal})`;
+}
+function guitarPitches(frets) {
+    const out = [];
+    for (let s = 0; s < 6; s++) {
+        const f = frets[s] ?? -1;
+        if (f >= 0)
+            out.push((OPEN_MIDI[s] ?? 0) + f);
+    }
+    return out;
+}
+// Pitch class sounded on a string, for diagram dot colouring.
+function stringPc(stringIndex, fret) {
+    return mod12((OPEN_MIDI[stringIndex] ?? 0) + fret);
+}
+// ---- reverse lookup: frets -> chord name candidates ----
+const PC_NAMES_FLAT = [
+    "C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B",
+];
+// Extra shapes only the reverse lookup needs to recognise.
+const REVERSE_EXTRA = [
+    { id: "5", label: "5", suffix: "5", intervals: [0, 7], degNums: [1, 5], optional: [] },
+    { id: "sus2", label: "sus2", suffix: "sus2", intervals: [0, 2, 7], degNums: [1, 2, 5], optional: [] },
+    { id: "aug7", label: "aug7", suffix: "aug7", intervals: [0, 4, 8, 10], degNums: [1, 3, 5, 7], optional: [] },
+    { id: "augmaj7", label: "augmaj7", suffix: "augmaj7", intervals: [0, 4, 8, 11], degNums: [1, 3, 5, 7], optional: [] },
+    { id: "7b5", label: "7♭5", suffix: "7♭5", intervals: [0, 4, 6, 10], degNums: [1, 3, 5, 7], optional: [] },
+    { id: "11", label: "11", suffix: "11", intervals: [0, 4, 7, 10, 14, 17], degNums: [1, 3, 5, 7, 9, 11], optional: [5, 9] },
+    { id: "13", label: "13", suffix: "13", intervals: [0, 4, 7, 10, 14, 21], degNums: [1, 3, 5, 7, 9, 13], optional: [5, 9] },
+    // 11 family: the 11th (or ♯11) riding on a triad / 7th chord,
+    // e.g. F・B♭・E・A・C = Fmaj7(11).
+    { id: "add11", label: "add11", suffix: "add11", intervals: [0, 4, 7, 17], degNums: [1, 3, 5, 11], optional: [5] },
+    { id: "madd11", label: "madd11", suffix: "madd11", intervals: [0, 3, 7, 17], degNums: [1, 3, 5, 11], optional: [5] },
+    { id: "maj711", label: "maj7(11)", suffix: "maj7(11)", intervals: [0, 4, 7, 11, 17], degNums: [1, 3, 5, 7, 11], optional: [5] },
+    { id: "maj911", label: "maj9(11)", suffix: "maj9(11)", intervals: [0, 4, 7, 11, 14, 17], degNums: [1, 3, 5, 7, 9, 11], optional: [5] },
+    { id: "711", label: "7(11)", suffix: "7(11)", intervals: [0, 4, 7, 10, 17], degNums: [1, 3, 5, 7, 11], optional: [5] },
+    { id: "m711", label: "m7(11)", suffix: "m7(11)", intervals: [0, 3, 7, 10, 17], degNums: [1, 3, 5, 7, 11], optional: [5] },
+    { id: "mMaj711", label: "mMaj7(11)", suffix: "mMaj7(11)", intervals: [0, 3, 7, 11, 17], degNums: [1, 3, 5, 7, 11], optional: [5] },
+    { id: "maj7s11", label: "maj7(♯11)", suffix: "maj7(♯11)", intervals: [0, 4, 7, 11, 18], degNums: [1, 3, 5, 7, 11], optional: [5] },
+    { id: "maj9s11", label: "maj9(♯11)", suffix: "maj9(♯11)", intervals: [0, 4, 7, 11, 14, 18], degNums: [1, 3, 5, 7, 9, 11], optional: [5] },
+    { id: "7s11", label: "7(♯11)", suffix: "7(♯11)", intervals: [0, 4, 7, 10, 18], degNums: [1, 3, 5, 7, 11], optional: [5] },
+    { id: "9s11", label: "9(♯11)", suffix: "9(♯11)", intervals: [0, 4, 7, 10, 14, 18], degNums: [1, 3, 5, 7, 9, 11], optional: [5] },
+];
+const DEG_LETTER_OFFSET = {
+    1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 9: 1, 11: 3, 13: 5,
+};
+const DEG_NATURAL_SEMIS = {
+    1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 11, 9: 14, 11: 17, 13: 21,
+};
+function degreeLabel(interval, degNum) {
+    const diff = interval - (DEG_NATURAL_SEMIS[degNum] ?? 0);
+    const acc = diff > 0 ? "♯".repeat(diff) : diff < 0 ? "♭".repeat(-diff) : "";
+    return `${acc}${degNum}`;
+}
+// Spell a chord's root + tones with the least accidental clutter.
+function spellChord(rootPc, intervals, degNums) {
+    let best = null;
+    for (const letter of LETTERS) {
+        const rootAcc = signedDiff(rootPc, NATURAL_PC[letter] ?? 0);
+        if (Math.abs(rootAcc) > 1)
+            continue;
+        const rootIdx = LETTERS.indexOf(letter);
+        const toneNames = intervals.map((interval, i) => {
+            const degNum = degNums[i] ?? 1;
+            const toneLetter = LETTERS[(rootIdx + (DEG_LETTER_OFFSET[degNum] ?? 0)) % 7] ?? "C";
+            const acc = signedDiff(mod12(rootPc + interval), NATURAL_PC[toneLetter] ?? 0);
+            return toneLetter + accSymbol(acc);
+        });
+        const clutter = toneNames.reduce((sum, n) => sum + (n.includes("𝄪") || n.includes("𝄫") ? 4 : n.length - 1), 0);
+        // prefer flat roots on ties (Bb, Eb...), matching how the user writes
+        const score = clutter * 10 + (rootAcc === 1 ? 1 : 0);
+        if (!best || score < best.score) {
+            best = { rootName: letter + accSymbol(rootAcc), toneNames, score };
+        }
+    }
+    if (best)
+        return { rootName: best.rootName, toneNames: best.toneNames };
+    return {
+        rootName: PC_NAMES_FLAT[rootPc] ?? "C",
+        toneNames: intervals.map((interval) => PC_NAMES_FLAT[mod12(rootPc + interval)] ?? "?"),
+    };
+}
+function reverseLookup(frets) {
+    const sounded = [];
+    frets.forEach((f, s) => {
+        if (f >= 0)
+            sounded.push({ string: s, pc: stringPc(s, f) });
+    });
+    return lookupPcs(sounded.map((n) => n.pc));
+}
+// Piano reverse lookup: selected MIDI notes (lowest = bass) -> candidates.
+function reverseLookupNotes(midis) {
+    const sorted = [...new Set(midis)].sort((a, b) => a - b);
+    return lookupPcs(sorted.map((m) => mod12(m)));
+}
+function lookupPcs(soundedPcsInOrder) {
+    const pcs = [...new Set(soundedPcsInOrder)];
+    const noteNames = pcs.map((pc) => PC_NAMES_FLAT[pc] ?? "?");
+    if (soundedPcsInOrder.length < 2 || pcs.length < 2) {
+        return { soundedPcs: pcs, noteNames, candidates: [] };
+    }
+    const bassPc = soundedPcsInOrder[0] ?? 0;
+    const candidates = [];
+    for (const rootPc of pcs) {
+        for (const q of [...QUALITIES, ...REVERSE_EXTRA]) {
+            const tonePcs = q.intervals.map((interval) => mod12(rootPc + interval));
+            // every sounded note must belong to the chord
+            if (pcs.some((pc) => !tonePcs.includes(pc)))
+                continue;
+            const missingIdx = tonePcs
+                .map((pc, i) => (pcs.includes(pc) ? -1 : i))
+                .filter((i) => i >= 0);
+            // root is sounded by construction; a missing 3rd/4th with no
+            // characteristic tone makes the name a guess, so penalise hard
+            let score = 100 - q.intervals.length;
+            const missingLabels = [];
+            for (const i of missingIdx) {
+                const degNum = q.degNums[i] ?? 0;
+                const interval = q.intervals[i] ?? 0;
+                missingLabels.push(degreeLabel(interval, degNum));
+                if (q.optional.includes(degNum) || (degNum === 5 && interval === 7))
+                    score -= 3;
+                else if (degNum === 3 || degNum === 4 || degNum === 2)
+                    score -= 30;
+                else
+                    score -= 14;
+            }
+            const isInversion = bassPc !== rootPc;
+            if (isInversion)
+                score -= 8;
+            if (score < 40)
+                continue;
+            const { rootName, toneNames } = spellChord(rootPc, q.intervals, q.degNums);
+            const bassToneIdx = tonePcs.indexOf(bassPc);
+            const bassName = bassToneIdx >= 0 ? (toneNames[bassToneIdx] ?? "?") : (PC_NAMES_FLAT[bassPc] ?? "?");
+            const spec = {
+                rootPc,
+                rootName,
+                suffix: q.suffix,
+                intervals: [...q.intervals],
+                degNums: [...q.degNums],
+                optional: [...q.optional],
+            };
+            candidates.push({
+                spec,
+                displayName: isInversion
+                    ? `${chordName(spec)}/${bassName}`
+                    : chordName(spec),
+                bassName,
+                isInversion,
+                exact: missingIdx.length === 0,
+                missingLabels,
+                tones: q.intervals.map((interval, i) => ({
+                    name: toneNames[i] ?? "?",
+                    degree: degreeLabel(interval, q.degNums[i] ?? 1),
+                    present: pcs.includes(tonePcs[i] ?? -1),
+                    isRoot: (q.degNums[i] ?? 0) === 1,
+                })),
+                score,
+            });
+        }
+    }
+    candidates.sort((a, b) => b.score - a.score);
+    const seen = new Set();
+    const deduped = candidates.filter((c) => {
+        if (seen.has(c.displayName))
+            return false;
+        seen.add(c.displayName);
+        return true;
+    });
+    // When a clean reading exists (exact, or only the perfect 5th omitted),
+    // drop speculative readings that omit characteristic tones — a plain
+    // C triad is C, not "C7 with the ♭7 omitted".
+    const clean = deduped.filter((c) => c.exact || c.missingLabels.every((label) => label === "5"));
+    return {
+        soundedPcs: pcs,
+        noteNames,
+        candidates: (clean.length ? clean : deduped).slice(0, 6),
+    };
+}
+
+let audioCtx = null;
+function ensureAudio() {
+    if (!audioCtx) {
+        const AC = window.AudioContext ??
+            window
+                .webkitAudioContext;
+        if (!AC)
+            return null;
+        audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended")
+        void audioCtx.resume();
+    return audioCtx;
+}
+function playTone(midi, startAt, dur, peak, dest, sources) {
+    const ctx = audioCtx;
+    if (!ctx)
+        return;
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, startAt);
+    gain.gain.linearRampToValueAtTime(peak, startAt + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 2600;
+    const osc1 = ctx.createOscillator();
+    osc1.type = "triangle";
+    osc1.frequency.value = freq;
+    const osc2 = ctx.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.value = freq * 2;
+    const gain2 = ctx.createGain();
+    gain2.gain.value = 0.35;
+    osc1.connect(filter);
+    osc2.connect(gain2);
+    gain2.connect(filter);
+    filter.connect(gain);
+    gain.connect(dest ?? ctx.destination);
+    osc1.start(startAt);
+    osc2.start(startAt);
+    osc1.stop(startAt + dur + 0.05);
+    osc2.stop(startAt + dur + 0.05);
+    if (sources) {
+        sources.add(osc1);
+        sources.add(osc2);
+        osc1.onended = () => sources.delete(osc1);
+        osc2.onended = () => sources.delete(osc2);
+    }
+}
+function strum(frets, startAt, dur, peak, dest, sources) {
+    guitarPitches(frets).forEach((midi, i) => {
+        playTone(midi, startAt + i * 0.045, dur, peak, dest, sources);
+    });
+}
+// Piano-ish tone: bright attack, stacked harmonics, long natural decay.
+function playPianoTone(midi, startAt, dur, peak, dest, sources) {
+    const ctx = audioCtx;
+    if (!ctx)
+        return;
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0, startAt);
+    gain.gain.linearRampToValueAtTime(peak, startAt + 0.008);
+    gain.gain.exponentialRampToValueAtTime(peak * 0.35, startAt + 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(Math.min(6500, freq * 9), startAt);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(900, freq * 2.5), startAt + dur * 0.7);
+    filter.connect(gain);
+    gain.connect(dest ?? ctx.destination);
+    const partials = [[1, 1], [2, 0.55], [3, 0.28], [4, 0.14], [5, 0.07]];
+    for (const [mult, amp] of partials) {
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = freq * mult * (1 + (mult - 1) * 0.0004);
+        const og = ctx.createGain();
+        og.gain.value = amp;
+        osc.connect(og);
+        og.connect(filter);
+        osc.start(startAt);
+        osc.stop(startAt + dur + 0.05);
+        if (sources) {
+            sources.add(osc);
+            osc.onended = () => sources.delete(osc);
+        }
+    }
+}
+function pianoChord(midis, startAt, dur, peak, dest, sources) {
+    [...midis].sort((a, b) => a - b).forEach((midi, i) => {
+        playPianoTone(midi, startAt + i * 0.012, dur, peak, dest, sources);
+    });
+}
+// Root-position piano voicing for a chord spec, with a low root underneath.
+function pianoMidisForSpec(spec, bassPc) {
+    let rootMidi = 48 + spec.rootPc;
+    if (rootMidi > 53)
+        rootMidi -= 12;
+    let tones = spec.intervals.map((interval) => rootMidi + interval);
+    if (bassPc !== undefined && bassPc !== spec.rootPc) {
+        const bassMidi = 40 + ((bassPc - 4 + 12) % 12); // E2..E♭3 range
+        tones = tones.map((m) => {
+            while (m <= bassMidi)
+                m += 12;
+            return m;
+        });
+        return [bassMidi, ...tones];
+    }
+    return [rootMidi - 12, ...tones];
+}
+function click(startAt, accent, dest, sources) {
+    const ctx = audioCtx;
+    if (!ctx)
+        return;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = accent ? 1560 : 1040;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(accent ? 0.12 : 0.07, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.07);
+    osc.connect(gain);
+    gain.connect(dest ?? ctx.destination);
+    osc.start(startAt);
+    osc.stop(startAt + 0.09);
+    if (sources) {
+        sources.add(osc);
+        osc.onended = () => sources.delete(osc);
+    }
+}
+// Hear a single string/fret right now (reverse-lookup board tap).
+function playNoteAt(stringIndex, fret) {
+    const ctx = ensureAudio();
+    if (!ctx)
+        return;
+    const open = OPEN_MIDI[stringIndex];
+    if (open === undefined)
+        return;
+    playTone(open + fret, ctx.currentTime + 0.02, 1.6, 0.2);
+}
+// Hear a single piano key right now.
+function playMidi(midi) {
+    const ctx = ensureAudio();
+    if (!ctx)
+        return;
+    playPianoTone(midi, ctx.currentTime + 0.02, 2.2, 0.22);
+}
+// Hear one chord right now. Guitar strums the shape; piano plays the
+// spec's tones (or explicit midis when a piano voicing was chosen).
+function playFrets(frets, instrument = "guitar", spec = null, midis = null) {
+    const ctx = ensureAudio();
+    if (!ctx)
+        return;
+    if (instrument === "piano") {
+        const notes = midis && midis.length ? midis
+            : spec ? pianoMidisForSpec(spec)
+            : guitarPitches(frets);
+        pianoChord(notes, ctx.currentTime + 0.02, 2.4, 0.17);
+    }
+    else {
+        strum(frets, ctx.currentTime + 0.02, 1.9, 0.16);
+    }
+}
+const resolveFlag = (flag) => typeof flag === "function" ? flag() : flag;
+// Only one progression may sound at a time, whatever the UI state says.
+// Starting a new one silences the previous one first, so repeated taps
+// can never stack playbacks on top of each other.
+let activeStop = null;
+// Play a progression: one chord per bar (4 beats), strummed on beats 1 and 3.
+// Empty bars rest. Returns a stop function that silences the sound
+// immediately, including notes already scheduled for later bars.
+function playProgression(bars, opts) {
+    activeStop?.();
+    activeStop = null;
+    const ctx = ensureAudio();
+    if (!ctx || bars.length === 0) {
+        opts.onEnd();
+        return () => { };
+    }
+    const beatSec = 60 / opts.tempo;
+    const barSec = beatSec * 4;
+    const cycleSec = barSec * bars.length;
+    // All of this playback's sound goes through one master gain. Stop ramps
+    // it to zero and disconnects it, so even oscillators scheduled seconds
+    // ahead (the rest of the cycle) go silent at once.
+    const master = ctx.createGain();
+    master.gain.value = 1;
+    master.connect(ctx.destination);
+    const sources = new Set();
+    const timers = new Set();
+    let stopped = false;
+    const later = (atCtxTime, fn) => {
+        const delayMs = Math.max(0, (atCtxTime - ctx.currentTime) * 1000);
+        const timer = setTimeout(() => {
+            timers.delete(timer);
+            if (!stopped)
+                fn();
+        }, delayMs);
+        timers.add(timer);
+    };
+    const teardown = (silenceNow) => {
+        timers.forEach(clearTimeout);
+        timers.clear();
+        if (silenceNow) {
+            const now = ctx.currentTime;
+            master.gain.cancelScheduledValues(now);
+            master.gain.setValueAtTime(master.gain.value, now);
+            master.gain.linearRampToValueAtTime(0, now + 0.03);
+            sources.forEach((source) => {
+                try {
+                    source.stop(now + 0.05);
+                }
+                catch {
+                    // Already stopped; the disconnected master keeps it silent.
+                }
+            });
+            setTimeout(() => master.disconnect(), 100);
+        }
+        else {
+            master.disconnect();
+        }
+        sources.clear();
+    };
+    const stop = () => {
+        if (stopped)
+            return;
+        stopped = true;
+        if (activeStop === stop)
+            activeStop = null;
+        teardown(true);
+    };
+    const scheduleCycle = (cycleStartCtxTime) => {
+        if (stopped)
+            return;
+        const clickOn = resolveFlag(opts.clickOn);
+        bars.forEach((slot, i) => {
+            const barStart = cycleStartCtxTime + i * barSec;
+            if (slot) {
+                if (opts.instrument === "piano") {
+                    const notes = slot.pianoMidis && slot.pianoMidis.length
+                        ? slot.pianoMidis : pianoMidisForSpec(slot);
+                    pianoChord(notes, barStart, barSec * 0.95, 0.17, master, sources);
+                    pianoChord(notes, barStart + beatSec * 2, barSec * 0.45, 0.11, master, sources);
+                }
+                else {
+                    strum(slot.frets, barStart, barSec * 0.95, 0.16, master, sources);
+                    strum(slot.frets, barStart + beatSec * 2, barSec * 0.45, 0.1, master, sources);
+                }
+            }
+            if (clickOn) {
+                for (let b = 0; b < 4; b++) {
+                    click(barStart + b * beatSec, b === 0, master, sources);
+                }
+            }
+            later(barStart, () => opts.onBar(i));
+        });
+        later(cycleStartCtxTime + cycleSec, () => {
+            if (resolveFlag(opts.loop)) {
+                scheduleCycle(cycleStartCtxTime + cycleSec);
+            }
+            else {
+                stopped = true;
+                if (activeStop === stop)
+                    activeStop = null;
+                teardown(false);
+                opts.onEnd();
+            }
+        });
+    };
+    activeStop = stop;
+    scheduleCycle(ctx.currentTime + 0.06);
+    return stop;
+}
+
+// UI dictionary. English is the source language; Japanese and Traditional
+// Chinese switch through this table.
+const I18N = {
+  en: {
+    language: "Language",
+    heroTitle: "The chord tool you always wanted.",
+    heroSub: "Every voicing on the fretboard. Any shape, named. Progressions that play back.",
+    tabSearch: "Search", tabFretboard: "Fretboard", searchTitle: "Chord search", relatedChords: "Related chords", progressionHints: "Progression hints", score: "Score", degreeLabel: "Degrees", noteLabel: "Notes", tabCompose: "Compose", tabChords: "Scale", tabReverse: "Name a shape", tabSaved: "Saved", tabFeedback: "Feedback",
+    composeTitle: "Progression sketchpad", bars: "Bars", tempo: "Tempo", loop: "Loop", click: "Click",
+    play: "Play", stop: "Stop", clear: "Clear",
+    editBar: "Edit bar", key: "Key", scale: "Scale", root: "Root", quality: "Quality",
+    hearIt: "Hear it", putInBar: "Put in bar", emptyBar: "Empty bar", voicings: "Voicings",
+    savedTitle: "Saved progressions", savedNote: "Saved in this browser only. No account needed.",
+    save: "Save", saveTitle: "Save this progression", nameLabel: "Name", memoLabel: "Memo (optional)", savedDone: "Saved.", chordsTitle: "Scale", sevenths: "7th chords",
+    theoryTitle: "How it works",
+    theoryBody: "<p><strong>Diatonic chords</strong> are the chords built from a scale, one on each degree (I–VII). Pick a key and a scale and the row rebuilds itself.</p><p><strong>Extensions</strong> colour a chord without changing its job: add9 adds the 9th, m9 and m9(11) stack further. The <strong>tritone substitute</strong> swaps a dominant 7th for the dominant 7th a tritone away — G7 becomes D♭7 — so the bass can slide by semitone into the next chord.</p><p><strong>Voicings</strong> depend on which string the root sits on. The same chord on the 6th, 5th, 4th or 3rd string is a different shape, and each splits into open-string and closed forms.</p>",
+    reverseTitle: "Name a shape",
+    reverseNote: "Tap the fretboard to place your fingers. Each note sounds as you place it.",
+    sendToCompose: "+ Compose",
+    feedbackTitle: "Feedback",
+    feedbackNote: "Requests and bug reports go straight to the developer. Name is optional, no account needed.",
+    fbCategory: "Category", fbName: "Name (optional)", fbMessage: "Message", fbSend: "Send",
+    byGar: "by GAR STUDIO",
+    privacyNote: "Your progressions stay in your browser. When analytics is on, a random ID stored in this browser counts visits, repeat use and feature use. Chord names are counted anonymously by month, unlinked to that ID, to show which chords are popular. A progression is shared only if you tick the box when saving, and then only its chord names. Saved names, memos and feedback text are never sent to analytics.",
+    shareStatsLabel: "Share this progression anonymously for popularity stats (chord names only, no name or memo)",
+    analyticsOptOut: "Turn off anonymous analytics", analyticsOptIn: "Turn anonymous analytics back on",
+    empty: "Empty", addToCompose: "+ Compose", inversions: "Inversions", substitute: "Substitute",
+    omitted: "omitted", exact: "exact match", noCandidate: "No chord name fits yet. Add or move a note.",
+    notes: "Notes", savedEmpty: "Nothing saved yet.", load: "Open", delete: "Delete",
+    fbStoredLocal: "Feedback sending is not connected yet, so this was stored in your browser only.",
+    fbSent: "Thanks — your feedback was sent.",
+    fbFailed: "Sending failed. Your message was stored in your browser instead.",
+    namePlaceholder: "Name this progression", memoPlaceholder: "Memo (optional)",
+    guitar: "Guitar", piano: "Piano", instrument: "Instrument",
+    reverseNotePiano: "Tap the keyboard to pick the notes. Each key sounds as you tap it.",
+    pianoSize: "Keyboard size", sizeMedium: "Medium", sizeLarge: "Large", sizeFull: "Full",
+    rootPosition: "Root position", inversionN: "inversion", close: "Close",
+    share: "Share", shareOnX: "Share on X", shareOnThreads: "Share on Threads",
+    copyLink: "Copy link", linkCopied: "Link copied.",
+    sharePrompt: "Love it? Share it — it makes the developer's day.",
+    shareText: "GAR CHORD LAB — every guitar voicing, any shape named, progressions that play back. By GAR STUDIO.",
+    whimsy: "Whimsy", tapToAdd: "+ Tap to add a chord",
+    pickChord: "Pick a chord for bar {n}", pickChordHint: "Tap a chord to hear it. When you like it, put it in the bar.",
+    diatonic: "In this key",
+  },
+  ja: {
+    language: "言語",
+    heroTitle: "ずっと欲しかったコードの道具。",
+    heroSub: "指板表の全ての押さえ方。見つけた形に名前を。進行は再生できる。",
+    tabSearch: "検索", tabFretboard: "指板表", searchTitle: "コード検索", relatedChords: "関連コード", progressionHints: "進行ヒント", score: "楽譜", degreeLabel: "度数", noteLabel: "音名", tabCompose: "スケッチ", tabChords: "スケール", tabReverse: "逆引き", tabSaved: "保存", tabFeedback: "意見箱",
+    composeTitle: "スケッチ", bars: "小節", tempo: "テンポ", loop: "ループ", click: "クリック",
+    play: "再生", stop: "停止", clear: "クリア",
+    editBar: "小節を編集", key: "キー", scale: "スケール", root: "ルート", quality: "構成",
+    hearIt: "鳴らす", putInBar: "小節に入れる", emptyBar: "空にする", voicings: "転回型",
+    savedTitle: "保存した進行", savedNote: "保存はこのブラウザの中だけ。アカウント不要。",
+    save: "保存", saveTitle: "進行を保存", nameLabel: "名前", memoLabel: "メモ（任意）", savedDone: "保存した。", chordsTitle: "スケール", sevenths: "四和音",
+    theoryTitle: "仕組み",
+    theoryBody: "<p><strong>ダイアトニックコード</strong>はスケールの各度数に積んだコード（I〜VII）。キーとスケールを選ぶと一覧が組み替わる。</p><p><strong>拡張コード</strong>は役割を変えずに色を足す。add9は9th、m9やm9(11)はさらに積む。<strong>裏コード</strong>はドミナント7thを三全音離れたドミナント7thに置き換える。G7がD♭7になり、ベースが半音で次のコードへ滑り込める。</p><p><strong>転回型</strong>はルートを置く弦で形が変わる。6弦・5弦・4弦・3弦ルートは別の図になり、開放弦と閉じた形にも分かれる。</p>",
+    reverseTitle: "逆引き",
+    reverseNote: "指板をタップして押さえ方を作る。置いた弦の単音がその場で鳴る。",
+    sendToCompose: "+ Compose",
+    feedbackTitle: "意見箱",
+    feedbackNote: "要望や困りごとは開発者に直接届く。名前は任意、アカウント不要。",
+    fbCategory: "種類", fbName: "名前（任意）", fbMessage: "本文", fbSend: "送る",
+    byGar: "開発：GAR STUDIO",
+    privacyNote: "進行はブラウザの中に残る。解析が有効な場合、このブラウザに保存されるランダムなIDで訪問、再訪、機能の利用を数える。コード名は人気の集計のため、そのIDと結び付けず月ごとに匿名で数える。進行は保存時にチェックを入れた場合だけ、コード名のみ共有される。保存名、メモ、意見本文は解析へ送らない。",
+    shareStatsLabel: "この進行を匿名統計に共有する（コード名のみ、名前とメモは送らない）",
+    analyticsOptOut: "匿名解析をオフにする", analyticsOptIn: "匿名解析をオンに戻す",
+    empty: "空", addToCompose: "+ Compose", inversions: "転回型", substitute: "裏コード",
+    omitted: "省略", exact: "完全一致", noCandidate: "まだコード名が付かない。音を足すか動かしてみて。",
+    notes: "構成音", savedEmpty: "まだ保存がない。", load: "開く", delete: "削除",
+    fbStoredLocal: "送信先がまだ未接続のため、このブラウザの中だけに保存した。",
+    fbSent: "ありがとう。意見を送った。",
+    fbFailed: "送信に失敗したため、このブラウザの中に保存した。",
+    namePlaceholder: "進行の名前", memoPlaceholder: "メモ（任意）",
+    guitar: "ギター", piano: "ピアノ", instrument: "楽器",
+    reverseNotePiano: "鍵盤をタップして構成音を選ぶ。押した鍵盤の音がその場で鳴る。",
+    pianoSize: "鍵盤サイズ", sizeMedium: "中", sizeLarge: "大", sizeFull: "全体",
+    rootPosition: "基本形", inversionN: "転回形", close: "閉じる",
+    share: "シェア", shareOnX: "Xでシェア", shareOnThreads: "Threadsでシェア",
+    copyLink: "リンクをコピー", linkCopied: "リンクをコピーした。",
+    sharePrompt: "気に入ったらシェアしてね！開発者が喜ぶよ",
+    shareText: "GAR CHORD LAB — 指板表の全ての押さえ方、見つけた形に名前を、進行は再生できる。開発：GAR STUDIO。",
+    whimsy: "気まぐれ", tapToAdd: "+ タップしてコードを追加",
+    pickChord: "{n}小節目に入れるコードを選ぶ", pickChordHint: "コードをタップすると音が鳴る。気に入ったら小節に入れてね。",
+    diatonic: "このキーのコード",
+  },
+  "zh-Hant": {
+    language: "語言",
+    heroTitle: "你一直想要的和弦工具。",
+    heroSub: "指板上的每種按法。任何形狀都有名字。和弦進行可以播放。",
+    tabSearch: "搜尋", tabFretboard: "指板表", searchTitle: "和弦搜尋", relatedChords: "相關和弦", progressionHints: "進行提示", score: "樂譜", degreeLabel: "級數", noteLabel: "音名", tabCompose: "草稿", tabChords: "音階", tabReverse: "反查和弦", tabSaved: "已儲存", tabFeedback: "意見箱",
+    composeTitle: "進行草稿", bars: "小節", tempo: "速度", loop: "循環", click: "節拍器",
+    play: "播放", stop: "停止", clear: "清除",
+    editBar: "編輯小節", key: "調性", scale: "音階", root: "根音", quality: "種類",
+    hearIt: "試聽", putInBar: "放入小節", emptyBar: "清空", voicings: "指型",
+    savedTitle: "已儲存的進行", savedNote: "只儲存在這個瀏覽器裡。不需要帳號。",
+    save: "儲存", saveTitle: "儲存這個進行", nameLabel: "名稱", memoLabel: "備註（可選）", savedDone: "已儲存。", chordsTitle: "音階", sevenths: "七和弦",
+    theoryTitle: "原理",
+    theoryBody: "<p><strong>順階和弦</strong>是音階每一級上疊出的和弦（I–VII）。選擇調性和音階，列表就會重組。</p><p><strong>延伸音</strong>不改變和弦的功能，只加上色彩：add9 加上九音，m9、m9(11) 繼續往上疊。<strong>三全音代理</strong>把屬七和弦換成相距三全音的屬七和弦，G7 變成 D♭7，低音就能以半音滑入下一個和弦。</p><p><strong>指型</strong>取決於根音在哪一條弦上。第六、五、四、三弦根音是不同的形狀，也分為開放弦與封閉形。</p>",
+    reverseTitle: "反查和弦",
+    reverseNote: "點按指板放上手指，每個音都會即時發聲。",
+    sendToCompose: "+ Compose",
+    feedbackTitle: "意見箱",
+    feedbackNote: "需求和問題會直接送到開發者。名字可選，不需要帳號。",
+    fbCategory: "類別", fbName: "名字（可選）", fbMessage: "內容", fbSend: "送出",
+    byGar: "由 GAR STUDIO 開發",
+    privacyNote: "你的進行只留在瀏覽器裡。分析啟用時，會用儲存在這個瀏覽器的隨機ID計算造訪、再次使用與功能使用。和弦名稱會以不連結該ID的方式按月匿名計算，以顯示受歡迎的和弦。進行只在儲存時勾選才會分享，且只分享和弦名稱。儲存名稱、備註與意見內容都不會送到分析。",
+    shareStatsLabel: "匿名分享這個進行作人氣統計（只有和弦名稱，不含名稱與備註）",
+    analyticsOptOut: "關閉匿名分析", analyticsOptIn: "重新開啟匿名分析",
+    empty: "空", addToCompose: "+ Compose", inversions: "轉位", substitute: "代理和弦",
+    omitted: "省略", exact: "完全符合", noCandidate: "還找不到和弦名稱。再加一個音或移動看看。",
+    notes: "構成音", savedEmpty: "還沒有儲存。", load: "開啟", delete: "刪除",
+    fbStoredLocal: "意見箱尚未連接，因此只儲存在這個瀏覽器裡。",
+    fbSent: "謝謝，意見已送出。",
+    fbFailed: "送出失敗，已改存於這個瀏覽器裡。",
+    namePlaceholder: "進行名稱", memoPlaceholder: "備註（可選）",
+    guitar: "吉他", piano: "鋼琴", instrument: "樂器",
+    reverseNotePiano: "點按鍵盤選擇構成音，每個鍵都會即時發聲。",
+    pianoSize: "鍵盤大小", sizeMedium: "中", sizeLarge: "大", sizeFull: "全部",
+    rootPosition: "原位", inversionN: "轉位", close: "關閉",
+    share: "分享", shareOnX: "分享到 X", shareOnThreads: "分享到 Threads",
+    copyLink: "複製連結", linkCopied: "連結已複製。",
+    sharePrompt: "喜歡的話分享一下吧！開發者會很開心",
+    shareText: "GAR CHORD LAB — 指板上的每種按法，任何形狀都有名字，和弦進行可以播放。由 GAR STUDIO 開發。",
+    whimsy: "隨心", tapToAdd: "+ 點按加入和弦",
+    pickChord: "選擇放入第 {n} 小節的和弦", pickChordHint: "點按和弦可以試聽，喜歡就放入小節。",
+    diatonic: "這個調的和弦",
+  },
+};
+
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(key, fallback) {
+    try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+    catch { return fallback; }
+  },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+};
+
+// ---- analytics: anonymous allowlisted events (Worker + D1) ----
+// Empty endpoint = nothing sent, no visitor ID created. track() callers
+// may pass chord names; js/analytics.js drops everything that is not an
+// allowlisted coarse property before anything leaves the browser.
+// GAR CHORD LAB anonymous analytics client.
+//
+// Design rules:
+// - Empty endpoint = nothing is sent and no visitor ID is created.
+// - The visitor ID is a random pseudonymous ID kept in this browser only.
+//   It exists so repeat visits and D1/D7/D30 retention can be counted.
+// - Event properties are allowlisted. Saved names, memos, feedback
+//   text, names and email addresses are dropped here, before anything
+//   leaves the browser, and again in the Worker.
+// - Chord popularity is counted separately via shareStats(): chord
+//   names only, no visitor/session ID, monthly counters. A progression
+//   is sent only when the user explicitly opts in at save time.
+// - Opting out (footer toggle, Do Not Track, or Global Privacy Control)
+//   stops sending and deletes the local IDs.
+
+const ANALYTICS_EVENTS = Object.freeze([
+  "page_view", "session_start", "tab_view", "instrument_switch",
+  "chord_add", "progression_play", "progression_save", "progression_load",
+  "reverse_lookup", "share", "share_prompt_show", "share_prompt_close",
+  "share_prompt_click", "feedback_open", "feedback_send",
+  "language_switch", "piano_size_switch", "whimsy",
+]);
+
+const CHORD_NAME_RE = /^[A-G](#|b)?[A-Za-z0-9#+\-()]{0,12}(\/[A-G](#|b)?)?$/;
+
+const PROP_RULES = {
+  tab: ["chords", "search", "scale", "reverse", "compose", "saved", "fretboard"],
+  instrument: ["guitar", "piano", "score"],
+  method: ["native", "x", "threads", "copy"],
+  category: ["request", "bug", "other"],
+  language: ["en", "ja", "zh-Hant"],
+  size: ["medium", "large", "full"],
+};
+
+function bucketCount(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v) || v <= 0) return "0";
+  if (v === 1) return "1";
+  if (v <= 5) return "2-5";
+  if (v <= 20) return "6-20";
+  return "21+";
+}
+
+// Keep only allowlisted, coarse properties. Everything else — including
+// any chord name a caller passed — is dropped.
+function sanitizeProps(event, params = {}) {
+  if (!ANALYTICS_EVENTS.includes(event)) return null;
+  const out = {};
+  for (const [key, allowed] of Object.entries(PROP_RULES)) {
+    if (allowed.includes(params[key])) out[key] = params[key];
+  }
+  if (event === "progression_play" && Number.isFinite(Number(params.bars))) {
+    const bars = Math.round(Number(params.bars));
+    if (bars >= 1 && bars <= 32) out.bars_bucket = bars <= 4 ? "1-4" : bars <= 8 ? "5-8" : "9+";
+  }
+  if (event === "progression_save" && params.saved_count !== undefined) {
+    out.saved_count_bucket = bucketCount(params.saved_count);
+  }
+  return out;
+}
+
+function randomId(cryptoObj) {
+  if (cryptoObj && typeof cryptoObj.randomUUID === "function") return cryptoObj.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (cryptoObj && cryptoObj.getRandomValues) cryptoObj.getRandomValues(bytes);
+  else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+function cleanUtm(value) {
+  if (typeof value !== "string") return undefined;
+  const v = value.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 64);
+  return v || undefined;
+}
+
+function createAnalytics(options = {}) {
+  const endpoint = options.endpoint || "";
+  const local = options.localStorage;
+  const session = options.sessionStorage;
+  const nav = options.navigator || {};
+  const loc = options.location || {};
+  const doc = options.document || {};
+  const fetchFn = options.fetchFn;
+  const now = options.now || (() => Date.now());
+  const cryptoObj = options.cryptoObj;
+  const SESSION_IDLE_MS = 30 * 60 * 1000;
+  const MAX_EVENTS_PER_SESSION = 300;
+  let sentThisSession = 0;
+  let sessionStarted = false;
+
+  const get = (store, key) => { try { return store && store.getItem(key); } catch { return null; } };
+  const set = (store, key, value) => { try { store && store.setItem(key, value); } catch {} };
+  const del = (store, key) => { try { store && store.removeItem(key); } catch {} };
+
+  function optedOut() {
+    if (get(local, "gar-analytics-opt-out") === "1") return true;
+    if (nav.doNotTrack === "1" || nav.doNotTrack === "yes") return true;
+    if (nav.globalPrivacyControl === true) return true;
+    return false;
+  }
+  function enabled() { return Boolean(endpoint) && !optedOut(); }
+
+  function visitor() {
+    let id = get(local, "gar-analytics-visitor-id");
+    let isNew = false;
+    if (!id) {
+      id = randomId(cryptoObj);
+      isNew = true;
+      set(local, "gar-analytics-visitor-id", id);
+      set(local, "gar-analytics-first-seen", new Date(now()).toISOString().slice(0, 10));
+    }
+    return { id, isNew };
+  }
+
+  function currentSession() {
+    const raw = get(session, "gar-analytics-session");
+    let parsed = null;
+    try { parsed = raw ? JSON.parse(raw) : null; } catch {}
+    const t = now();
+    if (!parsed || !parsed.id || t - (parsed.last || 0) > SESSION_IDLE_MS) {
+      parsed = { id: randomId(cryptoObj), last: t };
+      sessionStarted = false;
+    } else {
+      parsed.last = t;
+    }
+    set(session, "gar-analytics-session", JSON.stringify(parsed));
+    return parsed.id;
+  }
+
+  function context() {
+    let referrerDomain;
+    try {
+      if (doc.referrer) {
+        const host = new URL(doc.referrer).hostname;
+        if (host && host !== loc.hostname) referrerDomain = host.slice(0, 128);
+      }
+    } catch {}
+    let utm = {};
+    try {
+      const q = new URLSearchParams(loc.search || "");
+      for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
+        const v = cleanUtm(q.get(key));
+        if (v) utm[key] = v;
+      }
+    } catch {}
+    const width = options.innerWidth || 0;
+    return {
+      page_path: loc.pathname === "/guide.html" ? "/guide.html" : "/",
+      language: PROP_RULES.language.includes(doc.documentElement && doc.documentElement.lang)
+        ? doc.documentElement.lang : "en",
+      ...(referrerDomain ? { referrer_domain: referrerDomain } : {}),
+      ...utm,
+      device_class: width && width < 640 ? "mobile" : width && width < 1024 ? "tablet" : "desktop",
+    };
+  }
+
+  async function send(payload, url = endpoint) {
+    if (!fetchFn) return false;
+    try {
+      await fetchFn(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true,
+        credentials: "omit",
+      });
+      return true;
+    } catch { return false; }
+  }
+
+  function track(event, params = {}) {
+    if (!enabled()) return false;
+    const props = sanitizeProps(event, params);
+    if (props === null) return false;
+    if (sentThisSession >= MAX_EVENTS_PER_SESSION) return false;
+    const v = visitor();
+    const sessionId = currentSession();
+    const base = {
+      visitor_id: v.id,
+      session_id: sessionId,
+      ...context(),
+    };
+    if (!sessionStarted && event !== "session_start") {
+      sessionStarted = true;
+      sentThisSession++;
+      send({ ...base, event_id: randomId(cryptoObj), event_name: "session_start",
+        occurred_at: new Date(now()).toISOString(), is_new_visitor: v.isNew, props: {} });
+    }
+    if (event === "session_start") sessionStarted = true;
+    sentThisSession++;
+    send({ ...base, event_id: randomId(cryptoObj), event_name: event,
+      occurred_at: new Date(now()).toISOString(),
+      ...(event === "page_view" || event === "session_start" ? { is_new_visitor: v.isNew } : {}),
+      props });
+    return true;
+  }
+
+  // Chord popularity counters: names only, never linked to the
+  // visitor/session IDs above. `progression` must only be passed when
+  // the user explicitly opted in to sharing it for anonymous stats.
+  function shareStats({ chords = [], progression = null } = {}) {
+    if (!enabled()) return false;
+    const clean = (list, max) => (Array.isArray(list) ? list : [])
+      .filter((c) => typeof c === "string" && CHORD_NAME_RE.test(c)).slice(0, max);
+    const cleanChords = clean(chords, 32);
+    const cleanProgression = progression ? clean(progression, 16) : null;
+    if (!cleanChords.length && !(cleanProgression && cleanProgression.length >= 2)) return false;
+    const statsUrl = endpoint.replace(/\/events$/, "/stats");
+    send({ chords: cleanChords,
+      ...(cleanProgression && cleanProgression.length >= 2
+        ? { progression: cleanProgression } : {}) }, statsUrl);
+    return true;
+  }
+
+  function setOptOut(value) {
+    if (value) {
+      set(local, "gar-analytics-opt-out", "1");
+      del(local, "gar-analytics-visitor-id");
+      del(local, "gar-analytics-first-seen");
+      del(session, "gar-analytics-session");
+      sessionStarted = false;
+    } else {
+      del(local, "gar-analytics-opt-out");
+    }
+  }
+
+  return { track, shareStats, enabled, optedOut, setOptOut };
+}
+
+const analytics = createAnalytics({
+  endpoint: window.GAR_ANALYTICS_ENDPOINT || "",
+  localStorage: window.localStorage,
+  sessionStorage: window.sessionStorage,
+  navigator: window.navigator,
+  location: window.location,
+  document: window.document,
+  innerWidth: window.innerWidth,
+  cryptoObj: window.crypto,
+  fetchFn: (...args) => window.fetch(...args),
+}); function track(event, params = {}) { analytics.track(event, params); }
+function renderAnalyticsToggle() {
+  const btn = $("analyticsToggle");
+  if (!btn) return;
+  btn.textContent = t(analytics.optedOut() ? "analyticsOptIn" : "analyticsOptOut");
+  btn.setAttribute("aria-pressed", String(analytics.optedOut()));
+}
+(function initAnalytics() {
+  const token = window.GAR_CF_BEACON_TOKEN;
+  if (!token) return;
+  const s = document.createElement("script");
+  s.defer = true;
+  s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon", JSON.stringify({ token }));
+  document.head.appendChild(s);
+})();
+
+// ---- developer HP link placeholder ----
+if (window.GAR_STUDIO_HP_URL) {
+  document.querySelectorAll('[data-placeholder="hp"]').forEach((a) => {
+    a.href = window.GAR_STUDIO_HP_URL;
+    a.removeAttribute("data-placeholder");
+    a.removeAttribute("title");
+  });
+} else {
+  document.querySelectorAll('[data-placeholder="hp"]').forEach((a) => {
+    a.addEventListener("click", (e) => e.preventDefault());
+  });
+}
+
+// ---- i18n ----
+let lang = store.get("gar-lang", "en");
+if (!I18N[lang]) lang = "en";
+const t = (key) => (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+function applyLang() {
+  document.documentElement.lang = lang;
+  $("langSelect").value = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  $("saveName").placeholder = t("namePlaceholder");
+  $("saveMemo").placeholder = t("memoPlaceholder");
+  $("feedbackClose").setAttribute("aria-label", t("close"));
+  $("feedbackClose").title = t("close");
+  $("saveClose").setAttribute("aria-label", t("close"));
+  $("saveClose").title = t("close");
+  $("shareOpen").setAttribute("aria-label", t("share"));
+  $("shareOpen").title = t("share");
+  $("shareStatus").textContent = "";
+  $("sharePrompt").setAttribute("aria-label", t("share"));
+  $("sharePromptClose").setAttribute("aria-label", t("close"));
+  $("sharePromptClose").title = t("close");
+  $("sharePromptStatus").textContent = "";
+  renderAnalyticsToggle();
+  $("reversePlay").setAttribute("aria-label", t("hearIt"));
+  $("reversePlay").title = t("hearIt");
+  renderAll();
+}
+$("langSelect").addEventListener("change", (e) => {
+  lang = e.target.value;
+  store.set("gar-lang", lang);
+  applyLang();
+  track("language_switch", { language: lang });
+});
+
+// ---- tabs ----
+document.querySelectorAll(".tabs [data-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => showTab(btn.dataset.tab));
+});
+function showTab(name) {
+  const leavingCompose = !$("panel-compose").hidden && name !== "compose";
+  document.querySelectorAll(".tabs [data-tab]").forEach((b) =>
+    b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  ["search", "chords", "reverse", "fretboard", "compose", "saved"].forEach((n) => {
+    $("panel-" + n).hidden = n !== name;
+  });
+  // Leaving the sketchpad stops its playback and returns the button to ▶.
+  if (leavingCompose) stopComposePlayback();
+  track("tab_view", { tab: name });
+}
+
+// Play buttons are a ▶ icon; the words live in aria-label / title.
+const playBtn = (attrs) =>
+  `<button class="play-icon" type="button" ${attrs} aria-label="${t("hearIt")}" title="${t("hearIt")}">▶</button>`;
+
+// + Compose: store the chord, then a four-pointed iridescent star
+// (pink / violet / blue / cyan, primogem-like) twinkles slowly across
+// to the Compose tab and bursts into sparkles there — "saved, sparkling".
+// The screen itself does NOT switch; you stay where you are.
+let starSeq = 0;
+const starSVG = () => { const id = "garStarGrad" + (++starSeq); return `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffd7f4"/><stop offset=".28" stop-color="#ff7ad9"/>
+    <stop offset=".55" stop-color="#9d7bff"/><stop offset=".8" stop-color="#5aa8ff"/>
+    <stop offset="1" stop-color="#7df0ff"/></linearGradient></defs>
+  <path d="M50 0 C57 31 69 43 100 50 C69 57 57 69 50 100 C43 69 31 57 0 50 C31 43 43 31 50 0 Z"
+    fill="url(#${id})" stroke="rgba(255,255,255,.85)" stroke-width="2"/>
+  <path d="M50 22 C54 39 61 46 78 50 C61 54 54 61 50 78 C46 61 39 54 22 50 C39 46 46 39 50 22 Z"
+    fill="rgba(255,255,255,.55)"/>
+</svg>`; };
+function spawnSparkle(x, y, big = false) {
+  const s = document.createElement("div");
+  s.className = "compose-sparkle" + (big ? " big" : "");
+  s.innerHTML = starSVG();
+  const drift = () => (Math.random() - .5) * (big ? 110 : 44);
+  s.style.left = x + "px";
+  s.style.top = y + "px";
+  document.body.appendChild(s);
+  const anim = s.animate([
+    { transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 0 },
+    { transform: `translate(calc(-50% + ${drift() * .4}px), calc(-50% + ${drift() * .4}px)) scale(1) rotate(70deg)`, opacity: 1, offset: .35 },
+    { transform: `translate(calc(-50% + ${drift()}px), calc(-50% + ${drift()}px)) scale(.15) rotate(160deg)`, opacity: 0 },
+  ], { duration: big ? 950 : 700, easing: "ease-out" });
+  anim.onfinish = () => s.remove();
+}
+function addToComposeAnimated(sourceEl, spec, frets, instrument, midis = null) {
+  putSlot(spec, frets, instrument, midis);
+  const tab = document.querySelector('.tabs [data-tab="compose"]');
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!sourceEl || !tab || reduced) return; // stored; stay on this screen
+  const from = sourceEl.getBoundingClientRect();
+  const to = tab.getBoundingClientRect();
+  const x0 = from.left + from.width / 2, y0 = from.top + from.height / 2;
+  const x1 = to.left + to.width / 2, y1 = to.top + to.height / 2;
+  const cx = (x0 + x1) / 2, cy = Math.min(y0, y1) - 90; // arc up and over
+  const star = document.createElement("div");
+  star.className = "fly-to-compose";
+  star.innerHTML = starSVG() +
+    `<span>${chordName(spec)}${spec.bassName && spec.bassPc !== spec.rootPc ? "/" + spec.bassName : ""}</span>`;
+  document.body.appendChild(star);
+  const DURATION = 1500; // slow, savouring the sparkle
+  const start = performance.now();
+  let lastSparkle = 0;
+  const ease = (p) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const step = (now) => {
+    const p = Math.min(1, (now - start) / DURATION);
+    const e = ease(p);
+    const x = (1 - e) * (1 - e) * x0 + 2 * (1 - e) * e * cx + e * e * x1;
+    const y = (1 - e) * (1 - e) * y0 + 2 * (1 - e) * e * cy + e * e * y1;
+    const twinkle = 1 + Math.sin(p * Math.PI * 6) * .14; // shimmer while flying
+    const scale = (p < .15 ? .4 + p * 4 : 1) * (p > .85 ? 1 - (p - .85) * 3.4 : 1) * twinkle;
+    star.style.left = x + "px";
+    star.style.top = y + "px";
+    star.style.transform =
+      `translate(-50%,-50%) rotate(${Math.sin(p * Math.PI * 2) * 26}deg) scale(${Math.max(.12, scale)})`;
+    star.style.opacity = String(p > .92 ? 1 - (p - .92) * 10 : 1);
+    if (now - lastSparkle > 95 && p > .04 && p < .96) {
+      lastSparkle = now;
+      spawnSparkle(x + (Math.random() - .5) * 30, y + (Math.random() - .5) * 30);
+    }
+    if (p < 1) { requestAnimationFrame(step); return; }
+    star.remove();
+    for (let i = 0; i < 9; i++) spawnSparkle(x1, y1, true); // burst: saved!
+    tab.classList.remove("tab-pulse");
+    void tab.offsetWidth;
+    tab.classList.add("tab-pulse");
+  };
+  requestAnimationFrame(step);
+}
+
+// ---- instrument per tab (guitar / piano), kept in this browser ----
+const instruments = { search: "guitar", chords: "guitar", reverse: "guitar", compose: "guitar",
+  ...store.get("gar-instruments", {}) };
+for (const k of Object.keys(instruments))
+  if (instruments[k] !== "piano" && instruments[k] !== "score") instruments[k] = "guitar";
+if (instruments.reverse === "score") instruments.reverse = "guitar";
+function renderInstrumentToggles() {
+  document.querySelectorAll("[data-instrument-for]").forEach((box) => {
+    const tab = box.dataset.instrumentFor;
+    box.setAttribute("aria-label", t("instrument"));
+    box.innerHTML = (tab === "reverse" ? ["guitar", "piano"] : ["guitar", "piano", "score"]).map((inst) =>
+      `<button type="button" data-inst="${inst}" aria-pressed="${instruments[tab] === inst}">${t(inst)}</button>`).join("");
+    box.querySelectorAll("[data-inst]").forEach((b) =>
+      b.addEventListener("click", () => {
+        instruments[tab] = b.dataset.inst;
+        store.set("gar-instruments", instruments);
+        track("instrument_switch", { tab, instrument: instruments[tab] });
+        renderAll();
+      }));
+  });
+}
+
+// ---- fretboard diagram (SVG) ----
+function diagramSVG(frets, rootPc) {
+  // Horizontal fretboard (left-rotated): 1st string on top, 6th at the
+  // bottom, frets run left -> right. frets[] stays low E -> high e.
+  const fretted = frets.filter((f) => f > 0);
+  const minF = fretted.length ? Math.min(...fretted) : 0;
+  const maxF = fretted.length ? Math.max(...fretted) : 0;
+  const start = minF <= 1 ? 1 : minF;
+  const cols = Math.max(4, maxF - start + 1);
+  const W = 132, H = 106, left = 26, top = 10, gw = W - left - 10, gh = 72;
+  const fx = (c) => left + (gw / cols) * c;
+  const sy = (str) => top + (gh / 5) * (5 - str); // str 5 = 1st string (top), str 0 = 6th (bottom)
+  let out = `<svg class="diagram" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${fretNotation(frets)}">`;
+  if (start === 1) out += `<rect x="${left - 4}" y="${top - 2}" width="4" height="${gh + 4}" fill="#eef1f6"/>`;
+  for (let c = 0; c <= cols; c++)
+    out += `<line x1="${fx(c)}" y1="${top}" x2="${fx(c)}" y2="${top + gh}" stroke="#3a465e" stroke-width="1"/>`;
+  for (let str = 0; str < 6; str++)
+    out += `<line x1="${left}" y1="${sy(str)}" x2="${left + gw}" y2="${sy(str)}" stroke="#3a465e" stroke-width="${str < 2 ? 2 : 1}"/>`;
+  frets.forEach((f, str) => {
+    if (f < 0) {
+      out += `<text x="${left - 13}" y="${sy(str) + 4}" fill="#9aa7ba" font-size="11" text-anchor="middle">×</text>`;
+    } else if (f === 0) {
+      out += `<circle cx="${left - 13}" cy="${sy(str)}" r="4" fill="none" stroke="#eef1f6" stroke-width="1.5"/>`;
+    } else {
+      const pc = mod12(OPEN_MIDI[str] + f);
+      const fill = pc === rootPc ? "#f5b942" : "#4cc9c0";
+      out += `<circle cx="${fx(f - start) + gw / cols / 2}" cy="${sy(str)}" r="7" fill="${fill}"/>`;
+    }
+  });
+  // Fret numbers under every column; the nut/open position reads 0.
+  const labelY = top + gh + 16;
+  if (start === 1)
+    out += `<text class="fret-number" x="${left - 13}" y="${labelY}" fill="#9aa7ba" font-size="10" text-anchor="middle">0</text>`;
+  for (let c = 0; c < cols; c++)
+    out += `<text class="fret-number" x="${fx(c) + gw / cols / 2}" y="${labelY}" fill="#9aa7ba" font-size="10" text-anchor="middle">${start + c}</text>`;
+  out += "</svg>";
+  return out;
+}
+
+// ---- piano keyboard diagram (SVG) ----
+const BLACK_PCS = new Set([1, 3, 6, 8, 10]);
+function keyboardSVG(midis, rootPc, { compact = false } = {}) {
+  // Compact (sketchpad pads): drop the low left-hand bass and show only
+  // from the nearby root / right hand up to the chord tones, so the
+  // keys stay big enough to read in a small pad.
+  let shown = [...midis].sort((a, b) => a - b);
+  if (compact && shown.length > 1 && shown[1] - shown[0] >= 7) shown = shown.slice(1);
+  const on = new Set(shown);
+  let start, end;
+  if (compact) {
+    start = Math.min(...shown);
+    while (BLACK_PCS.has(mod12(start))) start--;   // nearest white key at/below
+    end = Math.max(...shown);
+    while (BLACK_PCS.has(mod12(end))) end++;       // nearest white key at/above
+  } else {
+    const lo = Math.min(...midis, 48), hi = Math.max(...midis, 71);
+    start = lo - mod12(lo);            // C at or below the lowest note
+    end = hi + (11 - mod12(hi));       // B at or above the highest note
+  }
+  const whites = [];
+  for (let m = start; m <= end; m++) if (!BLACK_PCS.has(mod12(m))) whites.push(m);
+  const ww = compact ? 26 : 22, H = compact ? 86 : 104, bw = compact ? 16 : 13, bh = compact ? 52 : 62;
+  const W = whites.length * ww;
+  const whiteX = new Map(whites.map((m, i) => [m, i * ww]));
+  let out = `<svg class="diagram keyboard" viewBox="0 0 ${W} ${H}" role="img" aria-label="${shown.map((m) => PC_NAMES_FLAT[mod12(m)]).join(" ")}">`;
+  for (const m of whites) {
+    const x = whiteX.get(m);
+    const fill = on.has(m) ? (mod12(m) === rootPc ? "#f5b942" : "#4cc9c0") : "#eef1f6";
+    out += `<rect x="${x + 0.5}" y="1" width="${ww - 1}" height="${H - 2}" rx="3" fill="${fill}" stroke="#9aa7ba"/>`;
+    if (mod12(m) === 0)
+      out += `<text x="${x + ww / 2}" y="${H - 6}" fill="#5b6a80" font-size="9" text-anchor="middle">C</text>`;
+  }
+  for (let m = start; m <= end; m++) {
+    if (!BLACK_PCS.has(mod12(m))) continue;
+    const x = (whiteX.get(m - 1) ?? 0) + ww - bw / 2;
+    const fill = on.has(m) ? (mod12(m) === rootPc ? "#f5b942" : "#4cc9c0") : "#141a26";
+    out += `<rect x="${x}" y="1" width="${bw}" height="${bh}" rx="2" fill="${fill}" stroke="#000"/>`;
+  }
+  out += "</svg>";
+  return out;
+}
+// Piano voicings: three right-hand rotations over a root bass.
+// Pattern 1 keeps 1-3-5(-7) in the right hand; pattern 2 lifts the
+// 1st up an octave (3-5-7-1); pattern 3 also lifts the 3rd
+// (5-7-1-3). The right-hand shape itself changes, not just the bass.
+function pianoVoicingPattern(spec, rotation, bassPc) {
+  const rootVoicing = pianoMidisForSpec(spec);
+  const bass = bassPc === undefined || bassPc === spec.rootPc
+    ? rootVoicing[0]
+    : 40 + ((bassPc - 4 + 12) % 12); // E2..E♭3 range, as in audio.js
+  const rightHand = spec.intervals.map((interval, i) => ({
+    midi: rootVoicing[i + 1] + (i < rotation ? 12 : 0),
+    deg: spec.degNums[i],
+  })).sort((a, b) => a.midi - b.midi);
+  return {
+    midis: [bass, ...rightHand.map((n) => n.midi)],
+    degrees: rightHand.map((n) => n.deg),
+  };
+}
+function pianoVoicings(spec) {
+  const ordinals = ["", "1st ", "2nd ", "3rd ", "4th ", "5th "];
+  const patterns = [];
+  const seen = new Set();
+  for (let rotation = 0; rotation < Math.min(3, spec.intervals.length); rotation++) {
+    const pattern = pianoVoicingPattern(spec, rotation);
+    const key = pattern.midis.join(",");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const name = rotation === 0 ? t("rootPosition")
+      : `${ordinals[rotation] || ""}${t("inversionN")}`;
+    patterns.push({
+      ...pattern,
+      label: `${name}<br>${pattern.degrees.join("-")}`,
+      bassName: PC_NAMES_FLAT[spec.rootPc],
+    });
+  }
+  return patterns;
+}
+const toneNamesOf = (spec) =>
+  spec.intervals.map((interval) => PC_NAMES_FLAT[mod12(spec.rootPc + interval)]).join(" ");
+
+// Staff (score) display: the chord tones are stacked vertically as whole
+// notes at one x position, the way a chord is written in sheet music.
+// Spelling follows the chord's own tone names (degNums), accidentals sit
+// left of the stack, and a second-interval notehead is displaced sideways.
+function staffSVG(spec, midis = null) {
+  const toneNames = spellChord(spec.rootPc, spec.intervals, spec.degNums).toneNames;
+  const rootMidiBase = 60 + spec.rootPc - (spec.rootPc > 7 ? 12 : 0);
+  let notes = (midis && midis.length
+    ? [...midis].sort((a, b) => a - b).slice(-spec.intervals.length)
+    : spec.intervals.map((interval) => rootMidiBase + interval));
+  // Transpose by whole octaves so the stack sits around the treble staff,
+  // keeping the voicing order (root position / inversion) intact.
+  const median = notes[Math.floor(notes.length / 2)] ?? 60;
+  const shift = Math.round((68 - median) / 12) * 12;
+  notes = notes.map((m) => m + shift);
+  const letterIndex = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+  const accValue = { "": 0, "♯": 1, "♭": -1, "𝄪": 2, "𝄫": -2 };
+  const spelled = notes.map((midi) => {
+    const idx = spec.intervals.findIndex(
+      (interval) => mod12(spec.rootPc + interval) === mod12(midi));
+    const name = idx >= 0 ? toneNames[idx] : PC_NAMES_FLAT[mod12(midi)];
+    const letter = name[0];
+    const acc = name.slice(1);
+    const octave = (midi - (NATURAL_PC[letter] ?? 0) - (accValue[acc] ?? 0)) / 12 - 1;
+    const diatonic = octave * 7 + letterIndex[letter];
+    return { midi, name, acc, diatonic, isRoot: mod12(midi) === spec.rootPc };
+  }).sort((a, b) => a.diatonic - b.diatonic || a.midi - b.midi);
+  const W = 184, gap = 10, chordX = 112;
+  const topLineDiatonic = 38; // F5, top line of the treble staff
+  const relY = (d) => (topLineDiatonic - d) * (gap / 2);
+  const minRel = Math.min(...spelled.map((n) => relY(n.diatonic)));
+  const maxRel = Math.max(...spelled.map((n) => relY(n.diatonic)));
+  const staffTop = Math.max(18, 14 - minRel);
+  const H = Math.max(104, staffTop + maxRel + 24);
+  // Displace the upper notehead of a second so both notes stay readable.
+  spelled.forEach((n, i) => {
+    const prev = spelled[i - 1];
+    n.dx = prev && n.diatonic - prev.diatonic === 1 && prev.dx === 0 ? 13 : 0;
+    n.x = chordX + n.dx;
+    n.y = staffTop + relY(n.diatonic);
+  });
+  // Accidentals: stagger into columns when they would collide vertically.
+  const placedAcc = [];
+  [...spelled].reverse().forEach((n) => {
+    if (!n.acc) return;
+    let col = 0;
+    while (placedAcc.some((a) => a.col === col && Math.abs(a.y - n.y) < 18)) col++;
+    n.accX = chordX - 17 - col * 11;
+    placedAcc.push({ col, y: n.y });
+  });
+  let out = `<svg class="diagram score-diagram" viewBox="0 0 ${W} ${H}" role="img" aria-label="${chordName(spec)} ${toneNames.join(" ")}">`;
+  const ledger = new Set();
+  spelled.forEach((n) => {
+    if (n.diatonic < 30)
+      for (let d = 28; d > n.diatonic - 1; d -= 2) ledger.add(d);
+    if (n.diatonic > 38)
+      for (let d = 40; d < n.diatonic + 1; d += 2) ledger.add(d);
+  });
+  // Whole-note heads first, filled like ordinary sheet music (root in
+  // pale amber). Staff and ledger lines are drawn AFTER the noteheads
+  // so each line visibly passes over the notes, showing exactly which
+  // line or space every note sits on.
+  spelled.forEach((n) => {
+    const fill = n.isRoot ? "#f5b942" : "#eef1f6";
+    const opacity = n.isRoot ? 0.55 : 0.92;
+    out += `<ellipse class="score-note" data-midi="${n.midi}" data-name="${n.name}" cx="${n.x}" cy="${n.y}" rx="9" ry="6.2" fill="${fill}" fill-opacity="${opacity}" transform="rotate(-18 ${n.x} ${n.y})"/>`;
+    out += `<ellipse cx="${n.x}" cy="${n.y}" rx="4.6" ry="2.7" fill="#141a26" transform="rotate(-18 ${n.x} ${n.y})"/>`;
+  });
+  for (let i = 0; i < 5; i++)
+    out += `<line class="staff-line" x1="14" y1="${staffTop + i * gap}" x2="${W - 12}" y2="${staffTop + i * gap}" stroke="#8fa0b8" stroke-width="1.2"/>`;
+  const ledgerRight = chordX + (spelled.some((n) => n.dx) ? 27 : 14);
+  ledger.forEach((d) => {
+    const y = staffTop + relY(d);
+    out += `<line class="ledger-line" x1="${chordX - 14}" y1="${y}" x2="${ledgerRight}" y2="${y}" stroke="#8fa0b8" stroke-width="1.2"/>`;
+  });
+  out += `<text x="8" y="${staffTop + gap * 4 + 8}" fill="#eef1f6" font-size="42">𝄞</text>`;
+  spelled.forEach((n) => {
+    if (n.acc)
+      out += `<text x="${n.accX}" y="${n.y + 5}" fill="#eef1f6" font-size="15" text-anchor="middle">${n.acc}</text>`;
+  });
+  out += `<text x="${W / 2}" y="${H - 4}" fill="#9aa7ba" font-size="11" text-anchor="middle">${toneNames.join(" ")}</text></svg>`;
+  return out;
+}
+function displayDiagram(spec, mode, frets = null, midis = null, compact = false) {
+  if (mode === "score") return staffSVG(spec, midis);
+  if (mode === "piano") return keyboardSVG(midis || pianoMidisForSpec(spec), spec.rootPc, { compact });
+  return diagramSVG(frets || (collectPatterns(spec).best || {}).frets || [-1,-1,-1,-1,-1,-1], spec.rootPc);
+}
+
+// ---- shared selects ----
+function fillKeySelect(el, value) {
+  el.innerHTML = ROOTS.map((r) => `<option value="${r.pc}">${r.name}</option>`).join("");
+  el.value = String(value);
+}
+function fillScaleSelect(el, value) {
+  el.innerHTML = SCALES.map((s) => `<option value="${s.id}">${s.label}</option>`).join("");
+  el.value = value;
+}
+const rootNameOf = (pc) => (ROOTS.find((r) => r.pc === pc) || ROOTS[0]).name;
+const scaleOf = (id) => SCALES.find((s) => s.id === id) || SCALES[0];
+
+// ================= COMPOSE =================
+const compose = {
+  bars: store.get("gar-bars", [null, null, null, null, null, null, null, null]),
+  selected: 0,
+  rootPc: 0,
+  qualityId: "maj7",
+  voicingFrets: null,
+  pianoMidis: null,
+  stop: null,
+  playingBar: -1,
+};
+if (!Array.isArray(compose.bars) || compose.bars.length < 2) compose.bars = Array(8).fill(null);
+$("barCount").value = String(compose.bars.length);
+
+function editorSpec() {
+  const q = QUALITIES.find((x) => x.id === compose.qualityId) || QUALITIES[0];
+  return specFromQuality(compose.rootPc, rootNameOf(compose.rootPc), q);
+}
+function persistBars() { store.set("gar-bars", compose.bars); }
+
+// Long-press drag state for reordering bars (touch + mouse via Pointer Events).
+let barDrag = null;
+
+function updatePlayToggle() {
+  const btn = $("playToggleBtn");
+  if (!btn) return;
+  const playing = Boolean(compose.stop);
+  btn.setAttribute("aria-pressed", String(playing));
+  btn.setAttribute("aria-label", t(playing ? "stop" : "play"));
+  btn.title = t(playing ? "stop" : "play");
+  $("playToggleIcon").textContent = playing ? "⏸" : "▶";
+}
+
+function stopComposePlayback() {
+  if (compose.stop) compose.stop();
+  compose.stop = null;
+  compose.playingBar = -1;
+  renderBars();
+  updatePlayToggle();
+}
+
+function renderBars() {
+  if (barDrag && barDrag.active) return; // don't rebuild the DOM mid-drag
+  $("editBarNum").textContent = String(compose.selected + 1);
+  updatePlayToggle();
+  $("barGrid").innerHTML = compose.bars.map((slot, i) => {
+    const diagram = slot
+      ? displayDiagram(slot, instruments.compose, slot.frets, slot.pianoMidis || pianoMidisForSpec(slot), true)
+      : `<span class="bar-diagram-empty" aria-hidden="true"></span>`;
+    return `
+    <div class="bar ${slot ? "" : "empty"} ${i === compose.selected ? "selected" : ""} ${i === compose.playingBar ? "playing" : ""}"
+         data-bar="${i}" role="button" tabindex="0"
+         aria-label="${i + 1}: ${slot ? chordName(slot) : t("empty")}">
+      <span class="bar-num">${i + 1}</span>
+      <span class="bar-diagram">${diagram}</span>
+      <span class="bar-chord">${slot ? chordName(slot) + (slot.bassName && slot.bassPc !== slot.rootPc ? "/" + slot.bassName : "") : t("empty")}</span>
+      <span class="bar-notation">${slot ? toneNamesOf(slot) : t("tapToAdd")}</span>
+      ${slot ? `<button class="bar-clear" type="button" data-clear="${i}" aria-label="${t("emptyBar")}" title="${t("emptyBar")}">✕</button>` : ""}
+    </div>`;
+  }).join("");
+
+  $("barGrid").querySelectorAll("[data-clear]").forEach((b) => {
+    // Keep the clear button fully separate from tap-to-play and dragging.
+    b.addEventListener("pointerdown", (e) => e.stopPropagation());
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      compose.bars[Number(b.dataset.clear)] = null;
+      persistBars();
+      renderBars();
+    });
+  });
+
+  $("barGrid").querySelectorAll("[data-bar]").forEach((el) => {
+    const index = Number(el.dataset.bar);
+    const tapBar = () => {
+      compose.selected = index;
+      const slot = compose.bars[index];
+      if (slot) {
+        playFrets(slot.frets, instruments.compose, slot, slot.pianoMidis);
+        renderBars();
+      } else {
+        // Empty box: open the chord picker so a first-time user can
+        // choose a chord right here instead of hunting for the editor.
+        renderBars();
+        openBarPicker(index);
+      }
+    };
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapBar(); }
+    });
+    el.addEventListener("contextmenu", (e) => e.preventDefault());
+    // Once the long-press drag is active, stop the page from scrolling
+    // under the finger; before that, swipes scroll normally (pan-y).
+    el.addEventListener("touchmove", (e) => {
+      if (barDrag && barDrag.el === el && barDrag.active) e.preventDefault();
+    }, { passive: false });
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      const drag = {
+        index, target: index, active: false, pointerId: e.pointerId,
+        startX: e.clientX, startY: e.clientY, el, clone: null, timer: null,
+      };
+      barDrag = drag;
+      // No pointer capture yet: a vertical swipe must stay a page scroll.
+      drag.timer = setTimeout(() => {
+        if (barDrag !== drag) return;
+        drag.active = true;
+        const rect = el.getBoundingClientRect();
+        drag.offsetX = drag.startX - rect.left;
+        drag.offsetY = drag.startY - rect.top;
+        const clone = el.cloneNode(true);
+        clone.classList.add("bar-drag-clone");
+        clone.style.width = rect.width + "px";
+        clone.style.height = rect.height + "px";
+        clone.style.left = rect.left + "px";
+        clone.style.top = rect.top + "px";
+        document.body.appendChild(clone);
+        drag.clone = clone;
+        el.classList.add("drag-source");
+        try { el.setPointerCapture(drag.pointerId); } catch {}
+        if (navigator.vibrate) navigator.vibrate(15);
+      }, 380);
+    });
+    el.addEventListener("pointermove", (e) => {
+      const drag = barDrag;
+      if (!drag || drag.el !== el || e.pointerId !== drag.pointerId) return;
+      if (!drag.active) {
+        // Moved before the long-press fired: treat as scroll/cancel, not a tap.
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 12) {
+          clearTimeout(drag.timer);
+          barDrag = null;
+        }
+        return;
+      }
+      e.preventDefault();
+      drag.clone.style.left = (e.clientX - drag.offsetX) + "px";
+      drag.clone.style.top = (e.clientY - drag.offsetY) + "px";
+      // Nearest bar centre wins as the drop target.
+      let best = drag.index, bestDist = Infinity;
+      $("barGrid").querySelectorAll("[data-bar]").forEach((other) => {
+        const r = other.getBoundingClientRect();
+        const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        if (d < bestDist) { bestDist = d; best = Number(other.dataset.bar); }
+      });
+      $("barGrid").querySelectorAll("[data-bar]").forEach((other) =>
+        other.classList.toggle("drop-target",
+          Number(other.dataset.bar) === best && best !== drag.index));
+      drag.target = best;
+    });
+    const finish = (e, cancelled) => {
+      const drag = barDrag;
+      if (!drag || drag.el !== el || e.pointerId !== drag.pointerId) return;
+      clearTimeout(drag.timer);
+      barDrag = null;
+      if (drag.active) {
+        if (drag.clone) drag.clone.remove();
+        if (!cancelled && drag.target !== drag.index) {
+          const [moved] = compose.bars.splice(drag.index, 1);
+          compose.bars.splice(drag.target, 0, moved);
+          compose.selected = drag.target;
+          persistBars();
+        }
+        renderBars();
+      } else if (!cancelled) {
+        tapBar();
+      }
+    };
+    el.addEventListener("pointerup", (e) => finish(e, false));
+    el.addEventListener("pointercancel", (e) => finish(e, true));
+  });
+}
+
+function renderEditor() {
+  // root / quality pickers
+  $("rootPicker").innerHTML = ROOTS.map((r) =>
+    `<button data-root="${r.pc}" aria-pressed="${r.pc === compose.rootPc}">${r.name}</button>`).join("");
+  $("rootPicker").querySelectorAll("[data-root]").forEach((b) =>
+    b.addEventListener("click", () => { compose.rootPc = Number(b.dataset.root); compose.voicingFrets = null; compose.pianoMidis = null; renderEditor(); }));
+  $("qualityPicker").innerHTML = QUALITIES.map((q) =>
+    `<button data-quality="${q.id}" aria-pressed="${q.id === compose.qualityId}">${q.label}</button>`).join("");
+  $("qualityPicker").querySelectorAll("[data-quality]").forEach((b) =>
+    b.addEventListener("click", () => { compose.qualityId = b.dataset.quality; compose.voicingFrets = null; compose.pianoMidis = null; renderEditor(); }));
+
+  // Diatonic buttons: degree + chord colour only (ⅠM, Ⅱm7, …).
+  // Tapping one only sounds the chord; it never adds to the pad.
+  const keyPc = compose.rootPc; // Root doubles as the key.
+  const { chords } = diatonicChords(keyPc, rootNameOf(keyPc), scaleOf($("composeScale").value), true);
+  const DEGREE = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"];
+  const colourOf = (suffix) =>
+    ({ maj7: "M", mMaj7: "mM7", augmaj7: "augM7", "": "M" })[suffix] ?? suffix;
+  $("composeDiatonic").innerHTML = chords.map((c, i) =>
+    `<button data-dia="${i}" title="${chordName(c.spec)}" aria-label="${chordName(c.spec)}">${DEGREE[c.degree]}${colourOf(c.spec.suffix)}</button>`).join("");
+  $("composeDiatonic").querySelectorAll("[data-dia]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const diaSpec = chords[Number(b.dataset.dia)].spec;
+      const best = collectPatterns(diaSpec).best;
+      if (best) playFrets(best.frets, instruments.compose, diaSpec);
+    }));
+
+  const spec = editorSpec();
+  const { best, patterns } = collectPatterns(spec);
+  if (!compose.voicingFrets && best) compose.voicingFrets = best.frets;
+  const frets = compose.voicingFrets || [-1, -1, -1, -1, -1, -1];
+  const pVoicings = pianoVoicings(spec);
+  if (!compose.pianoMidis) compose.pianoMidis = pVoicings[0].midis;
+  $("editorDiagram").innerHTML = displayDiagram(spec, instruments.compose, frets, compose.pianoMidis);
+  $("editorDiagram").setAttribute("aria-label", t("hearIt"));
+  for (const [id, key] of [["addToBarBtn", "putInBar"], ["removeBarBtn", "emptyBar"]]) {
+    $(id).setAttribute("aria-label", t(key));
+    $(id).title = t(key);
+  }
+  $("editorChordName").textContent = chordName(spec);
+  $("editorNotation").textContent = instruments.compose === "guitar" ? fretNotation(frets) : toneNamesOf(spec);
+  if (instruments.compose !== "guitar") {
+    $("editorVoicings").innerHTML = pVoicings.map((v, i) => `
+      <div class="voicing">
+        <button type="button" class="voicing-diagram" data-pvoicing="${i}"
+          aria-label="${t("hearIt")} ${chordName(spec)}">${displayDiagram(spec, instruments.compose, frets, v.midis)}
+          <span class="vlabel">${v.label}</span>
+        </button>
+        ${playBtn(`data-pvoicing="${i}"`)}
+      </div>`).join("");
+    $("editorVoicings").querySelectorAll("[data-pvoicing]").forEach((b) =>
+      b.addEventListener("click", () => {
+        compose.pianoMidis = pVoicings[Number(b.dataset.pvoicing)].midis;
+        playFrets(frets, instruments.compose, spec, compose.pianoMidis);
+        renderEditor();
+      }));
+  } else {
+    $("editorVoicings").innerHTML = patterns.map((v, i) => `
+      <div class="voicing">
+        <button type="button" class="voicing-diagram" data-voicing="${i}"
+          aria-label="${t("hearIt")} ${chordName(spec)}">${diagramSVG(v.frets, spec.rootPc)}
+          <span class="vlabel">${patternLabel(spec, v)}<br>${fretNotation(v.frets)}</span>
+        </button>
+        ${playBtn(`data-voicing="${i}"`)}
+      </div>`).join("");
+    $("editorVoicings").querySelectorAll("[data-voicing]").forEach((b) =>
+      b.addEventListener("click", () => {
+        compose.voicingFrets = patterns[Number(b.dataset.voicing)].frets;
+        playFrets(compose.voicingFrets);
+        renderEditor();
+      }));
+  }
+}
+
+function putSlot(spec, frets, instrument = instruments.compose, midis = null) {
+  const chosen = frets || (collectPatterns(spec).best || {}).frets || [-1, -1, -1, -1, -1, -1];
+  compose.bars[compose.selected] = { ...spec, frets: [...chosen],
+    ...(midis ? { pianoMidis: [...midis] } : {}) };
+  persistBars();
+  playFrets(chosen, instrument, spec, midis);
+  track("chord_add", { chord: chordName(spec), instrument });
+  analytics.shareStats({ chords: [chordName(spec)] });
+  if (compose.selected < compose.bars.length - 1) compose.selected++;
+  renderBars();
+}
+
+// ---- Empty-bar chord picker popup ----
+// Tapping an Empty box opens this: diatonic suggestions for the current
+// key, plus Root / Quality chips. Every tap sounds the chord; the big
+// button files it into that bar. Shares state with the Edit bar editor.
+let barPickerBar = null;
+function closeBarPicker() {
+  barPickerBar = null;
+  $("barPicker").hidden = true;
+  $("barPicker").innerHTML = "";
+  $("barPickerBackdrop").hidden = true;
+}
+function openBarPicker(index) {
+  barPickerBar = index;
+  renderBarPicker();
+}
+function renderBarPicker() {
+  if (barPickerBar === null) return;
+  const box = $("barPicker");
+  const spec = editorSpec();
+  const best = collectPatterns(spec).best;
+  const frets = best ? best.frets : [-1, -1, -1, -1, -1, -1];
+  const midis = pianoVoicings(spec)[0].midis;
+  const piano = instruments.compose !== "guitar";
+  const { chords } = diatonicChords(compose.rootPc, rootNameOf(compose.rootPc),
+    scaleOf($("composeScale").value), true);
+  const DEGREE = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"];
+  $("barPickerBackdrop").hidden = false;
+  box.hidden = false;
+  box.innerHTML = `
+    <button type="button" class="chord-detail-close" data-picker-close="1"
+      aria-label="${t("close")}" title="${t("close")}">✕</button>
+    <h3 id="barPickerTitle">${t("pickChord").replace("{n}", String(barPickerBar + 1))}</h3>
+    <p class="note">${t("pickChordHint")}</p>
+    <p class="picker-label">${t("diatonic")}</p>
+    <div class="chip-row">
+      ${chords.map((c, i) => `<button data-picker-dia="${i}"
+        aria-pressed="${chordName(c.spec) === chordName(spec)}">${DEGREE[c.degree]} ${chordName(c.spec)}</button>`).join("")}
+    </div>
+    <p class="picker-label" style="margin-top:14px">${t("root")} = ${t("key")}</p>
+    <div class="chip-row">
+      ${ROOTS.map((r) => `<button data-picker-root="${r.pc}"
+        aria-pressed="${r.pc === compose.rootPc}">${r.name}</button>`).join("")}
+    </div>
+    <p class="picker-label" style="margin-top:14px">${t("quality")}</p>
+    <div class="chip-row">
+      ${QUALITIES.map((q) => `<button data-picker-quality="${q.id}"
+        aria-pressed="${q.id === compose.qualityId}">${q.label}</button>`).join("")}
+    </div>
+    <div class="bar-picker-preview">
+      <button type="button" class="voicing-diagram" data-picker-hear="1"
+        aria-label="${t("hearIt")} ${chordName(spec)}">
+        ${displayDiagram(spec, instruments.compose, frets, midis)}
+      </button>
+      <div>
+        <p class="chord-name-big">${chordName(spec)}</p>
+        <p class="notation">${piano ? toneNamesOf(spec) : fretNotation(frets)}</p>
+        <button type="button" class="primary bar-picker-put" data-picker-put="1">${t("putInBar")}</button>
+      </div>
+    </div>`;
+  const hear = () => playFrets(frets, instruments.compose, spec, piano ? midis : null);
+  box.querySelector("[data-picker-close]").addEventListener("click", closeBarPicker);
+  box.querySelector("[data-picker-hear]").addEventListener("click", hear);
+  box.querySelectorAll("[data-picker-dia]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const dia = chords[Number(b.dataset.pickerDia)].spec;
+      compose.rootPc = dia.rootPc;
+      const q = QUALITIES.find((x) => x.suffix === dia.suffix);
+      if (q) compose.qualityId = q.id;
+      compose.voicingFrets = null; compose.pianoMidis = null;
+      const diaBest = collectPatterns(dia).best;
+      if (diaBest) playFrets(diaBest.frets, instruments.compose, dia,
+        piano ? pianoVoicings(dia)[0].midis : null);
+      renderEditor(); renderBarPicker();
+    }));
+  box.querySelectorAll("[data-picker-root]").forEach((b) =>
+    b.addEventListener("click", () => {
+      compose.rootPc = Number(b.dataset.pickerRoot);
+      compose.voicingFrets = null; compose.pianoMidis = null;
+      renderEditor(); renderBarPicker();
+      const s = editorSpec(); const bb = collectPatterns(s).best;
+      if (bb) playFrets(bb.frets, instruments.compose, s,
+        piano ? pianoVoicings(s)[0].midis : null);
+    }));
+  box.querySelectorAll("[data-picker-quality]").forEach((b) =>
+    b.addEventListener("click", () => {
+      compose.qualityId = b.dataset.pickerQuality;
+      compose.voicingFrets = null; compose.pianoMidis = null;
+      renderEditor(); renderBarPicker();
+      const s = editorSpec(); const bb = collectPatterns(s).best;
+      if (bb) playFrets(bb.frets, instruments.compose, s,
+        piano ? pianoVoicings(s)[0].midis : null);
+    }));
+  box.querySelector("[data-picker-put]").addEventListener("click", () => {
+    const target = barPickerBar;
+    closeBarPicker();
+    compose.selected = target;
+    putSlot(spec, frets, instruments.compose, piano ? midis : null);
+  });
+}
+$("barPickerBackdrop").addEventListener("click", closeBarPicker);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && barPickerBar !== null) closeBarPicker();
+});
+
+// ---- Whimsy: a chord drops in on a whim, but along real harmonic flow ----
+// Classic progression patterns and functional motion (T -> SD -> D -> T)
+// guide the choice in the current key/scale; now and then a tritone
+// substitute or a borrowed colour sneaks in for the whimsy.
+const WHIMSY_PATTERNS = [
+  [0, 4, 5, 3], // I-V-vi-IV
+  [1, 4, 0],    // ii-V-I
+  [5, 3, 0, 4], // vi-IV-I-V
+  [0, 5, 3, 4], // I-vi-IV-V
+  [5, 1, 4, 0], // vi-ii-V-I
+  [0, 3, 4, 0], // I-IV-V-I
+  [3, 4, 2, 5], // IV-V-iii-vi (deceptive)
+  [0, 2, 3, 4], // I-iii-IV-V
+];
+const WHIMSY_FUNCTION = { T: [0, 2, 5], SD: [1, 3], D: [4, 6] };
+function whimsyFunctionOf(degree) {
+  for (const [fn, degs] of Object.entries(WHIMSY_FUNCTION))
+    if (degs.includes(degree)) return fn;
+  return "T";
+}
+function pickWeighted(candidates) {
+  // candidates: [degree, weight][]
+  const total = candidates.reduce((sum, [, w]) => sum + w, 0);
+  let roll = Math.random() * total;
+  for (const [degree, w] of candidates) {
+    roll -= w;
+    if (roll <= 0) return degree;
+  }
+  return candidates[candidates.length - 1][0];
+}
+function whimsyChord(chords, target) {
+  const degreeOf = (slot) => {
+    if (!slot) return null;
+    const found = chords.find((c) => c.spec.rootPc === slot.rootPc);
+    return found ? found.degree : null;
+  };
+  let prev = null;
+  for (let i = target - 1; i >= 0; i--) if (compose.bars[i]) { prev = compose.bars[i]; break; }
+  let next = null;
+  for (let i = target + 1; i < compose.bars.length; i++) if (compose.bars[i]) { next = compose.bars[i]; break; }
+  const prevDegree = degreeOf(prev);
+  const nextDegree = degreeOf(next);
+  const weights = new Map();
+  const add = (degree, w) => {
+    if (degree === null || degree === undefined) return;
+    weights.set(degree, (weights.get(degree) || 0) + w);
+  };
+  if (prevDegree === null) {
+    // Opening chord: mostly tonic, sometimes vi / IV / ii to start a loop.
+    add(0, 5); add(5, 2); add(3, 1.5); add(1, 1);
+    for (const pattern of WHIMSY_PATTERNS) add(pattern[target % pattern.length], 0.6);
+  } else {
+    // Follow classic patterns wherever the previous degree appears.
+    for (const pattern of WHIMSY_PATTERNS) {
+      pattern.forEach((degree, i) => {
+        if (degree === prevDegree) add(pattern[(i + 1) % pattern.length], 3);
+      });
+    }
+    // Functional motion: T -> SD/D, SD -> D, D -> T (rarely deceptive).
+    const fn = whimsyFunctionOf(prevDegree);
+    if (fn === "T") { WHIMSY_FUNCTION.SD.forEach((d) => add(d, 1.6)); WHIMSY_FUNCTION.D.forEach((d) => add(d, 1.2)); add(5, 0.8); }
+    if (fn === "SD") { WHIMSY_FUNCTION.D.forEach((d) => add(d, 2.4)); add(0, 0.7); }
+    if (fn === "D") { add(0, 3.2); add(5, 1.1); add(3, 0.35); }
+    add(prevDegree, compose.bars.length <= 3 ? 0.02 : 0.15); // repeating is possible, just unlikely
+  }
+  // Short loops (2-3 bars): the last bar should feel like it lands,
+  // so lean tonic / submediant there unless a dominant is resolving.
+  if (compose.bars.length <= 3 && target === compose.bars.length - 1
+      && prevDegree !== null && whimsyFunctionOf(prevDegree) !== "D") {
+    add(0, 2.2); add(5, 0.9);
+  }
+  if (compose.bars.length <= 3 && target === 0 && nextDegree === 0) {
+    add(4, 2.2); add(1, 1.0); // ii-V or V into the tonic next door
+  }
+  // If the next filled bar is tonic, lean dominant so it resolves into it.
+  if (nextDegree === 0) { add(4, 2.5); add(1, 0.8); }
+  if (nextDegree !== null && prevDegree === null) add(nextDegree, 0.2);
+  const degree = pickWeighted([...weights.entries()]);
+  const chord = chords.find((c) => c.degree === degree) || chords[0];
+  let spec = chord.spec;
+  // A little whimsy: ~15% of the time, colour outside the plain flow.
+  const roll = Math.random();
+  if (prevDegree !== null && roll < 0.15 && degree === 4) {
+    spec = variantSpec(chord, "sub"); // tritone substitute of the dominant
+  } else if (prevDegree !== null && roll < 0.1 && degree === 3) {
+    const q = QUALITIES.find((x) => x.id === "m7");
+    if (q) spec = specFromQuality(spec.rootPc, spec.rootName, q); // borrowed iv
+  } else if (roll < 0.12 && (spec.suffix === "maj7" || spec.suffix === "")) {
+    spec = variantSpec(chord, "add9");
+  } else if (roll < 0.12 && spec.suffix === "m7") {
+    spec = variantSpec(chord, "m9");
+  }
+  return spec;
+}
+$("whimsyBtn").addEventListener("click", () => {
+  const { chords } = diatonicChords(compose.rootPc, rootNameOf(compose.rootPc),
+    scaleOf($("composeScale").value), true);
+  if (!chords.length) return;
+  const emptyIdx = compose.bars.findIndex((b) => !b);
+  const target = emptyIdx >= 0 ? emptyIdx
+    : Math.floor(Math.random() * compose.bars.length);
+  const spec = whimsyChord(chords, target);
+  const best = collectPatterns(spec).best;
+  const piano = instruments.compose === "piano";
+  const midis = piano ? pianoVoicings(spec)[0].midis : null;
+  compose.bars[target] = { ...spec,
+    frets: best ? [...best.frets] : [-1, -1, -1, -1, -1, -1],
+    ...(midis ? { pianoMidis: [...midis] } : {}) };
+  compose.selected = target;
+  persistBars();
+  if (best) playFrets(best.frets, instruments.compose, spec, midis);
+  track("whimsy", { chord: chordName(spec) });
+  renderBars();
+  const el = $("barGrid").querySelector(`[data-bar="${target}"]`);
+  if (el) {
+    el.classList.add("whimsy-pop");
+    setTimeout(() => el.classList.remove("whimsy-pop"), 700);
+  }
+});
+
+$("addToBarBtn").addEventListener("click", () => putSlot(editorSpec(), compose.voicingFrets, instruments.compose, instruments.compose === "guitar" ? null : compose.pianoMidis));
+const hearEditorChord = () => { if (compose.voicingFrets) playFrets(compose.voicingFrets, instruments.compose, editorSpec(), compose.pianoMidis); };
+$("editorDiagram").addEventListener("click", hearEditorChord);
+$("editorChordName").addEventListener("click", hearEditorChord);
+$("editorChordName").style.cursor = "pointer";
+$("editorDiagram").addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && compose.voicingFrets) {
+    e.preventDefault();
+    playFrets(compose.voicingFrets, instruments.compose, editorSpec(), compose.pianoMidis);
+  }
+});
+$("removeBarBtn").addEventListener("click", () => {
+  compose.bars[compose.selected] = null; persistBars(); renderBars();
+});
+$("clearBtn").addEventListener("click", () => {
+  compose.bars = compose.bars.map(() => null); persistBars(); renderBars();
+});
+$("barCount").addEventListener("change", (e) => {
+  const n = Number(e.target.value);
+  compose.bars = Array.from({ length: n }, (_, i) => compose.bars[i] || null);
+  if (compose.selected >= n) compose.selected = n - 1;
+  persistBars(); renderBars();
+});
+$("composeScale").addEventListener("change", renderEditor);
+
+$("playToggleBtn").addEventListener("click", () => {
+  if (compose.stop) {
+    stopComposePlayback();
+    return;
+  }
+  track("progression_play", { bars: compose.bars.length });
+  compose.stop = playProgression(compose.bars, {
+    instrument: instruments.compose,
+    tempo: Number($("tempo").value) || 120,
+    loop: () => $("loopToggle").checked,
+    clickOn: () => $("clickToggle").checked,
+    onBar: (i) => { compose.playingBar = i; renderBars(); },
+    onEnd: () => { compose.playingBar = -1; compose.stop = null; renderBars(); },
+  });
+  updatePlayToggle();
+});
+
+// saved progressions (localStorage only, no account)
+function savedItems() { return store.get("gar-saved", []); }
+function renderSaved() {
+  const items = savedItems();
+  $("savedList").innerHTML = items.length ? items.map((item, i) => `
+    <li>
+      <button type="button" class="saved-main" data-hear-saved="${i}" aria-label="${t("hearIt")} ${escapeHtml(item.name)}">
+        <div class="sname">${escapeHtml(item.name)}</div>
+        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => b ? chordName(b) : "—").join(" ")}</div>
+        ${item.memo ? `<div class="smeta">${escapeHtml(item.memo)}</div>` : ""}
+      </button>
+      <div class="sactions">
+        <button data-load="${i}">${t("load")}</button>
+        <button data-del="${i}">${t("delete")}</button>
+      </div>
+    </li>`).join("")
+    : `<li class="note">${t("savedEmpty")}</li>`;
+  $("savedList").querySelectorAll("[data-hear-saved]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const item = savedItems()[Number(b.dataset.hearSaved)];
+      if (!item) return;
+      if (compose.stop) compose.stop();
+      compose.playingBar = -1;
+      compose.stop = playProgression(item.bars, {
+        instrument: instruments.compose,
+        tempo: Number($("tempo").value) || 120,
+        loop: () => false,
+        clickOn: () => false,
+        onBar: () => {},
+        onEnd: () => { compose.stop = null; updatePlayToggle(); },
+      });
+      updatePlayToggle();
+    }));
+  $("savedList").querySelectorAll("[data-load]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const item = savedItems()[Number(b.dataset.load)];
+      if (!item) return;
+      compose.bars = item.bars.map((x) => x ? { ...x, frets: [...x.frets], ...(x.pianoMidis ? { pianoMidis: [...x.pianoMidis] } : {}) } : null);
+      $("barCount").value = String(compose.bars.length);
+      compose.selected = 0; persistBars(); renderBars(); showTab("compose");
+      track("progression_load", {});
+    }));
+  $("savedList").querySelectorAll("[data-del]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const items2 = savedItems();
+      items2.splice(Number(b.dataset.del), 1);
+      store.set("gar-saved", items2);
+      renderSaved();
+    }));
+}
+function setSaveOpen(open) {
+  $("saveDialog").hidden = !open;
+  $("saveBackdrop").hidden = !open;
+  if (open) {
+    $("saveStatus").textContent = "";
+    $("saveName").focus();
+  }
+}
+$("quickSaveBtn").addEventListener("click", () => setSaveOpen(true));
+$("saveClose").addEventListener("click", () => setSaveOpen(false));
+$("saveBackdrop").addEventListener("click", () => setSaveOpen(false));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("saveDialog").hidden) setSaveOpen(false);
+});
+$("saveForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("saveName").value.trim() || compose.bars.map((b) => b ? chordName(b) : "—").join(" ");
+  const items = savedItems();
+  items.unshift({
+    name, memo: $("saveMemo").value.trim(), createdAt: Date.now(),
+    bars: compose.bars.map((b) => b ? { ...b, frets: [...b.frets], ...(b.pianoMidis ? { pianoMidis: [...b.pianoMidis] } : {}) } : null),
+  });
+  store.set("gar-saved", items);
+  $("saveName").value = ""; $("saveMemo").value = "";
+  track("progression_save", { saved_count: items.length });
+  const barChords = compose.bars.filter(Boolean).map((b) => chordName(b));
+  analytics.shareStats({ chords: barChords,
+    progression: $("shareStatsOptIn").checked ? barChords : null });
+  renderSaved();
+  setSaveOpen(false);
+  const tab = document.querySelector('.tabs [data-tab="saved"]');
+  if (tab) {
+    tab.classList.remove("tab-pulse");
+    void tab.offsetWidth;
+    tab.classList.add("tab-pulse");
+  }
+});
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+// ================= CHORDS =================
+const chordsState = { detail: null, variant: "base", tab: "chords", focusInversions: false };
+function renderChords() {
+  const keyPc = Number($("chordKey").value || 0);
+  const scale = scaleOf($("chordScale").value);
+  const seventh = $("seventhToggle").checked;
+  const { scaleNotes, chords } = diatonicChords(keyPc, rootNameOf(keyPc), scale, seventh);
+  $("scaleNotes").textContent = `${rootNameOf(keyPc)} ${scale.label}: ${scaleNotes.map((n) => n.name).join("  ")}`;
+  $("diatonicGrid").innerHTML = chords.map((c, i) => {
+    const best = collectPatterns(c.spec).best;
+    const frets = best ? best.frets : [-1, -1, -1, -1, -1, -1];
+    return `<div class="dcard">
+      <button type="button" class="dcard-main" data-hear="${i}"
+        aria-label="${t("hearIt")} ${chordName(c.spec)}">
+        <span class="roman">${c.roman}</span>
+        <span class="dname">${chordName(c.spec)}</span>
+        ${displayDiagram(c.spec, instruments.chords, frets, pianoMidisForSpec(c.spec))}
+      </button>
+      <div class="dactions">
+        ${playBtn(`data-hear="${i}"`)}
+        <button data-inversions="${i}">${t("inversions")}</button>
+        <button data-sub="${i}">${t("substitute")}</button>
+        <button data-add="${i}">${t("addToCompose")}</button>
+      </div>
+    </div>`;
+  }).join("");
+  $("diatonicGrid").querySelectorAll("[data-hear]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const hearSpec = chords[Number(b.dataset.hear)].spec;
+      const best = collectPatterns(hearSpec).best;
+      if (best) playFrets(best.frets, instruments.chords, hearSpec);
+    }));
+  $("diatonicGrid").querySelectorAll("[data-sub]").forEach((b) =>
+    b.addEventListener("click", () => openChordDetail(chords[Number(b.dataset.sub)], "sub", "chords")));
+  $("diatonicGrid").querySelectorAll("[data-inversions]").forEach((b) =>
+    b.addEventListener("click", () => openChordDetail(chords[Number(b.dataset.inversions)], "base", "chords", true)));
+  $("diatonicGrid").querySelectorAll("[data-add]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const addSpec = chords[Number(b.dataset.add)].spec;
+      const midis = instruments.chords === "guitar" ? null : pianoMidisForSpec(addSpec);
+      addToComposeAnimated(b.closest(".dcard") || b, addSpec, null, instruments.chords, midis);
+    }));
+  renderChordDetail();
+}
+
+function inversionSpecs(spec) {
+  // Slash chords: same tones, each chord tone as the bass.
+  return spec.intervals.map((interval, i) => {
+    const bassPc = mod12(spec.rootPc + interval);
+    return {
+      ...spec,
+      bassPc,
+      bassName: PC_NAMES_FLAT[bassPc],
+      degNum: spec.degNums[i],
+    };
+  }).filter((x) => x.degNum !== 1);
+}
+function voicingsForBass(spec, bassPc) {
+  // Search shapes whose lowest sounded note really is the inversion bass.
+  const { patterns } = collectPatterns(spec, bassPc);
+  const lowestPc = (frets) => {
+    for (let s = 0; s < 6; s++) if (frets[s] >= 0) return mod12(OPEN_MIDI[s] + frets[s]);
+    return null;
+  };
+  const match = patterns.filter((v) => lowestPc(v.frets) === bassPc);
+  // Slash-chord shapes read low position to high position, like the
+  // basic shapes; the first entry is the representative shape.
+  if (match.length)
+    return [...match].sort((a, b) => compareFretPosition(a, b) || a.score - b.score);
+  return patterns.slice(0, 2);
+}
+
+function openChordDetail(chord, variant = "base", tab = "chords", focusInversions = false) {
+  chordsState.detail = chord;
+  chordsState.variant = variant;
+  chordsState.tab = tab;
+  chordsState.focusInversions = focusInversions;
+  renderChordDetail();
+}
+function closeChordDetail() {
+  chordsState.detail = null;
+  chordsState.focusInversions = false;
+  renderChordDetail();
+}
+function renderChordDetail() {
+  const box = $("chordDetail");
+  const backdrop = $("chordDetailBackdrop");
+  const chord = chordsState.detail;
+  if (!chord) { box.hidden = true; box.innerHTML = ""; backdrop.hidden = true; return; }
+  const spec = variantSpec(chord, chordsState.variant);
+  const { patterns } = collectPatterns(spec);
+  const inversions = inversionSpecs(spec);
+  const mode = instruments[chordsState.tab] || instruments.chords;
+  const orderedInversions = mode === "guitar"
+    ? [...inversions].sort((a, b) => compareFretPosition(
+        voicingsForBass(spec, a.bassPc)[0], voicingsForBass(spec, b.bassPc)[0]))
+    : inversions;
+  const piano = mode !== "guitar";
+  const pVoicings = pianoVoicings(spec);
+  // One variation card: tapping the diagram (or ▶) sounds it,
+  // + Compose files that exact shape into Compose.
+  const card = (diagram, label, hearAttrs, addAttrs) => `
+    <div class="voicing">
+      <button type="button" class="voicing-diagram" ${hearAttrs}
+        aria-label="${t("hearIt")} ${chordName(spec)}">${diagram}
+        <span class="vlabel">${label}</span>
+      </button>
+      <div class="voicing-actions">
+        ${playBtn(hearAttrs)}
+        <button type="button" class="add-compose" ${addAttrs}>${t("addToCompose")}</button>
+      </div>
+    </div>`;
+  backdrop.hidden = false;
+  box.hidden = false;
+  box.innerHTML = `
+    <button type="button" class="chord-detail-close" data-close-detail="1"
+      aria-label="${t("close")}" title="${t("close")}">✕</button>
+    <h3 id="chordDetailTitle" data-hear-detail="1" style="cursor:pointer" title="${t("hearIt")}">${chord.roman} — ${chordName(spec)}</h3>
+    <div class="variant-row">
+      ${VARIANTS.map((v) => `<button data-variant="${v.id}" aria-pressed="${v.id === chordsState.variant}">${v.id === "sub" ? t("substitute") : v.label}</button>`).join("")}
+      <button data-add-detail="1" class="primary">${t("addToCompose")}</button>
+    </div>
+    <p class="picker-label">${t("voicings")}</p>
+    <div class="voicing-row">
+      ${piano
+        ? pVoicings.map((v, i) => card(displayDiagram(spec, mode, null, v.midis), v.label,
+            `data-pvhear="${i}"`, `data-pvadd="${i}"`)).join("")
+        : patterns.map((v, i) => card(diagramSVG(v.frets, spec.rootPc),
+            `${patternLabel(spec, v)}<br>${fretNotation(v.frets)}`,
+            `data-vhear="${i}"`, `data-vadd="${i}"`)).join("")}
+    </div>
+    <p class="picker-label" id="detailInversions" style="margin-top:18px">${t("inversions")}</p>
+    <div class="voicing-row">
+      ${orderedInversions.map((inv) => {
+        const invSpec = { ...spec, bassPc: inv.bassPc, bassName: inv.bassName };
+        if (piano) {
+          return card(displayDiagram(invSpec, mode, null, pianoVoicingPattern(spec, spec.degNums.indexOf(inv.degNum), inv.bassPc).midis),
+            `${chordName(spec)}/${inv.bassName}`,
+            `data-ihear="${inv.bassPc}"`, `data-iadd="${inv.bassPc}"`);
+        }
+        const v = voicingsForBass(spec, inv.bassPc)[0];
+        return v ? card(diagramSVG(v.frets, spec.rootPc),
+          `${chordName(spec)}/${inv.bassName}<br>${fretNotation(v.frets)}`,
+          `data-ihear="${inv.bassPc}"`, `data-iadd="${inv.bassPc}"`) : "";
+      }).join("")}
+    </div>`;
+  box.querySelector("[data-close-detail]").addEventListener("click", closeChordDetail);
+  box.querySelector("[data-hear-detail]").addEventListener("click", () => {
+    const best = collectPatterns(spec).best;
+    if (best) playFrets(best.frets, mode, spec, piano ? pianoMidisForSpec(spec) : null);
+  });
+  box.querySelectorAll("[data-variant]").forEach((b) =>
+    b.addEventListener("click", () => { chordsState.variant = b.dataset.variant; renderChordDetail(); }));
+  const hearGuitar = (i) => playFrets(patterns[i].frets);
+  const hearPiano = (i) => playFrets([], mode, spec, pVoicings[i].midis);
+  box.querySelectorAll("[data-vhear]").forEach((b) =>
+    b.addEventListener("click", () => hearGuitar(Number(b.dataset.vhear))));
+  box.querySelectorAll("[data-pvhear]").forEach((b) =>
+    b.addEventListener("click", () => hearPiano(Number(b.dataset.pvhear))));
+  box.querySelectorAll("[data-ihear]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const bassPc = Number(b.dataset.ihear);
+      if (piano) {
+        const rotation = Math.max(0, spec.intervals.findIndex(
+          (interval) => mod12(spec.rootPc + interval) === bassPc));
+        playFrets([], mode, spec, pianoVoicingPattern(spec, rotation, bassPc).midis);
+        return;
+      }
+      const v = voicingsForBass(spec, bassPc)[0];
+      if (v) playFrets(v.frets);
+    }));
+  // + Compose from the popup: close it, then fly from where the card was.
+  const addFromPopup = (sourceEl, addSpec, frets, midis) => {
+    const rectEl = sourceEl.closest(".voicing") || sourceEl;
+    const anchor = document.createElement("span");
+    const r = rectEl.getBoundingClientRect();
+    anchor.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none`;
+    document.body.appendChild(anchor);
+    closeChordDetail();
+    addToComposeAnimated(anchor, addSpec, frets, mode, midis);
+    setTimeout(() => anchor.remove(), 900);
+  };
+  box.querySelectorAll("[data-vadd]").forEach((b) =>
+    b.addEventListener("click", () =>
+      addFromPopup(b, spec, patterns[Number(b.dataset.vadd)].frets, null)));
+  box.querySelectorAll("[data-pvadd]").forEach((b) =>
+    b.addEventListener("click", () =>
+      addFromPopup(b, spec, null, pVoicings[Number(b.dataset.pvadd)].midis)));
+  box.querySelectorAll("[data-iadd]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const bassPc = Number(b.dataset.iadd);
+      const invSpec = { ...spec, bassPc, bassName: PC_NAMES_FLAT[bassPc] };
+      if (piano) {
+        const rotation = Math.max(0, spec.intervals.findIndex(
+          (interval) => mod12(spec.rootPc + interval) === bassPc));
+        addFromPopup(b, invSpec, null, pianoVoicingPattern(spec, rotation, bassPc).midis);
+      } else {
+        const v = voicingsForBass(spec, bassPc)[0];
+        addFromPopup(b, invSpec, v ? v.frets : null, null);
+      }
+    }));
+  if (chordsState.focusInversions) {
+    const target = box.querySelector("#detailInversions");
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+  }
+  const addBtn = box.querySelector("[data-add-detail]");
+  if (addBtn) addBtn.addEventListener("click", () =>
+    addFromPopup(addBtn, spec, null, piano ? pianoMidisForSpec(spec) : null));
+}
+$("chordDetailBackdrop").addEventListener("click", closeChordDetail);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && chordsState.detail) closeChordDetail();
+});
+$("chordKey").addEventListener("change", renderChords);
+$("chordScale").addEventListener("change", renderChords);
+$("seventhToggle").addEventListener("change", renderChords);
+
+
+// ================= SEARCH (added) =================
+// Search main chord: inversions open from the start as a horizontal carousel.
+let searchCarouselItems = [];
+function renderSearchCarousel(spec) {
+  const mode = instruments.search;
+  const items = [];
+  if (mode === "guitar") {
+    collectPatterns(spec).patterns.forEach((v) => items.push({
+      spec, frets: v.frets, midis: null, slash: false,
+      label: `${patternLabel(spec, v)}<br>${fretNotation(v.frets)}`,
+      diagram: diagramSVG(v.frets, spec.rootPc),
+    }));
+    inversionSpecs(spec).forEach((inv) => {
+      const v = voicingsForBass(spec, inv.bassPc)[0];
+      if (v) items.push({
+        spec: { ...spec, bassPc: inv.bassPc, bassName: inv.bassName },
+        frets: v.frets, midis: null, slash: true,
+        label: `${chordName(spec)}/${inv.bassName}<br>${fretNotation(v.frets)}`,
+        diagram: diagramSVG(v.frets, spec.rootPc),
+      });
+    });
+    // Basic shapes first (low to high position), then slash chords
+    // (also low to high): on-chords are a special case, so they sit
+    // behind every basic inversion in the same carousel.
+    items.sort((a, b) => (a.slash - b.slash) || compareFretPosition(a.frets, b.frets));
+  } else {
+    pianoVoicings(spec).forEach((v) => items.push({
+      spec, frets: null, midis: v.midis, label: v.label,
+      diagram: displayDiagram(spec, mode, null, v.midis),
+    }));
+    inversionSpecs(spec).forEach((inv) => {
+      const rotation = Math.max(0, spec.degNums.indexOf(inv.degNum));
+      const v = pianoVoicingPattern(spec, rotation, inv.bassPc);
+      items.push({
+        spec: { ...spec, bassPc: inv.bassPc, bassName: inv.bassName },
+        frets: null, midis: v.midis,
+        label: `${chordName(spec)}/${inv.bassName}`,
+        diagram: displayDiagram(spec, mode, null, v.midis),
+      });
+    });
+  }
+  searchCarouselItems = items;
+  $("searchResult").innerHTML = `
+    <div class="search-carousel-head">
+      <span class="dname">${chordName(spec)}</span>
+      <span class="carousel-hint">${t("inversions")} →</span>
+    </div>
+    <div class="search-carousel" aria-label="${chordName(spec)} ${t("inversions")}">
+      ${items.map((item, i) => `<div class="dcard">
+        <button type="button" class="dcard-main" data-carousel-hear="${i}"
+          aria-label="${t("hearIt")} ${chordName(spec)}">
+          ${item.diagram}
+          <span class="vlabel">${item.label}</span>
+        </button>
+        <div class="dactions">
+          ${playBtn(`data-carousel-hear="${i}"`)}
+          <button type="button" data-carousel-add="${i}">${t("addToCompose")}</button>
+        </div>
+      </div>`).join("")}
+    </div>`;
+  const hear = (i) => {
+    const item = searchCarouselItems[i];
+    if (item) playFrets(item.frets || [], mode, item.spec, item.midis);
+  };
+  $("searchResult").querySelectorAll("[data-carousel-hear]").forEach((b) =>
+    b.addEventListener("click", () => hear(Number(b.dataset.carouselHear))));
+  $("searchResult").querySelectorAll("[data-carousel-add]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const item = searchCarouselItems[Number(b.dataset.carouselAdd)];
+      if (item) addToComposeAnimated(b.closest(".dcard") || b, item.spec, null, mode, item.midis);
+    }));
+}
+
+const searchState = { rootPc: 0, qualityId: "maj", scaleValue: null };
+function searchSpec() {
+  const q = QUALITIES.find((x) => x.id === searchState.qualityId) || QUALITIES[0];
+  return specFromQuality(searchState.rootPc, rootNameOf(searchState.rootPc), q);
+}
+function chordObject(spec, roman = "") {
+  const root = ROOTS.find((r) => r.pc === spec.rootPc) || ROOTS[0];
+  return { degree: 0, roman, root: { pc: spec.rootPc, name: spec.rootName, letter: spec.rootName[0] }, spec };
+}
+function searchCardHTML(c, i, prefix) {
+  const best = collectPatterns(c.spec).best;
+  const frets = best ? best.frets : [-1,-1,-1,-1,-1,-1];
+  return `<div class="dcard">
+    <button type="button" class="dcard-main" data-${prefix}-hear="${i}" aria-label="${t("hearIt")} ${chordName(c.spec)}">
+      <span class="roman">${c.roman || "&nbsp;"}</span>
+      <span class="dname">${chordName(c.spec)}</span>
+      ${displayDiagram(c.spec, instruments.search, frets, pianoMidisForSpec(c.spec))}
+    </button>
+    <div class="dactions">
+      ${playBtn(`data-${prefix}-hear="${i}"`)}
+      <button data-${prefix}-inversions="${i}">${t("inversions")}</button>
+      <button data-${prefix}-sub="${i}">${t("substitute")}</button>
+      <button data-${prefix}-add="${i}">${t("addToCompose")}</button>
+    </div>
+  </div>`;
+}
+function bindSearchCards(container, chords, prefix) {
+  const hear = (i) => {
+    const spec = chords[i].spec;
+    const best = collectPatterns(spec).best;
+    if (best) playFrets(best.frets, instruments.search, spec,
+      instruments.search === "guitar" ? null : pianoMidisForSpec(spec));
+  };
+  container.querySelectorAll(`[data-${prefix}-hear]`).forEach((b) =>
+    b.addEventListener("click", () => hear(Number(b.dataset[prefix + "Hear"]))));
+  container.querySelectorAll(`[data-${prefix}-inversions]`).forEach((b) =>
+    b.addEventListener("click", () => openChordDetail(chords[Number(b.dataset[prefix + "Inversions"])], "base", "search", true)));
+  container.querySelectorAll(`[data-${prefix}-sub]`).forEach((b) =>
+    b.addEventListener("click", () => openChordDetail(chords[Number(b.dataset[prefix + "Sub"])], "sub", "search")));
+  container.querySelectorAll(`[data-${prefix}-add]`).forEach((b) =>
+    b.addEventListener("click", () => {
+      const spec = chords[Number(b.dataset[prefix + "Add"])].spec;
+      addToComposeAnimated(b.closest(".dcard") || b, spec, null, instruments.search,
+        instruments.search === "guitar" ? null : pianoMidisForSpec(spec));
+    }));
+}
+function searchScaleCandidates(spec) {
+  const candidates = [];
+  for (const key of ROOTS) {
+    for (const scale of SCALES) {
+      const { chords } = diatonicChords(key.pc, key.name, scale, true);
+      const scalePcs = new Set(scale.intervals.map((v) => mod12(key.pc + v)));
+      const hit = chords.some((c) => c.spec.rootPc === spec.rootPc) &&
+        spec.intervals.every((v) => scalePcs.has(mod12(spec.rootPc + v)));
+      if (hit) candidates.push({ value: `${key.pc}:${scale.id}`, keyPc: key.pc,
+        keyName: key.name, scale });
+    }
+  }
+  return candidates;
+}
+function defaultSearchScale(spec, candidates) {
+  const minorish = ["m","m7","mMaj7","m6","madd9","m9","m911","dim","dim7","m7b5"]
+    .includes(searchState.qualityId);
+  const preferred = candidates.find((c) => c.keyPc === spec.rootPc &&
+    c.scale.id === (minorish ? "natminor" : "major"));
+  return preferred || candidates.find((c) => c.keyPc === spec.rootPc) || candidates[0] || null;
+}
+// Progression hint popup: the hint's chords as a horizontal carousel,
+// labelled with the key/scale and each chord's degree in that scale.
+let searchHintContext = null;
+function closeHintDetail() {
+  const box = $("hintDetail");
+  box.hidden = true;
+  box.innerHTML = "";
+  $("hintDetailBackdrop").hidden = true;
+}
+function openHintDetail(hintIndex) {
+  const ctx = searchHintContext;
+  if (!ctx || !ctx.selected) return;
+  const pattern = ctx.patternsHint[hintIndex];
+  if (!pattern) return;
+  const chords = pattern.map((d) => ctx.related[d]).filter(Boolean);
+  const mode = instruments.search;
+  const keyScale = `${ctx.selected.keyName} ${ctx.selected.scale.label}`;
+  const degreeSeq = chords.map((c) => c.roman).join(" → ");
+  const nameSeq = chords.map((c) => chordName(c.spec)).join(" → ");
+  const box = $("hintDetail");
+  $("hintDetailBackdrop").hidden = false;
+  box.hidden = false;
+  box.innerHTML = `
+    <button type="button" class="chord-detail-close" data-close-hint="1"
+      aria-label="${t("close")}" title="${t("close")}">✕</button>
+    <div class="hint-detail-head">
+      <h3 id="hintDetailTitle">${nameSeq}</h3>
+      <p class="hint-detail-meta">${keyScale}</p>
+      <p class="hint-detail-degrees">${degreeSeq}</p>
+    </div>
+    <div class="hint-carousel" aria-label="${nameSeq}">
+      ${chords.map((c, i) => {
+        const best = collectPatterns(c.spec).best;
+        const frets = best ? best.frets : [-1,-1,-1,-1,-1,-1];
+        return `<div class="dcard">
+          <button type="button" class="dcard-main" data-hint-hear="${i}"
+            aria-label="${t("hearIt")} ${chordName(c.spec)}">
+            <span class="roman">${c.roman}</span>
+            <span class="dname">${chordName(c.spec)}</span>
+            ${displayDiagram(c.spec, mode, frets, pianoMidisForSpec(c.spec))}
+          </button>
+          <div class="dactions">
+            ${playBtn(`data-hint-hear="${i}"`)}
+            <button type="button" data-hint-add="${i}">${t("addToCompose")}</button>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  box.querySelector("[data-close-hint]").addEventListener("click", closeHintDetail);
+  const hear = (i) => {
+    const spec = chords[i].spec;
+    const best = collectPatterns(spec).best;
+    if (best) playFrets(best.frets, mode, spec,
+      mode === "guitar" ? null : pianoMidisForSpec(spec));
+  };
+  box.querySelectorAll("[data-hint-hear]").forEach((b) =>
+    b.addEventListener("click", () => hear(Number(b.dataset.hintHear))));
+  box.querySelectorAll("[data-hint-add]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const spec = chords[Number(b.dataset.hintAdd)].spec;
+      const rectEl = b.closest(".dcard") || b;
+      const anchor = document.createElement("span");
+      const r = rectEl.getBoundingClientRect();
+      anchor.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none`;
+      document.body.appendChild(anchor);
+      closeHintDetail();
+      addToComposeAnimated(anchor, spec, null, mode,
+        mode === "guitar" ? null : pianoMidisForSpec(spec));
+      setTimeout(() => anchor.remove(), 900);
+    }));
+}
+$("hintDetailBackdrop").addEventListener("click", closeHintDetail);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("hintDetail").hidden) closeHintDetail();
+});
+function renderSearch() {
+  const rootSelect = $("searchRoot");
+  rootSelect.innerHTML = ROOTS.map((r) =>
+    `<option value="${r.pc}">${r.name}</option>`).join("");
+  rootSelect.value = String(searchState.rootPc);
+  rootSelect.onchange = () => {
+    searchState.rootPc = Number(rootSelect.value);
+    searchState.scaleValue = null;
+    renderSearch();
+  };
+  const qualitySelect = $("searchQuality");
+  qualitySelect.innerHTML = QUALITIES.map((q) =>
+    `<option value="${q.id}">${q.label}</option>`).join("");
+  qualitySelect.value = searchState.qualityId;
+  qualitySelect.onchange = () => {
+    searchState.qualityId = qualitySelect.value;
+    searchState.scaleValue = null;
+    renderSearch();
+  };
+
+  const spec = searchSpec();
+  renderSearchCarousel(spec);
+
+  const candidates = searchScaleCandidates(spec);
+  let selected = candidates.find((c) => c.value === searchState.scaleValue) || null;
+  if (!selected) {
+    selected = defaultSearchScale(spec, candidates);
+    searchState.scaleValue = selected ? selected.value : null;
+  }
+  const scaleSelect = $("searchScale");
+  scaleSelect.innerHTML = candidates.map((c) =>
+    `<option value="${c.value}">${c.keyName} ${c.scale.label}</option>`).join("");
+  if (selected) scaleSelect.value = selected.value;
+  scaleSelect.onchange = () => {
+    searchState.scaleValue = scaleSelect.value;
+    renderSearch();
+  };
+
+  const related = selected
+    ? diatonicChords(selected.keyPc, selected.keyName, selected.scale, true).chords
+    : [];
+  const scaleNotes = selected
+    ? diatonicChords(selected.keyPc, selected.keyName, selected.scale, true).scaleNotes
+    : [];
+  $("searchRelatedNote").textContent = selected
+    ? `${selected.keyName} ${selected.scale.label}: ${scaleNotes.map((n) => n.name).join("  ")}`
+    : "";
+  $("searchRelated").innerHTML = related.map((c, i) => searchCardHTML(c, i, "related")).join("");
+  bindSearchCards($("searchRelated"), related, "related");
+
+  const degree = related.findIndex((c) => c.spec.rootPc === spec.rootPc && c.spec.suffix === spec.suffix);
+  const patternsHint = [[0,4,5,3],[1,4,0],[5,3,0,4],[0,5,3,4],[5,1,4,0],[0,3,4,0],[3,4,2,5],[0,2,3,4]]
+    .filter((p) => degree < 0 || p.includes(degree)).slice(0, 4);
+  searchHintContext = { selected, related, patternsHint };
+  $("searchHints").innerHTML = patternsHint.map((p, i) =>
+    `<button data-search-hint="${i}" title="${p.map((d) => related[d].roman).join(" → ")}">${p.map((d) => chordName(related[d].spec)).join(" → ")}</button>`).join("");
+  $("searchHints").querySelectorAll("[data-search-hint]").forEach((b) =>
+    b.addEventListener("click", () => openHintDetail(Number(b.dataset.searchHint))));
+}
+
+// ================= FRETBOARD (added) =================
+let fretboardLabels = "degree";
+function renderFretboard() {
+  const keyPc = Number($("fretboardKey").value || 0);
+  const scale = scaleOf($("fretboardScale").value);
+  const { scaleNotes } = diatonicChords(keyPc, rootNameOf(keyPc), scale, true);
+  $("fretboardNotes").textContent =
+    `${rootNameOf(keyPc)} ${scale.label}: ${scaleNotes.map((n) => n.name).join("  ")}`;
+  const toggle = $("fretboardLabelToggle");
+  toggle.innerHTML = [["degree", t("degreeLabel")], ["note", t("noteLabel")]].map(([id, label]) =>
+    `<button type="button" data-fret-label="${id}" aria-pressed="${fretboardLabels === id}">${label}</button>`).join("");
+  toggle.querySelectorAll("[data-fret-label]").forEach((b) =>
+    b.addEventListener("click", () => { fretboardLabels = b.dataset.fretLabel; renderFretboard(); }));
+  const degreeOf = new Map(scale.intervals.map((interval, i) => [mod12(keyPc + interval), { interval, deg: i + 1 }]));
+  const FRETS = 15;
+  const rows = [];
+  let header = `<div></div>`;
+  for (let f = 0; f <= FRETS; f++)
+    header += `<div style="text-align:center;color:var(--muted);font-size:12px">${f === 0 ? "open" : f}</div>`;
+  rows.push(header);
+  for (let sIdx = 5; sIdx >= 0; sIdx--) {
+    let row = `<div style="align-self:center;color:var(--muted);font-size:12px">${["6th","5th","4th","3rd","2nd","1st"][sIdx]}</div>`;
+    for (let f = 0; f <= FRETS; f++) {
+      const pc = mod12(OPEN_MIDI[sIdx] + f);
+      const d = degreeOf.get(pc);
+      const cls = d ? (pc === keyPc ? "scale-root" : "scale-tone") : "off-scale";
+      const label = fretboardLabels === "degree" && d
+        ? (d.interval === 0 ? "1" : ["","♭2","2","♭3","3","4","♭5","5","♭6","6","♭7","7"][d.interval])
+        : PC_NAMES_FLAT[pc];
+      row += `<button class="cell ${cls} ${f === 0 ? "open-string" : ""}" data-fb-string="${sIdx}" data-fb-fret="${f}">${label}</button>`;
+    }
+    rows.push(row);
+  }
+  $("fretboardBoard").innerHTML =
+    `<div class="reverse-grid" style="grid-template-columns:44px repeat(${FRETS + 1},1fr);min-width:920px">${rows.join("")}</div>`;
+  $("fretboardBoard").querySelectorAll("[data-fb-string]").forEach((b) =>
+    b.addEventListener("click", () => playNoteAt(Number(b.dataset.fbString), Number(b.dataset.fbFret))));
+}
+
+// ================= REVERSE =================
+const reverse = { frets: [-1, -1, -1, -1, -1, -1], pianoMidis: [], candidate: null };
+const REVERSE_FRETS = 12;
+// Piano keyboard size for Name a shape: medium / large / full (88 keys).
+// Medium and large scroll sideways. Full is split into two stacked rows
+// (high notes on top, low notes below) so all 88 keys fit the screen
+// width on a phone instead of hiding behind a long horizontal scroll.
+const PIANO_RANGES = {
+  medium: { start: 48, end: 72, minWidth: 560 },   // C3..C5
+  large: { start: 36, end: 84, minWidth: 880 },    // C2..C6
+  full: { start: 21, end: 108, minWidth: 0 },      // A0..C8, all 88 keys
+};
+let reversePianoSize = store.get("gar-reverse-piano-size", "medium");
+if (!PIANO_RANGES[reversePianoSize]) reversePianoSize = "medium";
+let pianoScrollToCenter = false; // set on size change, not on every tap
+function renderReversePianoSize() {
+  const box = $("reversePianoSize");
+  box.hidden = instruments.reverse !== "piano";
+  if (box.hidden) return;
+  box.setAttribute("aria-label", t("pianoSize"));
+  box.innerHTML = ["medium", "large", "full"].map((size) =>
+    `<button type="button" data-piano-size="${size}" aria-pressed="${reversePianoSize === size}">${t("size" + size[0].toUpperCase() + size.slice(1))}</button>`).join("");
+  box.querySelectorAll("[data-piano-size]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (reversePianoSize === b.dataset.pianoSize) return;
+      reversePianoSize = b.dataset.pianoSize;
+      store.set("gar-reverse-piano-size", reversePianoSize);
+      track("piano_size_switch", { size: reversePianoSize });
+      pianoScrollToCenter = true;
+      renderReverse();
+    }));
+}
+function renderReverse() {
+  $("reverseNote").textContent =
+    instruments.reverse === "piano" ? t("reverseNotePiano") : t("reverseNote");
+  renderReversePianoSize();
+  if (instruments.reverse === "piano") {
+    renderReversePiano();
+  } else {
+    renderReverseGuitar();
+  }
+  renderReverseResult();
+}
+function pianoBoardHTML(start, end, minWidth, extraClass = "") {
+  const whites = [];
+  for (let m = start; m <= end; m++) if (!BLACK_PCS.has(mod12(m))) whites.push(m);
+  const whiteW = 100 / whites.length;
+  const noteLabel = (m) => PC_NAMES_FLAT[mod12(m)] + (Math.floor(m / 12) - 1);
+  let html = `<div class="piano-board ${extraClass}"${minWidth ? ` style="min-width:${minWidth}px"` : ""}>`;
+  whites.forEach((m) => {
+    const on = reverse.pianoMidis.includes(m);
+    html += `<button type="button" class="white-key ${on ? "on" : ""}" data-midi="${m}" aria-pressed="${on}" aria-label="${noteLabel(m)}"><span>${mod12(m) === 0 ? noteLabel(m) : ""}</span></button>`;
+  });
+  for (let m = start; m <= end; m++) {
+    if (!BLACK_PCS.has(mod12(m))) continue;
+    const left = whites.filter((w) => w < m).length * whiteW;
+    const on = reverse.pianoMidis.includes(m);
+    html += `<button type="button" class="black-key ${on ? "on" : ""}" style="left:${left}%;width:${whiteW * 0.58}%" data-midi="${m}" aria-pressed="${on}" aria-label="${noteLabel(m)}"></button>`;
+  }
+  return html + "</div>";
+}
+function renderReversePiano() {
+  const { start: START, end: END, minWidth } = PIANO_RANGES[reversePianoSize];
+  const board = $("reverseBoard");
+  const prevScroll = board.scrollLeft;
+  if (reversePianoSize === "full") {
+    // 88 keys in two rows of 44: F4..C8 on top, A0..E4 below.
+    board.innerHTML = `<div class="piano-board-stack">
+      <div class="piano-row-label"><span>F4</span><span>C8</span></div>
+      ${pianoBoardHTML(65, 108, 0, "full-row")}
+      <div class="piano-row-label"><span>A0</span><span>E4</span></div>
+      ${pianoBoardHTML(21, 64, 0, "full-row")}
+    </div>`;
+    board.scrollLeft = 0;
+    pianoScrollToCenter = false;
+  } else {
+    const whites = [];
+    for (let m = START; m <= END; m++) if (!BLACK_PCS.has(mod12(m))) whites.push(m);
+    board.innerHTML = pianoBoardHTML(START, END, minWidth);
+    if (pianoScrollToCenter) {
+      // Land on middle C (or the selected notes) after widening the range.
+      const focus = reverse.pianoMidis.length
+        ? reverse.pianoMidis.reduce((a, b) => a + b, 0) / reverse.pianoMidis.length
+        : 60;
+      const frac = whites.filter((w) => w < focus).length / whites.length;
+      board.scrollLeft = Math.max(0, board.scrollWidth * frac - board.clientWidth / 2);
+      pianoScrollToCenter = false;
+    } else {
+      board.scrollLeft = prevScroll; // re-rendering must not jump the scroll
+    }
+  }
+  board.querySelectorAll("[data-midi]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const m = Number(b.dataset.midi);
+      if (reverse.pianoMidis.includes(m)) {
+        reverse.pianoMidis = reverse.pianoMidis.filter((x) => x !== m);
+      } else {
+        reverse.pianoMidis.push(m);
+        playMidi(m);
+      }
+      renderReverse();
+    }));
+}
+function renderReverseGuitar() {
+  const rows = [];
+  // header row: fret numbers
+  let header = `<div></div>`;
+  for (let f = 0; f <= REVERSE_FRETS; f++)
+    header += `<div style="text-align:center;color:var(--muted);font-size:12px">${f === 0 ? "open" : f}</div>`;
+  rows.push(header);
+  for (let s = 5; s >= 0; s--) { // display 1st string on top
+    let row = `<div style="align-self:center;color:var(--muted);font-size:12px">${["6th","5th","4th","3rd","2nd","1st"][s]}</div>`;
+    for (let f = 0; f <= REVERSE_FRETS; f++) {
+      const on = reverse.frets[s] === f;
+      const pc = mod12(OPEN_MIDI[s] + f);
+      row += `<button class="cell ${on ? "on" : ""} ${f === 0 ? "open-string" : ""}" data-string="${s}" data-fret="${f}" aria-pressed="${on}">${PC_NAMES_FLAT[pc]}</button>`;
+    }
+    rows.push(row);
+  }
+  $("reverseBoard").innerHTML =
+    `<div class="reverse-grid" style="grid-template-columns:44px repeat(${REVERSE_FRETS + 1},1fr)">${rows.join("")}</div>`;
+  $("reverseBoard").querySelectorAll("[data-string]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const s = Number(b.dataset.string), f = Number(b.dataset.fret);
+      if (reverse.frets[s] === f) reverse.frets[s] = -1;
+      else { reverse.frets[s] = f; playNoteAt(s, f); }
+      renderReverse();
+    }));
+}
+function renderReverseResult() {
+  const result = instruments.reverse === "piano"
+    ? reverseLookupNotes(reverse.pianoMidis)
+    : reverseLookup(reverse.frets);
+  reverse.candidate = result.candidates[0] || null;
+  const box = $("reverseResult");
+  if (!result.candidates.length) {
+    box.innerHTML = `<p class="note">${t("notes")}: ${result.noteNames.join(" ") || "—"} · ${t("noCandidate")}</p>`;
+    return;
+  }
+  track("reverse_lookup", { chord: result.candidates[0].displayName, instrument: instruments.reverse });
+  analytics.shareStats({ chords: [result.candidates[0].displayName] });
+  box.innerHTML = `<p class="note">${t("notes")}: ${result.noteNames.join(" ")}</p>` +
+    result.candidates.map((c, i) => `
+      <div class="candidate">
+        <button type="button" class="candidate-main" data-hear-candidate="${i}"
+          aria-label="${t("hearIt")} ${c.displayName}">
+          <span class="cname">${c.displayName}</span>
+          <span class="ctones"> ${c.tones.map((tone) => `${tone.name}(${tone.degree})`).join(" ")}</span>
+          <span class="ctones">${c.exact ? t("exact") : `${t("omitted")}: ${c.missingLabels.join(", ")}`}</span>
+          ${instruments.reverse === "score" ? staffSVG(c.spec) : ""}
+        </button>
+        <button data-use="${i}">${t("sendToCompose")}</button>
+      </div>`).join("");
+  box.querySelectorAll("[data-hear-candidate]").forEach((b) =>
+    b.addEventListener("click", () => {
+      if (instruments.reverse === "piano") {
+        playFrets([], "piano", null, [...reverse.pianoMidis].sort((a, b2) => a - b2));
+      } else {
+        playFrets(reverse.frets);
+      }
+    }));
+  box.querySelectorAll("[data-use]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const c = result.candidates[Number(b.dataset.use)];
+      const source = b.closest(".candidate") || b;
+      if (instruments.reverse === "piano") {
+        addToComposeAnimated(source, c.spec, null, "piano",
+          [...reverse.pianoMidis].sort((a, b2) => a - b2));
+      } else {
+        addToComposeAnimated(source, c.spec, reverse.frets, "guitar");
+      }
+      // Stay on Reverse lookup; the star motion shows it was added.
+    }));
+}
+$("reverseClear").addEventListener("click", () => {
+  reverse.frets = [-1, -1, -1, -1, -1, -1];
+  reverse.pianoMidis = [];
+  renderReverse();
+});
+$("reversePlay").addEventListener("click", () => {
+  if (instruments.reverse === "piano") {
+    playFrets([], "piano", null, [...reverse.pianoMidis].sort((a, b) => a - b));
+  } else {
+    playFrets(reverse.frets);
+  }
+});
+$("reverseToCompose").addEventListener("click", (event) => {
+  if (!reverse.candidate) return;
+  if (instruments.reverse === "piano") {
+    addToComposeAnimated(event.currentTarget, reverse.candidate.spec, null, "piano",
+      [...reverse.pianoMidis].sort((a, b) => a - b));
+  } else {
+    addToComposeAnimated(event.currentTarget, reverse.candidate.spec,
+      reverse.frets, "guitar");
+  }
+  // Stay on Reverse lookup; the star motion shows it was added.
+});
+
+// ================= SHARE (❤, top right) =================
+// Liked it? Share it. Phones get the native share sheet; everywhere else
+// gets X / Threads / copy-link choices. URL is the current page, so this
+// works before and after launch.
+function shareData() {
+  return { title: "GAR CHORD LAB", text: t("shareText"), url: location.href };
+}
+function setShareMenuOpen(open) {
+  $("shareMenu").hidden = !open;
+  $("shareOpen").setAttribute("aria-expanded", String(open));
+  if (open) $("shareStatus").textContent = "";
+}
+// Share prompt bookkeeping: shown once, and never again after a share.
+const SHARE_PROMPT_KEY = "gar-share-prompt-done";
+function markSharePromptDone() {
+  store.set(SHARE_PROMPT_KEY, true);
+  $("sharePrompt").hidden = true;
+}
+// Returns "shared", "aborted", or "unavailable" (caller shows choices).
+async function tryNativeShare() {
+  const data = shareData();
+  if (!navigator.share || (navigator.canShare && !navigator.canShare(data)))
+    return "unavailable";
+  try {
+    await navigator.share(data);
+    track("share", { method: "native" });
+    markSharePromptDone();
+    return "shared";
+  } catch (e) {
+    if (e && e.name === "AbortError") return "aborted"; // user closed the sheet
+    return "unavailable"; // fall through to choices
+  }
+}
+$("shareOpen").addEventListener("click", async () => {
+  if (await tryNativeShare() === "unavailable")
+    setShareMenuOpen($("shareMenu").hidden);
+});
+document.querySelectorAll("[data-share]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const { text, url } = shareData();
+    const kind = btn.dataset.share;
+    track("share", { method: kind });
+    store.set(SHARE_PROMPT_KEY, true); // shared: never prompt again
+    if (kind === "x") {
+      window.open("https://x.com/intent/post?text=" + encodeURIComponent(text) +
+        "&url=" + encodeURIComponent(url), "_blank", "noopener");
+      setShareMenuOpen(false);
+      $("sharePrompt").hidden = true;
+    } else if (kind === "threads") {
+      window.open("https://www.threads.net/intent/post?text=" +
+        encodeURIComponent(text + "\n" + url), "_blank", "noopener");
+      setShareMenuOpen(false);
+      $("sharePrompt").hidden = true;
+    } else if (kind === "copy") {
+      let copied = false;
+      try { await navigator.clipboard.writeText(url); copied = true; }
+      catch {
+        const ta = document.createElement("textarea");
+        ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { copied = document.execCommand("copy"); } catch {}
+        ta.remove();
+      }
+      if (copied) {
+        $("shareStatus").textContent = t("linkCopied");
+        if (!$("sharePrompt").hidden) {
+          $("sharePromptStatus").textContent = t("linkCopied");
+          setTimeout(() => { $("sharePrompt").hidden = true; }, 1400);
+        }
+      }
+    }
+  });
+});
+document.addEventListener("click", (e) => {
+  if (!$("shareMenu").hidden && !e.target.closest(".share-wrap"))
+    setShareMenuOpen(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("shareMenu").hidden) {
+    setShareMenuOpen(false);
+    $("shareOpen").focus();
+  }
+});
+
+// ---- share prompt: once, after ~3 minutes of visible use ----
+// Time in a hidden tab does not count. Closing it, or sharing by any
+// route, records done in this browser and it never appears again.
+(function initSharePrompt() {
+  if (store.get(SHARE_PROMPT_KEY, false)) return;
+  const NEED_MS = 3 * 60 * 1000;
+  let activeMs = 0;
+  let visibleSince = document.visibilityState === "visible" ? Date.now() : null;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      visibleSince = Date.now();
+    } else if (visibleSince !== null) {
+      activeMs += Date.now() - visibleSince;
+      visibleSince = null;
+    }
+  });
+  const timer = setInterval(() => {
+    if (store.get(SHARE_PROMPT_KEY, false)) { clearInterval(timer); return; }
+    const total = activeMs + (visibleSince !== null ? Date.now() - visibleSince : 0);
+    if (total < NEED_MS) return;
+    if (!$("panel-feedback").hidden) return; // don't stack on the feedback modal
+    clearInterval(timer);
+    store.set(SHARE_PROMPT_KEY, true); // shown once, whatever happens next
+    $("sharePrompt").hidden = false;
+    track("share_prompt_show", {});
+  }, 1000);
+})();
+$("sharePromptClose").addEventListener("click", () => {
+  track("share_prompt_close", {});
+  markSharePromptDone();
+});
+$("sharePromptShare").addEventListener("click", async () => {
+  track("share_prompt_click", {});
+  if (await tryNativeShare() === "unavailable")
+    $("sharePromptChoices").hidden = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("sharePrompt").hidden) markSharePromptDone();
+});
+
+// ================= FEEDBACK =================
+// Opened from the header's top-right button, not a tab.
+function setFeedbackOpen(open) {
+  $("panel-feedback").hidden = !open;
+  $("feedbackBackdrop").hidden = !open;
+  if (open) { track("feedback_open", {}); $("fbMessage").focus(); }
+}
+$("feedbackOpen").addEventListener("click", () => setFeedbackOpen(true));
+$("analyticsToggle").addEventListener("click", () => {
+  analytics.setOptOut(!analytics.optedOut());
+  renderAnalyticsToggle();
+});
+$("feedbackClose").addEventListener("click", () => setFeedbackOpen(false));
+$("feedbackBackdrop").addEventListener("click", () => setFeedbackOpen(false));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("panel-feedback").hidden) setFeedbackOpen(false);
+});
+// Web3Forms: with no access key configured, nothing is sent and the
+// message is kept in this browser only.
+$("feedbackForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const payload = {
+    category: $("fbCategory").value,
+    name: $("fbName").value.trim(),
+    message: $("fbMessage").value.trim(),
+    lang, createdAt: new Date().toISOString(),
+  };
+  if (!payload.message) return;
+  const endpoint = window.GAR_FEEDBACK_ENDPOINT;
+  const accessKey = window.GAR_WEB3FORMS_ACCESS_KEY;
+  const keepLocal = () => {
+    const items = store.get("gar-feedback-local", []);
+    items.unshift(payload);
+    store.set("gar-feedback-local", items);
+  };
+  if (!endpoint || !accessKey) {
+    keepLocal();
+    $("fbStatus").textContent = t("fbStoredLocal");
+    $("fbMessage").value = "";
+    return;
+  }
+  try {
+    const res = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: accessKey,
+        subject: "GAR CHORD LAB feedback (" + payload.category + ")",
+        from_name: payload.name || "GAR CHORD LAB visitor",
+        ...payload,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.success === false) throw new Error(String(res.status));
+    $("fbStatus").textContent = t("fbSent");
+    $("fbMessage").value = "";
+    track("feedback_send", { category: payload.category });
+  } catch {
+    keepLocal();
+    $("fbStatus").textContent = t("fbFailed");
+  }
+});
+
+// ---- init ----
+fillScaleSelect($("composeScale"), "major");
+fillKeySelect($("chordKey"), 0);
+fillScaleSelect($("chordScale"), "major");
+fillKeySelect($("fretboardKey"), 0);
+fillScaleSelect($("fretboardScale"), "major");
+$("fretboardKey").addEventListener("change", renderFretboard);
+$("fretboardScale").addEventListener("change", renderFretboard);
+function renderAll() {
+  renderInstrumentToggles();
+  renderBars();
+  renderEditor();
+  renderSaved();
+  renderSearch();
+  renderChords();
+  renderFretboard();
+  renderReverse();
+}
+applyLang();
+
+// ---- news: release patches / blog updates, read state in this browser only ----
+const NEWS_ITEMS = [
+  { id: "2026-12-20-6tab", date: "2026-12-20", title: "検索タブと指板表を追加しました",
+    body: "ルートと構成からコードを引ける検索タブ、指板表タブ、楽譜表示を追加しました。転回図は横スライドで見られます。" },
+  { id: "2026-12-20-feedback", date: "2026-12-20", title: "意見箱が使えるようになりました",
+    body: "右上の意見箱から、感想や要望をそのまま送れます。" },
+  { id: "2026-12-20-launch", date: "2026-12-20", title: "GAR CHORD LAB 公開",
+    body: "指板表の全ての押さえ方、見つけた形の名前、再生できる進行メモを公開しました。" },
+];
+function newsReadIds() { return store.get("gar-news-read", []); }
+function renderNewsBadge() {
+  const unread = NEWS_ITEMS.filter((n) => !newsReadIds().includes(n.id)).length;
+  const badge = $("newsBadge");
+  badge.hidden = unread === 0;
+  badge.textContent = unread ? String(unread) : "";
+}
+function initNews() {
+  const btn = $("newsOpen");
+  const panel = $("newsPanel");
+  if (!btn || !panel) return;
+  renderNewsBadge();
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = panel.hidden;
+    if (opening) {
+      panel.innerHTML = `<h3>News</h3>` + NEWS_ITEMS.map((n) => `
+        <div class="news-item">
+          <div class="news-date">${n.date}</div>
+          <div class="news-title">${escapeHtml(n.title)}</div>
+          <div class="news-body">${escapeHtml(n.body)}</div>
+        </div>`).join("");
+      panel.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      store.set("gar-news-read", NEWS_ITEMS.map((n) => n.id));
+      renderNewsBadge();
+    } else {
+      panel.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!panel.hidden && !panel.contains(e.target)) {
+      panel.hidden = true;
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+initNews();
+track("page_view", {});
+
+</script>
 </body>
 </html>
