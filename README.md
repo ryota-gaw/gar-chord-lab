@@ -1,5 +1,11 @@
 # GAR CHORD LAB
 
+**Website: https://garchordlab.com/**
+**日本語説明ページ: https://garchordlab.com/ja/**
+
+GAR CHORD LAB（がるこーど）は、コード逆引き・指板表・コード進行メモを
+まとめた、ギターとピアノのための作曲・耳コピツールです。
+
 Fretboard, chord dictionary and progression sketchpad for guitarists and
 composers. By **GAR STUDIO**.
 
