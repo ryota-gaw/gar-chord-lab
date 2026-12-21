@@ -5172,6 +5172,31 @@ track("page_view", {});
   var timer=null;
   var cleanupTimer=null;
   var playing=false;
+  var prevHtmlOverflow="";
+  var prevBodyOverflow="";
+  var scrollLocked=false;
+  function shouldStartAtTop(){
+    var compose=document.getElementById("panel-compose");
+    return !(compose&&!compose.hidden);
+  }
+  function lockScrollAtTop(){
+    if(scrollLocked||!shouldStartAtTop())return;
+    scrollLocked=true;
+    try{if("scrollRestoration" in history)history.scrollRestoration="manual";}catch(e){}
+    window.scrollTo(0,0);
+    prevHtmlOverflow=document.documentElement.style.overflow;
+    prevBodyOverflow=document.body.style.overflow;
+    document.documentElement.style.overflow="hidden";
+    document.body.style.overflow="hidden";
+  }
+  function unlockScrollAtTop(){
+    if(!scrollLocked)return;
+    scrollLocked=false;
+    window.scrollTo(0,0);
+    document.documentElement.style.overflow=prevHtmlOverflow;
+    document.body.style.overflow=prevBodyOverflow;
+    requestAnimationFrame(function(){window.scrollTo(0,0);});
+  }
   function clearTimers(){
     if(timer){clearTimeout(timer);timer=null;}
     if(cleanupTimer){clearTimeout(cleanupTimer);cleanupTimer=null;}
@@ -5180,6 +5205,7 @@ track("page_view", {});
     if(!playing&&el.hidden)return;
     playing=false;
     clearTimers();
+    unlockScrollAtTop();
     el.classList.add("gar-opening-hide");
     cleanupTimer=setTimeout(function(){
       cleanupTimer=null;
@@ -5204,6 +5230,7 @@ track("page_view", {});
     restartAnimation(el.querySelector(".go-moon"));
     var shoots=el.querySelectorAll(".go-shooting");
     for(var i=0;i<shoots.length;i++)restartAnimation(shoots[i]);
+    lockScrollAtTop();
     el.hidden=false;
     startedAt=Date.now();
     timer=setTimeout(hide,DURATION);
@@ -5220,6 +5247,9 @@ track("page_view", {});
   });
   document.addEventListener("keydown",function(ev){
     if(playing&&ev.key==="Escape")hide();
+  });
+  window.addEventListener("load",function(){
+    if(playing&&scrollLocked)window.scrollTo(0,0);
   });
   var seen=false;
   try{seen=sessionStorage.getItem("gar-opening-seen")==="1";}catch(e){}
