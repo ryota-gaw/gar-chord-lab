@@ -678,6 +678,25 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .gp-titles button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#14100a}
 .gp-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gp-stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+button.gp-stat{position:relative;text-align:left;color:var(--text);cursor:pointer;font:inherit;min-height:76px}
+button.gp-stat:hover,button.gp-stat:focus-visible{border-color:var(--accent);outline:none;box-shadow:0 0 0 2px rgba(245,185,66,.18)}
+button.gp-stat::after{content:"›";position:absolute;right:10px;top:8px;color:var(--accent);font-size:20px;font-weight:900}
+.gp-stat .tap{color:var(--accent);font-size:11px;font-weight:800;margin-top:5px}
+.gp-detail-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:205}
+.gp-detail-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:210;width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;text-align:left;box-shadow:0 22px 60px rgba(0,0,0,.58)}
+.gp-detail-modal[hidden],.gp-detail-backdrop[hidden]{display:none!important}
+.gp-detail-modal h2{margin:0 42px 6px 0;font-size:21px}
+.gp-detail-lead{color:var(--muted);font-size:13px;line-height:1.65;margin:0 0 14px}
+.gp-face{display:grid;gap:8px;margin:12px 0}
+.gp-face-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.gp-face-name{font-weight:900;font-size:17px;overflow-wrap:anywhere}
+.gp-face-sub{color:var(--muted);font-size:12px;margin-top:2px}
+.gp-face-count{font-weight:900;color:var(--accent2,#4cc9c0);white-space:nowrap}
+.gp-meter{height:7px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:7px}
+.gp-meter i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4cc9c0,#f5b942)}
+.gp-gaw-line{margin-top:14px;background:linear-gradient(135deg,rgba(255,77,126,.16),rgba(245,185,66,.13));border:1px solid rgba(255,157,184,.35);border-radius:14px;padding:13px 14px;line-height:1.7;font-weight:700}
+.gp-gaw-line b{color:#ff9db8}
+.gp-empty{color:var(--muted);line-height:1.7;background:var(--panel2);border:1px dashed var(--line);border-radius:12px;padding:14px}
 .gp-stat .v{font-size:18px;font-weight:800}
 .gp-stat .k{color:var(--muted);font-size:12px}
 .gp-ach{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -4544,10 +4563,10 @@ track("page_view", {});
   <div class="gp-row gp-titles gp-editor" id="gpTitlesWrap" hidden><span id="gpTitles" style="display:contents"></span></div>
   <h3>自分の記録</h3>
   <div class="gp-stats">
-    <div class="gp-stat"><div class="v" id="gpStatPlays">0回</div><div class="k">コードを鳴らした回数（+2 XP / 回）</div></div>
-    <div class="gp-stat"><div class="v" id="gpStatTouch">0秒</div><div class="k">コードに触れた時間の目安</div></div>
-    <div class="gp-stat"><div class="v" id="gpStatSaves">0件</div><div class="k">保存した進行（+10 XP / 件）</div></div>
-    <div class="gp-stat"><div class="v" id="gpStatUse">0分</div><div class="k">利用時間（+1 XP / 分）</div></div>
+    <button class="gp-stat" type="button" data-gp-detail="plays"><div class="v" id="gpStatPlays">0回</div><div class="k">コードを鳴らした回数（+2 XP / 回）</div><div class="tap" data-gp-tap>タップで詳細</div></button>
+    <button class="gp-stat" type="button" data-gp-detail="touch"><div class="v" id="gpStatTouch">0秒</div><div class="k">コードに触れた時間の目安</div><div class="tap" data-gp-tap>タップで詳細</div></button>
+    <button class="gp-stat" type="button" data-gp-detail="saves"><div class="v" id="gpStatSaves">0件</div><div class="k">保存した進行（+10 XP / 件）</div><div class="tap" data-gp-tap>タップで詳細</div></button>
+    <button class="gp-stat" type="button" data-gp-detail="use"><div class="v" id="gpStatUse">0分</div><div class="k">利用時間（+1 XP / 分）</div><div class="tap" data-gp-tap>タップで詳細</div></button>
   </div>
   <p class="gp-sub" id="gpNext" style="margin-top:10px"></p>
   <h3>実績</h3>
@@ -4556,6 +4575,11 @@ track("page_view", {});
   <div class="gp-row" style="margin-top:12px">
     <button id="gpReset" type="button">プロフィール記録だけリセット</button>
   </div>
+</section>
+<div id="gpDetailBackdrop" class="gp-detail-backdrop" hidden></div>
+<section id="gpDetailModal" class="gp-detail-modal" role="dialog" aria-modal="true" aria-labelledby="gpDetailTitle" hidden>
+  <button id="gpDetailClose" class="gp-close" type="button" aria-label="閉じる">×</button>
+  <div id="gpDetailBody"></div>
 </section>
 <div id="gpStream" class="gp-stream" aria-live="polite"></div>
 <div id="gpStars" class="gp-stars" aria-hidden="true"></div>
@@ -4581,7 +4605,9 @@ track("page_view", {});
   ];
   function blank() {
     return { name:"", icon:"🎸", titleId:"", plays:0, lifetimeSaves:0,
-             useSeconds:0, sketchAdds:0, unlocked:{} };
+             useSeconds:0, sketchAdds:0, unlocked:{},
+             chordPlays:{}, tabSeconds:{}, tabVisits:{},
+             instrumentPlays:{}, hourPlays:{} };
   }
   function load() {
     try {
@@ -4590,6 +4616,9 @@ track("page_view", {});
       var v = JSON.parse(raw), b = blank();
       for (var k in b) if (v && v[k] !== undefined) b[k] = v[k];
       if (!b.unlocked || typeof b.unlocked !== "object") b.unlocked = {};
+      ["chordPlays","tabSeconds","tabVisits","instrumentPlays","hourPlays"].forEach(function (k) {
+        if (!b[k] || typeof b[k] !== "object" || Array.isArray(b[k])) b[k] = {};
+      });
       return b;
     } catch (e) { return blank(); }
   }
@@ -4700,6 +4729,299 @@ track("page_view", {});
     var a = st.titleId ? achById(st.titleId) : null;
     return (a && st.unlocked[a.id]) ? a.title : "";
   }
+
+  /* ---- stat detail popups: one layer above the record popup ---- */
+  var gpDetailKind = null;
+  var gpDetailReturnFocus = null;
+  var GP_TABS = ["search","chords","reverse","compose","saved","fretboard"];
+  var GP_I18N = {
+    ja: {
+      tap:"タップで詳細",
+      playsTitle:"よく鳴らしてるコード", playsLead:"鳴らしたコードを数えている。今の顔ぶれだ。使い続けていけば顔ぶれが変わるかもな。",
+      touchTitle:"コードに触れた時間", touchLead:"鳴らした回数から出した目安だ。どんな触り方をしているか見てみよう。",
+      savesTitle:"保存した進行の傾向", savesLead:"保存してある進行から、最近のものとよく出てくるコードを見る。",
+      useTitle:"よく開いているタブ", useLead:"タブごとに過ごした時間と開いた回数を見ている。",
+      times:"回", minutes:"分", seconds:"秒", items:"件", share:"割合",
+      noChord:"まだコード別の記録が集まっていない。コードを何回か鳴らすと、ここに顔ぶれが並ぶぞ。",
+      fewChord:"記録は集まり始めたところだ。もっと鳴らすと顔ぶれが育っていく。",
+      distinct:"出会ったコードは全部で{0}種類だ。",
+      noTouch:"まだ触れた記録が少ない。コードを鳴らすと、楽器や時間帯の傾向がここに出るぞ。",
+      instrument:"よく触っている楽器", hourBand:"よく触っている時間帯",
+      guitar:"ギター", piano:"ピアノ", score:"楽譜",
+      morning:"朝", daytime:"昼", evening:"夕方〜夜", night:"深夜",
+      touchLine:"{0}で{1}に触れていることが多いな。{2}",
+      touchGuitar:"指先に形が残っていく触り方だ。",
+      touchPiano:"響きを確かめながら進む触り方だ。",
+      touchScore:"音の並びを見ながら考える触り方だ。",
+      noSaved:"まだ保存した進行がない。気に入った進行を保存すると、ここに傾向が出るぞ。",
+      deletedSaved:"今残っている保存はないけど、保存した実績は消えていない。次に保存したら、ここに新しい傾向が出る。",
+      recent:"最近の保存", savedChords:"保存によく出てくるコード", savedMeta:"保存{0}件・コード{1}個・1件あたり平均{2}個だ。",
+      saveLine:"色んなパターンの引き出しが増えてきたな( * ॑꒳ ॑*)",
+      noTab:"まだタブ別の記録が集まっていない。少し使ってから開くと、よく開いているタブの顔ぶれが分かるぞ。",
+      tabTime:"{0}分・{1}回開いた",
+      tabs:{search:"検索",chords:"スケール",reverse:"逆引き",compose:"スケッチ",saved:"保存",fretboard:"指板表"},
+      tabLines:{
+        chords:"「スケール」をよく使ってる。さては{0}、作曲してるな？",
+        search:"「検索」をよく使ってる。{0}は練習熱心だな( *´꒳` )",
+        reverse:"「逆引き」をよく使ってる。{0}はコードを生み出そうとしてるんだな( *´꒳` )。",
+        compose:"「スケッチ」をよく使ってる。{0}は作曲家だったんだな。いいの見つかったか？",
+        saved:"「保存」をよく使ってる。色んなパターンの引き出しが増えてきたな( * ॑꒳ ॑*)",
+        fretboard:"「指板表」をよく使ってる。{0}はほんとに練習熱心なんだな( * ॑꒳ ॑*)"
+      },
+      unnamed:"名称未設定"
+    },
+    en: {
+      tap:"Tap for details",
+      playsTitle:"Chords you keep coming back to", playsLead:"Counting every chord you play. These are the faces for now. Keep playing, and the lineup may change.",
+      touchTitle:"Time spent with chords", touchLead:"An estimate from how often you play. Let's see how you tend to explore.",
+      savesTitle:"Your saved progressions", savesLead:"Recent saves and the chords that keep showing up in them.",
+      useTitle:"Tabs you open often", useLead:"Time spent in each tab, and how often you open it.",
+      times:"plays", minutes:"min", seconds:"sec", items:"saved", share:"share",
+      noChord:"No per-chord record yet. Play a few chords and the faces will gather here.",
+      fewChord:"The record is just getting started. Keep playing and the lineup will take shape.",
+      distinct:"You have met {0} different chords so far.",
+      noTouch:"Not much touch data yet. Play some chords and your instrument and time-of-day tendencies will show up here.",
+      instrument:"Instrument you reach for", hourBand:"Time of day you play",
+      guitar:"Guitar", piano:"Piano", score:"Score",
+      morning:"Morning", daytime:"Daytime", evening:"Evening / night", night:"Late night",
+      touchLine:"You often explore with {0} in the {1}. {2}",
+      touchGuitar:"The shapes are settling into your fingertips.",
+      touchPiano:"You move by checking how each sound rings.",
+      touchScore:"You think while looking at how the notes line up.",
+      noSaved:"No saved progressions yet. Save one you like and its tendencies will appear here.",
+      deletedSaved:"No saves remain right now, but your saving record has not disappeared. Save again and a new tendency will appear here.",
+      recent:"Recent saves", savedChords:"Chords that often appear in saves", savedMeta:"{0} saves, {1} chords, {2} chords per save on average.",
+      saveLine:"Your drawer of patterns keeps growing ( * ॑꒳ ॑*)",
+      noTab:"No per-tab record yet. Use the tool a little, then come back to see which tabs you open often.",
+      tabTime:"{0} min · opened {1} times",
+      tabs:{search:"Search",chords:"Scale",reverse:"Name a shape",compose:"Compose",saved:"Saved",fretboard:"Fretboard"},
+      tabLines:{
+        chords:"You use Scale a lot. {0}, are you composing?",
+        search:"You use Search a lot. {0}, you practice hard ( *´꒳` )",
+        reverse:"You use Name a shape a lot. {0}, you are trying to give birth to chords ( *´꒳` ).",
+        compose:"You use Compose a lot. {0}, so you were a composer all along. Found a good one?",
+        saved:"You use Saved a lot. Your drawer of patterns keeps growing ( * ॑꒳ ॑*)",
+        fretboard:"You use Fretboard a lot. {0}, you really do practice hard ( * ॑꒳ ॑*)"
+      },
+      unnamed:"Unnamed player"
+    },
+    "zh-Hant": {
+      tap:"點按看詳細",
+      playsTitle:"你常彈的和弦", playsLead:"正在計算你彈過的和弦，這是目前的陣容。繼續使用下去，陣容也可能會改變。",
+      touchTitle:"接觸和弦的時間", touchLead:"依彈奏次數估算。來看看你平常怎麼探索。",
+      savesTitle:"已儲存進行的傾向", savesLead:"從已儲存的進行中，看最近的作品和常出現的和弦。",
+      useTitle:"你常開啟的分頁", useLead:"正在記錄每個分頁停留的時間和開啟次數。",
+      times:"次", minutes:"分鐘", seconds:"秒", items:"件", share:"比例",
+      noChord:"還沒有個別和弦的紀錄。彈幾個和弦後，陣容就會出現在這裡。",
+      fewChord:"紀錄才剛開始累積，繼續彈奏，陣容會慢慢成形。",
+      distinct:"到目前為止，你遇見了 {0} 種和弦。",
+      noTouch:"接觸紀錄還很少。彈一些和弦後，常用樂器和時段傾向就會出現在這裡。",
+      instrument:"常使用的樂器", hourBand:"常彈奏的時段",
+      guitar:"吉他", piano:"鋼琴", score:"樂譜",
+      morning:"早上", daytime:"白天", evening:"傍晚到夜晚", night:"深夜",
+      touchLine:"你常在{1}用{0}探索。{2}",
+      touchGuitar:"指型正在慢慢留在你的指尖上。",
+      touchPiano:"你一邊確認聲響，一邊往前走。",
+      touchScore:"你看著音的排列思考。",
+      noSaved:"還沒有已儲存的進行。儲存一個喜歡的進行後，傾向就會出現在這裡。",
+      deletedSaved:"目前沒有留下的儲存，但儲存過的紀錄並沒有消失。下次儲存後，新的傾向會出現在這裡。",
+      recent:"最近的儲存", savedChords:"儲存中常出現的和弦", savedMeta:"共 {0} 件儲存、{1} 個和弦，平均每件 {2} 個。",
+      saveLine:"你的進行抽屜越來越豐富了( * ॑꒳ ॑*)",
+      noTab:"還沒有分頁紀錄。使用一會兒後再打開，就能看到你常開啟的分頁陣容。",
+      tabTime:"{0} 分鐘・開啟 {1} 次",
+      tabs:{search:"搜尋",chords:"音階",reverse:"反查和弦",compose:"草稿",saved:"已儲存",fretboard:"指板表"},
+      tabLines:{
+        chords:"你常用「音階」。{0}，你是在作曲吧？",
+        search:"你常用「搜尋」。{0}練習得很認真呢( *´꒳` )",
+        reverse:"你常用「反查和弦」。{0}正在試著生出新的和弦呢( *´꒳` )。",
+        compose:"你常用「草稿」。原來{0}是作曲家啊。找到喜歡的了嗎？",
+        saved:"你常用「已儲存」。你的進行抽屜越來越豐富了( * ॑꒳ ॑*)",
+        fretboard:"你常用「指板表」。{0}真的練習得很認真呢( * ॑꒳ ॑*)"
+      },
+      unnamed:"名稱未設定"
+    }
+  };
+  function gpLang() {
+    var sel = $("langSelect");
+    var v = sel ? sel.value : "ja";
+    return GP_I18N[v] ? v : "en";
+  }
+  function gpT() { return GP_I18N[gpLang()]; }
+  function gpFmt(tpl) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return String(tpl).replace(/\{(\d+)\}/g, function (_, i) { return args[Number(i)]; });
+  }
+  function gpDetailState() { return st; }
+  function gpTop(obj, limit) {
+    return Object.keys(obj || {}).map(function (k) { return { key:k, count:Number(obj[k]) || 0 }; })
+      .filter(function (x) { return x.count > 0; })
+      .sort(function (a,b) { return b.count - a.count || a.key.localeCompare(b.key); })
+      .slice(0, limit || 3);
+  }
+  function gpFaceRows(rows, total, unit, hidePct) {
+    var max = rows.length ? rows[0].count : 1;
+    return '<div class="gp-face">' + rows.map(function (r) {
+      var pct = total ? Math.round(r.count / total * 100) : 0;
+      return '<div class="gp-face-row"><div>' +
+        '<div class="gp-face-name">' + esc(r.label || r.key) + '</div>' +
+        (r.sub ? '<div class="gp-face-sub">' + esc(r.sub) + '</div>' : '') +
+        '<div class="gp-meter"><i style="width:' + Math.max(6, Math.round(r.count / max * 100)) + '%"></i></div></div>' +
+        '<div class="gp-face-count">' + r.count + esc(unit) + (hidePct ? '' : '<div class="gp-face-sub">' + pct + '%</div>') + '</div></div>';
+    }).join("") + '</div>';
+  }
+  function gpHourBand(hour) {
+    if (hour >= 5 && hour < 11) return "morning";
+    if (hour >= 11 && hour < 17) return "daytime";
+    if (hour >= 17 && hour < 24) return "evening";
+    return "night";
+  }
+  function gpSavedDetailData() {
+    var saved = readJSON("gar-saved", []);
+    return Array.isArray(saved) ? saved : [];
+  }
+  function gpDetailHTML(kind) {
+    var L = gpT(), d = gpDetailState();
+    if (kind === "plays") {
+      var rows = gpTop(d.chordPlays, 3);
+      var total = Object.keys(d.chordPlays || {}).reduce(function (a,k) { return a + (Number(d.chordPlays[k]) || 0); }, 0);
+      var distinct = Object.keys(d.chordPlays || {}).filter(function (k) { return d.chordPlays[k] > 0; }).length;
+      return '<h2 id="gpDetailTitle">' + esc(L.playsTitle) + '</h2><p class="gp-detail-lead">' + esc(L.playsLead) + '</p>' +
+        (rows.length ? gpFaceRows(rows, total, L.times) +
+          '<p class="gp-detail-lead">' + esc(gpFmt(L.distinct, distinct)) + (total < 10 ? ' ' + esc(L.fewChord) : '') + '</p>'
+          : '<div class="gp-empty">' + esc(L.noChord) + '</div>');
+    }
+    if (kind === "touch") {
+      var inst = gpTop(d.instrumentPlays, 3).map(function (r) { r.label = L[r.key] || r.key; return r; });
+      var bands = {};
+      Object.keys(d.hourPlays || {}).forEach(function (h) {
+        var b = gpHourBand(Number(h)); bands[b] = (bands[b] || 0) + (Number(d.hourPlays[h]) || 0);
+      });
+      var bandRows = gpTop(bands, 3).map(function (r) { r.label = L[r.key] || r.key; return r; });
+      var totalTouch = inst.reduce(function (a,r) { return a + r.count; }, 0);
+      if (!inst.length && !bandRows.length)
+        return '<h2 id="gpDetailTitle">' + esc(L.touchTitle) + '</h2><p class="gp-detail-lead">' + esc(L.touchLead) + '</p><div class="gp-empty">' + esc(L.noTouch) + '</div>';
+      var topInst = inst[0], topBand = bandRows[0];
+      var line = topInst && topBand ? gpFmt(L.touchLine, L[topInst.key] || topInst.key, L[topBand.key] || topBand.key,
+        topInst.key === "piano" ? L.touchPiano : topInst.key === "score" ? L.touchScore : L.touchGuitar) : "";
+      return '<h2 id="gpDetailTitle">' + esc(L.touchTitle) + '</h2><p class="gp-detail-lead">' + esc(L.touchLead) + '</p>' +
+        '<h3>' + esc(L.instrument) + '</h3>' + gpFaceRows(inst, totalTouch, L.times) +
+        '<h3>' + esc(L.hourBand) + '</h3>' + gpFaceRows(bandRows, totalTouch, L.times) +
+        (line ? '<div class="gp-gaw-line"><b>Gaw</b>　' + esc(line) + '</div>' : '');
+    }
+    if (kind === "saves") {
+      var saved = gpSavedDetailData();
+      if (!saved.length)
+        return '<h2 id="gpDetailTitle">' + esc(L.savesTitle) + '</h2><p class="gp-detail-lead">' + esc(L.savesLead) + '</p><div class="gp-empty">' +
+          esc(d.lifetimeSaves > 0 ? L.deletedSaved : L.noSaved) + '</div>';
+      var counts = {}, chordTotal = 0;
+      saved.forEach(function (item) {
+        (item.bars || []).forEach(function (b) {
+          if (!b) return;
+          var name = (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
+          if (name) { counts[name] = (counts[name] || 0) + 1; chordTotal++; }
+        });
+      });
+      var recent = saved.slice(0, 3).map(function (item, i) {
+        var chords = (item.bars || []).filter(Boolean).map(function (b) { return (b.rootName || "") + (b.suffix || ""); }).join(" → ");
+        return { key:String(i), label:item.name || chords, sub:chords, count:(item.bars || []).filter(Boolean).length };
+      });
+      return '<h2 id="gpDetailTitle">' + esc(L.savesTitle) + '</h2><p class="gp-detail-lead">' + esc(L.savesLead) + '</p>' +
+        '<p class="gp-detail-lead">' + esc(gpFmt(L.savedMeta, saved.length, chordTotal, chordTotal ? (chordTotal / saved.length).toFixed(1) : 0)) + '</p>' +
+        '<h3>' + esc(L.recent) + '</h3>' + gpFaceRows(recent, chordTotal, "", true) +
+        '<h3>' + esc(L.savedChords) + '</h3>' + gpFaceRows(gpTop(counts, 3), chordTotal, L.times) +
+        '<div class="gp-gaw-line"><b>Gaw</b>　' + esc(L.saveLine) + '</div>';
+    }
+    var tabRows = GP_TABS.map(function (tab) {
+      var sec = Number((d.tabSeconds || {})[tab]) || 0;
+      var visits = Number((d.tabVisits || {})[tab]) || 0;
+      return { key:tab, label:L.tabs[tab], count:Math.round(sec / 60), rawSeconds:sec,
+               sub:gpFmt(L.tabTime, Math.round(sec / 60), visits) };
+    }).filter(function (r) { return r.rawSeconds > 0; })
+      .sort(function (a,b) { return b.rawSeconds - a.rawSeconds; }).slice(0, 3);
+    var totalSec = GP_TABS.reduce(function (a,tab) { return a + (Number((d.tabSeconds || {})[tab]) || 0); }, 0);
+    if (!totalSec)
+      return '<h2 id="gpDetailTitle">' + esc(L.useTitle) + '</h2><p class="gp-detail-lead">' + esc(L.useLead) + '</p><div class="gp-empty">' + esc(L.noTab) + '</div>';
+    var top = tabRows[0];
+    var who = (d.name || st.name || "").trim() || L.unnamed;
+    return '<h2 id="gpDetailTitle">' + esc(L.useTitle) + '</h2><p class="gp-detail-lead">' + esc(L.useLead) + '</p>' +
+      gpFaceRows(tabRows, Math.max(1, Math.round(totalSec / 60)), L.minutes) +
+      '<div class="gp-gaw-line"><b>Gaw</b>　' + esc(gpFmt(L.tabLines[top.key], who)) + '</div>';
+  }
+  function gpSyncDetailLabels() {
+    var L = gpT();
+    document.querySelectorAll("[data-gp-tap]").forEach(function (el) { el.textContent = L.tap; });
+  }
+  function gpOpenDetail(kind, trigger) {
+    gpDetailKind = kind;
+    gpDetailReturnFocus = trigger || document.activeElement;
+    $("gpDetailBody").innerHTML = gpDetailHTML(kind);
+    $("gpDetailBackdrop").hidden = false;
+    $("gpDetailModal").hidden = false;
+    $("gpDetailClose").focus();
+  }
+  function gpCloseDetail() {
+    if ($("gpDetailModal").hidden) return;
+    $("gpDetailModal").hidden = true;
+    $("gpDetailBackdrop").hidden = true;
+    gpDetailKind = null;
+    if (gpDetailReturnFocus && gpDetailReturnFocus.focus) gpDetailReturnFocus.focus();
+  }
+  function gpCurrentTab() {
+    var sel = document.querySelector('.tabs [data-tab][aria-selected="true"]');
+    return sel ? sel.getAttribute("data-tab") : "search";
+  }
+  function gpCurrentInstrument(button) {
+    var panel = button && button.closest ? button.closest("[id^='panel-']") : null;
+    var pressed = panel ? panel.querySelector("[data-instrument-for] button[aria-pressed='true']") : null;
+    if (pressed) return pressed.getAttribute("data-inst") || "guitar";
+    var savedInst = readJSON("gar-instruments", {});
+    return savedInst[gpCurrentTab()] || "guitar";
+  }
+  function gpRecordChords(names, button) {
+    var clean = (names || []).map(function (n) { return String(n || "").trim(); })
+      .filter(function (n) { return /^[A-G][♭♯#b]?(?:maj7|maj9|mMaj7|m7♭5|m9\(11\)|madd9|add9|sus4|7sus4|dim7|dim|aug|m7|m9|m6|maj|m|7|9|6)?(?:\/[A-G][♭♯#b]?)?$/.test(n); });
+    if (!clean.length) return;
+    clean.forEach(function (name) { st.chordPlays[name] = (Number(st.chordPlays[name]) || 0) + 1; });
+    var inst = gpCurrentInstrument(button);
+    st.instrumentPlays[inst] = (Number(st.instrumentPlays[inst]) || 0) + clean.length;
+    var hour = String(new Date().getHours());
+    st.hourPlays[hour] = (Number(st.hourPlays[hour]) || 0) + clean.length;
+  }
+  function gpExtractChordNames(button) {
+    if (!button) return [];
+    if (button.id === "playToggleBtn" || button.hasAttribute("data-hear-saved")) {
+      var bars = [];
+      if (button.id === "playToggleBtn") bars = readJSON("gar-bars", []);
+      else {
+        var saved = readJSON("gar-saved", []);
+        var item = Array.isArray(saved) ? saved[Number(button.getAttribute("data-hear-saved"))] : null;
+        bars = item ? item.bars : [];
+      }
+      return (Array.isArray(bars) ? bars : []).filter(Boolean).map(function (b) {
+        return (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
+      });
+    }
+    var label = (button.getAttribute("aria-label") || "")
+      .replace(/^(Hear it|鳴らす|試聽)\s+/, "").trim();
+    if (/^[A-G][♭♯#b]?(?:maj7|maj9|mMaj7|m7♭5|m9\(11\)|madd9|add9|sus4|7sus4|dim7|dim|aug|m7|m9|m6|maj|m|7|9|6)?(?:\/[A-G][♭♯#b]?)?$/.test(label)) return [label];
+    var card = button.closest ? button.closest(".dcard,.candidate,.bar,#chordDetail,#hintDetail") : null;
+    var nameEl = card ? card.querySelector(".dname,.cname,.bar-chord") : null;
+    if (nameEl) return [nameEl.textContent.trim().replace(/[（(].*$/, "").trim()];
+    if (button.hasAttribute("data-voicing") || button.hasAttribute("data-pvoicing") || button.id === "hearEditorBtn") {
+      var editor = $("editorChordName");
+      if (editor) return [editor.textContent.trim()];
+    }
+    if (button.id === "reversePlay" || button.hasAttribute("data-hear-candidate")) {
+      var cand = document.querySelector("#reverseResult .candidate .cname");
+      if (cand) return [cand.textContent.trim()];
+    }
+    var title = $("chordDetailTitle");
+    if (button.hasAttribute("data-hear-detail") && title) {
+      var parts = title.textContent.split("—");
+      if (parts.length > 1) return [parts[parts.length - 1].trim()];
+    }
+    return [];
+  }
   function renderStats() {
     if (!$("gpXp")) return;
     $("gpXp").textContent = String(xpTotal());
@@ -4709,10 +5031,12 @@ track("page_view", {});
     if ($("gpModalBarFill")) $("gpModalBarFill").style.width = Math.round(li2.ratio * 100) + "%";
     if ($("gpLv")) $("gpLv").textContent = "Lv." + li2.lv;
     if ($("gpXpNext")) $("gpXpNext").textContent = "（次のレベルまで あと " + (li2.need - li2.into) + " XP）";
-    $("gpStatPlays").textContent = st.plays + "回";
-    $("gpStatTouch").textContent = fmtTime(st.plays * 2);
-    $("gpStatSaves").textContent = st.lifetimeSaves + "件";
-    $("gpStatUse").textContent = fmtTime(st.useSeconds);
+    var shown = gpDetailState();
+    $("gpStatPlays").textContent = shown.plays + "回";
+    $("gpStatTouch").textContent = fmtTime(shown.plays * 2);
+    $("gpStatSaves").textContent = shown.lifetimeSaves + "件";
+    $("gpStatUse").textContent = fmtTime(shown.useSeconds);
+    gpSyncDetailLabels();
     var next = null;
     for (var i=0;i<ACH.length;i++) if (!st.unlocked[ACH[i].id]) { next = ACH[i]; break; }
     $("gpNext").textContent = next
@@ -4761,6 +5085,7 @@ track("page_view", {});
     renderStats();
   }
   function setOpen(open) {
+    if (!open) gpCloseDetail();
     $("gpModal").hidden = !open;
     $("gpBackdrop").hidden = !open;
     if (open) { setEditor(null); render(); $("gpClose").focus(); }
@@ -4839,8 +5164,19 @@ track("page_view", {});
   if (langSelect) { syncFbLabel(); langSelect.addEventListener("change", syncFbLabel); }
   $("gpClose").addEventListener("click", function () { setOpen(false); });
   $("gpBackdrop").addEventListener("click", function () { setOpen(false); });
+  document.querySelectorAll("[data-gp-detail]").forEach(function (card) {
+    card.addEventListener("click", function () { gpOpenDetail(card.getAttribute("data-gp-detail"), card); });
+  });
+  $("gpDetailClose").addEventListener("click", gpCloseDetail);
+  $("gpDetailBackdrop").addEventListener("click", gpCloseDetail);
+  if (langSelect) langSelect.addEventListener("change", function () {
+    gpSyncDetailLabels();
+    if (gpDetailKind && !$("gpDetailModal").hidden) $("gpDetailBody").innerHTML = gpDetailHTML(gpDetailKind);
+  });
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !$("gpModal").hidden) setOpen(false);
+    if (e.key !== "Escape") return;
+    if (!$("gpDetailModal").hidden) gpCloseDetail();
+    else if (!$("gpModal").hidden) setOpen(false);
   });
   $("gpSaveProfile").addEventListener("click", function () {
     st.name = $("gpNameInput").value.trim().slice(0, 24);
@@ -4941,13 +5277,23 @@ track("page_view", {});
     var now = Date.now();
     if (now - lastPlayAt < 250) return;
     lastPlayAt = now;
+    gpRecordChords(gpExtractChordNames(b), b);
     st.plays += count;
     save(); checkCounts(false); render();
   }, false);
+  document.querySelectorAll('.tabs [data-tab]').forEach(function (tabBtn) {
+    tabBtn.addEventListener("click", function () {
+      var tab = tabBtn.getAttribute("data-tab");
+      st.tabVisits[tab] = (Number(st.tabVisits[tab]) || 0) + 1;
+      save();
+    });
+  });
   /* usage time: visible time only, 10s ticks */
   setInterval(function () {
     if (document.visibilityState !== "visible") return;
     st.useSeconds += 10;
+    var currentTab = gpCurrentTab();
+    st.tabSeconds[currentTab] = (Number(st.tabSeconds[currentTab]) || 0) + 10;
     save();
     if (st.useSeconds >= 1800) unlock("use30", false);
     renderStats();
