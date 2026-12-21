@@ -728,8 +728,64 @@ button.gp-avatar:hover{border-color:#ff7ba3}
 </style>
 <!-- Analytics: set window.GAR_CF_BEACON_TOKEN in js/config.js to enable. No token = no tracking. -->
 <script src="js/config.js"></script>
+<style id="gar-font-a2-opening">
+/* Font A2 (2026-12-21): rounded warmth only for brand + hero;
+   calm bold gothic for controls. Subset fonts served from this site;
+   characters outside the subset fall back to device fonts. */
+@font-face{font-family:"GAR Zen Maru";src:url("fonts/gar-zen-maru.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"GAR Noto";src:url("fonts/gar-noto.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"GAR Noto Bold";src:url("fonts/gar-noto-bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+body{font-family:"GAR Noto",-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP","Noto Sans TC","PingFang TC",sans-serif}
+.brand,.hero h1{font-family:"GAR Zen Maru",-apple-system,"Hiragino Sans","Noto Sans TC","PingFang TC",sans-serif}
+h1,h2,h3,button,.tabs button,.gp-name,.gp-head-name,.gp-title,.gp-toast,.gaw-peer-name,.dname,.cname,.chord-name-big,.bar-chord,.share-prompt-text,.roman{font-family:"GAR Noto Bold",-apple-system,"Hiragino Sans","Noto Sans TC","PingFang TC",sans-serif}
+.hero h1{font-family:"GAR Zen Maru",-apple-system,"Hiragino Sans","Noto Sans TC","PingFang TC",sans-serif;letter-spacing:.01em;line-height:1.18}
+h2,h3{letter-spacing:.02em}
+.dname,.cname,.chord-name-big,.bar-chord,.roman{letter-spacing:.01em}
+/* Opening animation: starry sky, once per session, skippable. */
+#gar-opening{position:fixed;inset:0;z-index:10000;overflow:hidden;background:radial-gradient(120% 80% at 50% 108%,rgba(245,185,66,.16) 0%,rgba(245,185,66,0) 46%),radial-gradient(120% 90% at 50% 34%,#1a2748 0%,#0d1528 52%,#070c17 100%);display:grid;place-items:center;cursor:pointer;transition:opacity .45s ease,visibility .45s ease}
+#gar-opening[hidden]{display:none!important}
+#gar-opening.gar-opening-hide{opacity:0;visibility:hidden;pointer-events:none}
+#gar-opening .go-inner{position:relative;z-index:3;text-align:center;padding:24px}
+#gar-opening .go-mark{width:64px;height:64px;margin:0 auto 18px;border-radius:18px;background:var(--accent,#f5b942);color:#14100a;display:grid;place-items:center;font-size:34px;font-weight:900;animation:goBounce 1.6s cubic-bezier(.34,1.56,.64,1) both;box-shadow:0 10px 34px rgba(245,185,66,.35)}
+#gar-opening .go-logo{font-size:clamp(26px,7vw,44px);font-weight:900;letter-spacing:.04em;color:#eef1f6;line-height:1.15}
+#gar-opening .go-logo{font-family:"GAR Zen Maru",sans-serif}
+#gar-opening .go-logo span{display:inline-block;animation:goWiggle 1.35s ease-in-out both;transform-origin:50% 85%}
+#gar-opening .go-sub{margin-top:12px;color:#aeb8cc;font-size:13px;letter-spacing:.14em;animation:goFade 1s 1.35s ease both}
+#gar-opening .go-star{position:absolute;z-index:2;color:#ffd166;text-shadow:0 0 12px rgba(255,209,102,.75);animation:goTwinkle 1.7s ease-in-out both;pointer-events:none}
+#gar-opening .go-sky{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#gar-opening .go-field{position:absolute;inset:0}
+#gar-opening .go-dot{position:absolute;border-radius:50%;background:#eef3ff;box-shadow:0 0 6px rgba(220,232,255,.9);animation:goDotTwinkle 2.2s ease-in-out infinite alternate}
+#gar-opening .go-moon{position:absolute;top:9%;right:11%;width:54px;height:54px;color:#f6e7bd;filter:drop-shadow(0 0 16px rgba(246,231,189,.55));animation:goMoon 3s ease both}
+#gar-opening .go-moon svg{width:100%;height:100%;display:block}
+#gar-opening .go-shooting{position:absolute;width:120px;height:2px;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));opacity:0;transform:rotate(-24deg);pointer-events:none}
+#gar-opening .go-shooting::after{content:"";position:absolute;right:-2px;top:50%;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 12px 3px rgba(255,255,255,.75);transform:translateY(-50%)}
+#gar-opening .go-shooting-1{top:16%;left:58%;animation:goShooting 1.25s 1s ease-out both}
+#gar-opening .go-shooting-2{top:30%;left:74%;width:82px;animation:goShooting 1.05s 2.25s ease-out both}
+@keyframes goWiggle{0%{transform:translateY(14px) scale(.6,1.25) rotate(-6deg);opacity:0}35%{transform:translateY(-6px) scale(1.12,.86) rotate(4deg);opacity:1}55%{transform:translateY(2px) scale(.94,1.08) rotate(-3deg)}75%{transform:translateY(-2px) scale(1.04,.97) rotate(1.5deg)}100%{transform:none;opacity:1}}
+@keyframes goBounce{0%{transform:translateY(-46px) scale(.7);opacity:0}55%{transform:translateY(4px) scale(1.06,.92);opacity:1}75%{transform:translateY(-3px) scale(.98,1.03)}100%{transform:none;opacity:1}}
+@keyframes goFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes goTwinkle{0%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.25) rotate(35deg)}100%{opacity:0;transform:scale(.5) rotate(70deg) translateY(-14px)}}
+@keyframes goDotTwinkle{from{opacity:.18;transform:scale(.75)}to{opacity:.95;transform:scale(1.15)}}
+@keyframes goMoon{0%{opacity:0;transform:translateY(16px) rotate(-8deg) scale(.88)}45%{opacity:1}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
+@keyframes goShooting{0%{opacity:0;transform:translate3d(70px,-34px,0) rotate(-24deg)}18%{opacity:1}100%{opacity:0;transform:translate3d(-190px,86px,0) rotate(-24deg)}}
+@media (prefers-reduced-motion:reduce){#gar-opening{display:none}}
+</style>
 </head>
 <body>
+<div id="gar-opening" role="presentation" aria-hidden="true" hidden>
+  <div class="go-sky" aria-hidden="true">
+    <div class="go-field" id="gar-opening-field"></div>
+    <div class="go-moon"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true"><path d="M45.8 5.6A27 27 0 1 0 58.4 45 21.5 21.5 0 0 1 45.8 5.6z"/></svg></div>
+    <div class="go-shooting go-shooting-1"></div>
+    <div class="go-shooting go-shooting-2"></div>
+  </div>
+  <div class="go-inner">
+    <div class="go-mark">G</div>
+    <div class="go-logo" id="gar-opening-logo"></div>
+    <div class="go-sub">THE CHORD TOOL YOU ALWAYS WANTED</div>
+  </div>
+</div>
+
 <header class="site-header">
   <div class="header-top">
   <a class="brand" id="brandHome" href="#" aria-label="GAR CHORD LAB home" title="GAR CHORD LAB home">
@@ -5068,5 +5124,110 @@ track("page_view", {});
 })();
 </script>
 
+<script>
+(function(){
+  var el=document.getElementById("gar-opening");
+  var logo=document.getElementById("gar-opening-logo");
+  var field=document.getElementById("gar-opening-field");
+  var startedAt=0;
+  var DURATION=3200;
+  var reduced=false;
+  try{reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+  function build(){
+    logo.innerHTML="";
+    var text="GAR CHORD LAB";
+    for(var i=0;i<text.length;i++){
+      var s=document.createElement("span");
+      s.textContent=text[i]===" "?"\u00a0":text[i];
+      s.style.animationDelay=(0.35+i*0.075)+"s";
+      logo.appendChild(s);
+    }
+    if(field){
+      field.innerHTML="";
+      for(var d=0;d<76;d++){
+        var dot=document.createElement("span");
+        dot.className="go-dot";
+        var size=(Math.random()<0.16?2.6:1.4)+Math.random()*1.1;
+        dot.style.width=size+"px";dot.style.height=size+"px";
+        dot.style.left=(Math.random()*100)+"%";
+        dot.style.top=(Math.random()*82)+"%";
+        dot.style.animationDelay=(Math.random()*2.2)+"s";
+        dot.style.animationDuration=(1.6+Math.random()*2)+"s";
+        field.appendChild(dot);
+      }
+    }
+    var stars=el.querySelectorAll(".go-star");
+    for(var j=0;j<stars.length;j++)stars[j].remove();
+    var glyphs=["\u2605","\u2726","\u2605","\u2726","\u2605","\u2726","\u2605","\u2726"];
+    for(var k=0;k<glyphs.length;k++){
+      var st=document.createElement("span");
+      st.className="go-star";st.textContent=glyphs[k];
+      st.style.left=(12+Math.random()*76)+"%";
+      st.style.top=(22+Math.random()*48)+"%";
+      st.style.fontSize=(13+Math.random()*16)+"px";
+      st.style.animationDelay=(0.5+Math.random()*1.9)+"s";
+      el.appendChild(st);
+    }
+  }
+  var timer=null;
+  var cleanupTimer=null;
+  var playing=false;
+  function clearTimers(){
+    if(timer){clearTimeout(timer);timer=null;}
+    if(cleanupTimer){clearTimeout(cleanupTimer);cleanupTimer=null;}
+  }
+  function hide(){
+    if(!playing&&el.hidden)return;
+    playing=false;
+    clearTimers();
+    el.classList.add("gar-opening-hide");
+    cleanupTimer=setTimeout(function(){
+      cleanupTimer=null;
+      el.hidden=true;
+      el.classList.remove("gar-opening-hide");
+    },470);
+  }
+  function restartAnimation(node){
+    if(!node)return;
+    node.style.animation="none";
+    void node.offsetWidth;
+    node.style.animation="";
+  }
+  function play(){
+    if(reduced){el.hidden=true;return;}
+    clearTimers();
+    playing=true;
+    el.classList.remove("gar-opening-hide");
+    build();
+    restartAnimation(el.querySelector(".go-mark"));
+    restartAnimation(el.querySelector(".go-sub"));
+    restartAnimation(el.querySelector(".go-moon"));
+    var shoots=el.querySelectorAll(".go-shooting");
+    for(var i=0;i<shoots.length;i++)restartAnimation(shoots[i]);
+    el.hidden=false;
+    startedAt=Date.now();
+    timer=setTimeout(hide,DURATION);
+  }
+  el.addEventListener("pointerdown",hide);
+  el.addEventListener("click",hide);
+  el.addEventListener("animationend",function(ev){
+    if(!playing)return;
+    if(ev.animationName!=="goWiggle")return;
+    if(ev.target!==logo.lastElementChild)return;
+    if(timer)clearTimeout(timer);
+    var remain=Math.max(0,DURATION-(Date.now()-startedAt));
+    timer=setTimeout(hide,remain);
+  });
+  document.addEventListener("keydown",function(ev){
+    if(playing&&ev.key==="Escape")hide();
+  });
+  var seen=false;
+  try{seen=sessionStorage.getItem("gar-opening-seen")==="1";}catch(e){}
+  if(!seen&&!reduced){
+    try{sessionStorage.setItem("gar-opening-seen","1");}catch(e){}
+    play();
+  }
+})();
+</script>
 </body>
 </html>
