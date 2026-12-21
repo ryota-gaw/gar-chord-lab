@@ -14,8 +14,9 @@ window.GAR_CF_BEACON_TOKEN = "";
 window.GAR_WEB3FORMS_ACCESS_KEY = "43b4838c-224a-4129-a1bb-0a684e239790";
 window.GAR_FEEDBACK_ENDPOINT = "https://api.web3forms.com/submit";
 
-// GAR STUDIO homepage URL. Empty = placeholder link.
-window.GAR_STUDIO_HP_URL = "";
+// GAR STUDIO homepage URL. Until the homepage exists, this points to
+// the lit.link profile. Empty = placeholder link.
+window.GAR_STUDIO_HP_URL = "https://lit.link/nakano_ryota_";
 
 // Anonymous analytics endpoint (Cloudflare Worker + D1, see
 // analytics/README.md). Empty = nothing is sent and no visitor ID is
