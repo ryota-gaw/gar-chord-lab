@@ -321,10 +321,65 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
   45%{transform:scale(1.045);box-shadow:0 0 22px 4px rgba(125,240,255,.55)}
   100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,122,217,0)}}
 .bar-picker h3{margin:0 40px 4px 0;font-size:22px}
-.bar-picker-preview{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:18px;
-  border-top:1px solid var(--line);padding-top:16px}
-.bar-picker-preview .voicing-diagram{width:150px;flex:0 0 auto}
-.bar-picker-put{border-radius:999px;padding:10px 22px;font-size:15px}
+.bar-picker-preview{position:sticky;bottom:-22px;z-index:2;display:flex;gap:14px;align-items:center;flex-wrap:nowrap;
+  margin:18px -22px -22px;padding:12px 22px calc(12px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:rgba(18,23,34,.97);backdrop-filter:blur(8px);
+  box-shadow:0 -14px 30px rgba(0,0,0,.4)}
+.bar-picker-preview .voicing-diagram{width:88px;flex:0 0 auto;padding:2px}
+.bar-picker-preview .chord-name-big{font-size:23px;margin:0;line-height:1.15}
+.bar-picker-preview .notation{margin:2px 0 8px;font-size:12.5px}
+.bar-picker-put{border-radius:999px;padding:10px 20px;font-size:15px;white-space:nowrap}
+/* In-app confirm (2026-12-22): replaces the browser's own dialog so
+   the wording and look stay in GAR CHORD LAB's voice. */
+.gar-confirm{position:fixed;z-index:61;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(400px,calc(100vw - 36px));padding:22px;background:var(--panel);
+  border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);
+  animation:chord-detail-in .22s ease}
+.gar-confirm[hidden]{display:none}
+.gar-confirm p{margin:0 0 18px;font-size:16px;line-height:1.65}
+.gar-confirm-actions{display:flex;justify-content:flex-end;gap:10px}
+.gar-confirm-actions button{border-radius:999px;padding:10px 20px;font-size:14.5px}
+/* Pad split / history / send-to-reverse (test 2026-12-22) */
+.bar-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:26px}
+.bar-split-toggle{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.025)}
+.bar-split-toggle button{border:0;border-radius:0;padding:3px 8px;background:transparent;color:var(--muted);font-size:11px;line-height:1.35;min-width:27px}
+.bar-split-toggle button[aria-pressed="true"]{background:var(--accent2);color:#06231f;font-weight:800}
+.bar .bar-grip{position:static}
+.bar-parts{display:grid;gap:6px;flex:1}
+.bar-parts.split-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bar-parts.split-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bar-part{position:relative;min-width:0;border:1px solid transparent;border-radius:10px;padding:4px 4px 34px;outline:none}
+.bar-part.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:rgba(245,185,66,.06)}
+.bar-part.playing{background:#2a2113;border-color:var(--accent)}
+.bar-part .bar-diagram{min-height:62px;margin-bottom:2px}
+.bar-part .bar-diagram .diagram{width:min(92px,100%)}
+.bar-part .bar-diagram .keyboard,.bar-part .bar-diagram .score-diagram{width:min(150px,100%)}
+.bar-part .bar-diagram-empty{width:min(76px,82%);height:58px}
+.bar-part .bar-chord{font-size:16px;padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-part .bar-notation{font-size:11px;padding-right:0;overflow-wrap:anywhere}
+.bar-part-actions{position:absolute;left:4px;right:4px;bottom:4px;display:flex;justify-content:flex-start;gap:5px}
+.bar-reverse-btn,.bar-part-clear{width:31px;height:29px;padding:0;display:grid;place-items:center;border-radius:9px;font-size:14px;line-height:1;color:var(--muted);background:rgba(255,255,255,.025)}
+.bar-reverse-btn svg{width:18px;height:18px;display:block}
+.bar-reverse-btn:hover{color:var(--text);border-color:var(--accent2)}
+.bar-part-clear:hover{color:var(--text);border-color:#e0655a}
+.bar.unsplit .bar-part{padding-bottom:36px}
+.bar.unsplit .bar-part .bar-diagram{min-height:78px}
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:12px}
+.history-card{text-align:left;padding:10px;border-radius:12px;background:var(--panel2);color:var(--text)}
+.history-card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.history-card .history-diagram{display:flex;justify-content:center;min-height:76px;align-items:center}
+.history-card .diagram{width:min(104px,100%);height:auto}
+.history-card .keyboard,.history-card .score-diagram{width:min(150px,100%)}
+.history-card .history-name{display:block;font-size:18px;font-weight:800;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-card .history-tones{display:block;color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
+@media (max-width:760px){
+  .bar-split-toggle button{padding:3px 6px;min-width:24px}
+  .bar-part{padding:3px 3px 33px}
+  .bar-part .bar-diagram{min-height:54px}
+  .bar-part .bar-chord{font-size:14.5px}
+  .bar-reverse-btn,.bar-part-clear{width:30px;height:28px}
+  .history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 
 /* Save button right beside the sketchpad + Saved as its own tab */
 .pad-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:-8px 0 18px}
@@ -744,6 +799,70 @@ button.gp-avatar:hover{border-color:#ff7ba3}
 .gp-title-btn{border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:700;color:#ff9db8;margin-top:4px}
 .gp-title-btn:hover,.gp-title-btn[aria-expanded="true"]{border-color:#ff7ba3}
 .gp-editor{margin:10px 0 2px}
+/* Pad parts as filled sampler pads + fixed pad height (test 2026-12-22).
+   The outer pad keeps its orange selected frame; inner parts are grey
+   fills with no frame. Splitting never grows the pad: split-2 shares the
+   width, split-4 slides sideways inside the same box. */
+.bar{height:202px;min-height:202px;overflow:hidden}
+.bar-parts{min-height:0}
+.bar-part{border:0;background:#242a36;border-radius:10px}
+.bar-part.selected{border:0;box-shadow:none;background:#39404e}
+.bar-part.playing{border:0;background:#4a3a1e}
+.bar.unsplit .bar-part{background:transparent}
+.bar.unsplit .bar-part.selected{background:transparent}
+.bar.unsplit .bar-part.playing{background:transparent}
+.bar.is-split .bar-part{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 3px 30px}
+.bar.is-split .bar-part .bar-diagram{min-height:52px;margin:0}
+.bar.is-split .bar-part .bar-diagram .diagram{width:min(58px,100%)}
+.bar.is-split .bar-part .bar-diagram .keyboard,.bar.is-split .bar-part .bar-diagram .score-diagram{width:min(96px,100%)}
+.bar.is-split .bar-part .bar-chord{font-size:13.5px;text-align:center;max-width:100%}
+.bar.is-split .bar-part .bar-notation{display:none}
+.bar.is-split .bar-part.empty{justify-content:center;padding-bottom:5px}
+.bar.is-split .bar-part.empty .bar-diagram{display:none}
+.bar.is-split .bar-part.empty .bar-chord{font-size:15px;color:var(--muted)}
+.bar.is-split .bar-part.empty .bar-notation{display:block;font-size:17px;color:var(--accent2);text-align:center;line-height:1.2}
+.bar-parts.split-4{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;touch-action:pan-x pan-y}
+.bar-parts.split-4::-webkit-scrollbar{display:none}
+.bar-parts.split-4 .bar-part{flex:0 0 calc(50% - 3px);scroll-snap-align:start}
+.bar-duplicate-btn{position:absolute;right:7px;bottom:6px;z-index:3;width:34px;height:30px;padding:0;display:grid;place-items:center;border-radius:999px;
+  font-size:16px;line-height:1;color:var(--muted);background:rgba(255,255,255,.05)}
+.bar-duplicate-btn:hover{color:var(--text);border-color:var(--accent)}
+.bar-duplicate-btn:disabled{opacity:.35;cursor:default}
+/* Sticky play + save bar (2026-12-22): stays at the bottom while
+   scrolling a long sketch, so saving/playing never needs a trip
+   back to the top. No clear button here on purpose. */
+.compose-sticky-bar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 4px;
+  padding:9px 12px;border:1px solid var(--line);border-radius:999px;
+  background:rgba(18,23,34,.94);backdrop-filter:blur(10px);box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.compose-sticky-bar .sticky-save{border-radius:999px;padding:10px 26px}
+/* Pad fit fix (2026-12-22): notation smaller, diagram shorter, so the
+   reverse / clear / duplicate buttons stay inside the pad. */
+.bar{padding:8px}
+.bar.unsplit .bar-part{padding:2px 4px 34px}
+.bar.unsplit .bar-part .bar-diagram{min-height:54px;margin-bottom:0}
+.bar.unsplit .bar-part .bar-diagram .diagram{width:min(72px,100%)}
+.bar.unsplit .bar-part .bar-diagram .keyboard,.bar.unsplit .bar-part .bar-diagram .score-diagram{width:min(150px,100%)}
+.bar.unsplit .bar-part .bar-chord{font-size:16px;line-height:1.2}
+.bar-part .bar-notation{font-size:10px;line-height:1.25;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-part-actions{bottom:5px}
+.bar-duplicate-btn{width:32px;height:29px;font-size:14px;right:6px;bottom:5px}
+.bar.is-split .bar-part .bar-diagram{min-height:44px}
+@media (max-width:760px){
+  .bar.unsplit .bar-part .bar-diagram{min-height:50px}
+  .bar.unsplit .bar-part .bar-chord{font-size:15.5px}
+}
+.bar-unsplit-actions{right:48px}
+.bar.is-split .bar-part-actions{left:3px;right:3px;bottom:3px}
+.bar.is-split .bar-reverse-btn,.bar.is-split .bar-part-clear{width:27px;height:25px;font-size:12px}
+.bar.is-split .bar-reverse-btn svg{width:15px;height:15px}
+@media (max-width:760px){
+  .bar{height:194px;min-height:194px}
+  .bar.is-split .bar-part .bar-diagram{min-height:48px}
+  .bar.is-split .bar-part .bar-diagram .diagram{width:min(52px,100%)}
+  .bar-duplicate-btn{width:33px;height:29px}
+}
 </style>
 <!-- Analytics: set window.GAR_CF_BEACON_TOKEN in js/config.js to enable. No token = no tracking. -->
 <script src="js/config.js"></script>
@@ -957,9 +1076,21 @@ h2,h3{letter-spacing:.02em}
       <button id="quickSaveBtn" class="primary" type="button" data-i18n="save">Save</button>
     </div>
     <div id="barGrid" class="bar-grid" aria-label="Bars"></div>
+    <div class="compose-sticky-bar">
+      <button id="stickyPlayBtn" class="play-toggle" type="button" aria-pressed="false" aria-label="Play" title="Play"><span id="stickyPlayIcon" aria-hidden="true">▶</span></button>
+      <button id="stickySaveBtn" class="primary sticky-save" type="button" data-i18n="save">Save</button>
+    </div>
     <p class="drag-hint"><span class="drag-hint-grip" aria-hidden="true">⠿</span> <span data-i18n="dragHint">Long-press a bar to drag and reorder</span></p>
     <div id="barPickerBackdrop" class="chord-detail-backdrop" hidden></div>
     <div id="barPicker" class="chord-detail bar-picker" role="dialog" aria-modal="true" aria-labelledby="barPickerTitle" hidden></div>
+    <div id="garConfirmBackdrop" class="chord-detail-backdrop" hidden></div>
+    <div id="garConfirm" class="gar-confirm" role="alertdialog" aria-modal="true" aria-describedby="garConfirmText" hidden>
+      <p id="garConfirmText"></p>
+      <div class="gar-confirm-actions">
+        <button type="button" id="garConfirmCancel"></button>
+        <button type="button" id="garConfirmOk" class="primary"></button>
+      </div>
+    </div>
 
     <div class="editor">
       <h3><span data-i18n="editBar">Edit bar</span> <span id="editBarNum">1</span></h3>
@@ -1951,7 +2082,7 @@ const resolveFlag = (flag) => typeof flag === "function" ? flag() : flag;
 // Starting a new one silences the previous one first, so repeated taps
 // can never stack playbacks on top of each other.
 let activeStop = null;
-// Play a progression: one chord per bar (4 beats), strummed on beats 1 and 3.
+// Play a progression: one bar is 4 beats; a bar may split into 2 or 4 chord parts.
 // Empty bars rest. Returns a stop function that silences the sound
 // immediately, including notes already scheduled for later bars.
 function playProgression(bars, opts) {
@@ -2018,26 +2149,33 @@ function playProgression(bars, opts) {
         if (stopped)
             return;
         const clickOn = resolveFlag(opts.clickOn);
-        bars.forEach((slot, i) => {
+        bars.forEach((bar, i) => {
             const barStart = cycleStartCtxTime + i * barSec;
-            if (slot) {
-                if (opts.instrument === "piano") {
-                    const notes = slot.pianoMidis && slot.pianoMidis.length
-                        ? slot.pianoMidis : pianoMidisForSpec(slot);
-                    pianoChord(notes, barStart, barSec * 0.95, 0.17, master, sources);
-                    pianoChord(notes, barStart + beatSec * 2, barSec * 0.45, 0.11, master, sources);
+            const parts = bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+            const partSec = barSec / parts.length;
+            parts.forEach((slot, partIndex) => {
+                const partStart = barStart + partIndex * partSec;
+                if (slot) {
+                    const repeats = parts.length === 1 ? [0, beatSec * 2] : [0];
+                    repeats.forEach((offset, repeatIndex) => {
+                        const duration = repeatIndex === 0 ? partSec * 0.95 : partSec * 0.45;
+                        const gain = repeatIndex === 0 ? 0.16 : 0.1;
+                        if (opts.instrument === "piano") {
+                            const notes = slot.pianoMidis && slot.pianoMidis.length
+                                ? slot.pianoMidis : pianoMidisForSpec(slot);
+                            pianoChord(notes, partStart + offset, duration, gain + 0.01, master, sources);
+                        } else {
+                            strum(slot.frets, partStart + offset, duration, gain, master, sources);
+                        }
+                    });
                 }
-                else {
-                    strum(slot.frets, barStart, barSec * 0.95, 0.16, master, sources);
-                    strum(slot.frets, barStart + beatSec * 2, barSec * 0.45, 0.1, master, sources);
-                }
-            }
+                later(partStart, () => opts.onBar(i, partIndex));
+            });
             if (clickOn) {
                 for (let b = 0; b < 4; b++) {
                     click(barStart + b * beatSec, b === 0, master, sources);
                 }
             }
-            later(barStart, () => opts.onBar(i));
         });
         later(cycleStartCtxTime + cycleSec, () => {
             if (resolveFlag(opts.loop)) {
@@ -2072,7 +2210,7 @@ const I18N = {
     play: "Play", stop: "Stop", clear: "Clear",
     editBar: "Edit bar", key: "Key", scale: "Scale", root: "Root", quality: "Quality",
     hearIt: "Hear it", putInBar: "Put in bar", emptyBar: "Empty bar", voicings: "Voicings",
-    savedTitle: "Saved progressions", savedNote: "Saved in this browser only. No account needed.",
+    savedTitle: "Saved progressions", savedNote: "Saved in this browser only. No account needed. Clearing browser data deletes your records, and they cannot move to another device yet.",
     save: "Save", saveTitle: "Save this progression", nameLabel: "Name", memoLabel: "Memo (optional)", savedDone: "Saved.", chordsTitle: "Scale", sevenths: "7th chords",
     theoryTitle: "How it works",
     theoryBody: "<p><strong>Diatonic chords</strong> are the chords built from a scale, one on each degree (I–VII). Pick a key and a scale and the row rebuilds itself.</p><p><strong>Extensions</strong> colour a chord without changing its job: add9 adds the 9th, m9 and m9(11) stack further. The <strong>tritone substitute</strong> swaps a dominant 7th for the dominant 7th a tritone away — G7 becomes D♭7 — so the bass can slide by semitone into the next chord.</p><p><strong>Voicings</strong> depend on which string the root sits on. The same chord on the 6th, 5th, 4th or 3rd string is a different shape, and each splits into open-string and closed forms.</p>",
@@ -2083,7 +2221,7 @@ const I18N = {
     feedbackNote: "Requests and bug reports go straight to the developer. Name is optional, no account needed.",
     fbCategory: "Category", fbCatRequest: "Request", fbCatBug: "Bug report", fbCatOther: "Other", fbName: "Name (optional)", fbMessage: "Message", fbSend: "Send",
     byGar: "by GAR STUDIO",
-    privacyNote: "Your progressions stay in your browser. When analytics is on, a random ID stored in this browser counts visits, repeat use and feature use. Chord names are counted anonymously by month, unlinked to that ID, to show which chords are popular. A progression is shared only if you tick the box when saving, and then only its chord names. Saved names, memos and feedback text are never sent to analytics.",
+    privacyNote: "Your progressions and records stay in this browser. Clearing browser data deletes them, and they cannot move to another device yet. When analytics is on, a random ID stored in this browser counts visits, repeat use and feature use. Chord names are counted anonymously by month, unlinked to that ID, to show which chords are popular. A progression is shared only if you tick the box when saving, and then only its chord names. Saved names, memos and feedback text are never sent to analytics.",
     shareStatsLabel: "Share this progression anonymously for popularity stats (chord names only, no name or memo)",
     analyticsOptOut: "Turn off anonymous analytics", analyticsOptIn: "Turn anonymous analytics back on",
     empty: "Empty", addToCompose: "+ Compose", inversions: "Inversions", substitute: "Substitute",
@@ -2102,7 +2240,7 @@ const I18N = {
     sharePrompt: "Love it? Share it — it makes the developer's day.",
     shareText: "GAR CHORD LAB — every guitar voicing, any shape named, save your progressions. By GAR STUDIO.",
     whimsy: "Whimsy", dragHint: "Long-press a bar to drag and reorder", tapToAdd: "+ Tap to add a chord",
-    pickChord: "Pick a chord for bar {n}", pickChordHint: "Tap a chord to hear it. When you like it, put it in the bar.",
+    pickChord: "Pick a chord for bar {n}", pickChordPart: "Pick a chord for bar {n}, part {part}/{split}", pickChordHint: "Choose from chords you have used before. Tap one to hear it, then put it in the bar.", recentChords: "Recently used", noRecentChords: "No chord history yet. Add a chord from Search, Scale, or Name a shape first.", splitBar: "Split bar", sendToReverse: "Reverse", collapseSplitConfirm: "Collapse this bar to one chord? Only the first chord will stay.", duplicateNext: "Duplicate to next pad", duplicateNextShort: "Next", duplicateNextConfirm: "Pad {to} already has a chord in it. Replace it with a copy of pad {from}?", confirmReplace: "Replace", confirmKeep: "Keep it", confirmCollapse: "Collapse",
     diatonic: "In this key",
   },
   ja: {
@@ -2117,21 +2255,21 @@ const I18N = {
     play: "再生", stop: "停止", clear: "クリア",
     editBar: "小節を編集", key: "キー", scale: "スケール", root: "ルート", quality: "構成",
     hearIt: "鳴らす", putInBar: "小節に入れる", emptyBar: "空にする", voicings: "転回型",
-    savedTitle: "保存した進行", savedNote: "保存はこのブラウザの中だけ。アカウント不要。",
+    savedTitle: "保存した進行", savedNote: "保存はこのブラウザの中だけ。アカウント不要。ブラウザのデータを消すと記録も消える。端末を変えた場合の引き継ぎはまだできない。",
     save: "保存", saveTitle: "進行を保存", nameLabel: "名前", memoLabel: "メモ（任意）", savedDone: "保存した。", chordsTitle: "スケール", sevenths: "四和音",
     theoryTitle: "仕組み",
     theoryBody: "<p><strong>ダイアトニックコード</strong>はスケールの各度数に積んだコード（I〜VII）。キーとスケールを選ぶと一覧が組み替わる。</p><p><strong>拡張コード</strong>は役割を変えずに色を足す。add9は9th、m9やm9(11)はさらに積む。<strong>裏コード</strong>はドミナント7thを三全音離れたドミナント7thに置き換える。G7がD♭7になり、ベースが半音で次のコードへ滑り込める。</p><p><strong>転回型</strong>はルートを置く弦で形が変わる。6弦・5弦・4弦・3弦ルートは別の図になり、開放弦と閉じた形にも分かれる。</p>",
     reverseTitle: "逆引き",
     reverseNote: "指板をタップして押さえ方を作る。置いた弦の単音がその場で鳴る。",
-    sendToCompose: "+ Compose",
+    sendToCompose: "＋スケッチ",
     feedbackTitle: "意見箱",
     feedbackNote: "要望や困りごとは開発者に直接届く。名前は任意、アカウント不要。",
     fbCategory: "種類", fbCatRequest: "リクエスト", fbCatBug: "バグ報告", fbCatOther: "その他", fbName: "名前（任意）", fbMessage: "本文", fbSend: "送る",
     byGar: "開発：GAR STUDIO",
-    privacyNote: "進行はブラウザの中に残る。解析が有効な場合、このブラウザに保存されるランダムなIDで訪問、再訪、機能の利用を数える。コード名は人気の集計のため、そのIDと結び付けず月ごとに匿名で数える。進行は保存時にチェックを入れた場合だけ、コード名のみ共有される。保存名、メモ、意見本文は解析へ送らない。",
+    privacyNote: "進行と記録はこのブラウザの中に残る。ブラウザのデータを消すと記録も消える。端末を変えた場合の引き継ぎはまだできない。解析が有効な場合、このブラウザに保存されるランダムなIDで訪問、再訪、機能の利用を数える。コード名は人気の集計のため、そのIDと結び付けず月ごとに匿名で数える。進行は保存時にチェックを入れた場合だけ、コード名のみ共有される。保存名、メモ、意見本文は解析へ送らない。",
     shareStatsLabel: "この進行を匿名統計に共有する（コード名のみ、名前とメモは送らない）",
     analyticsOptOut: "匿名解析をオフにする", analyticsOptIn: "匿名解析をオンに戻す",
-    empty: "空", addToCompose: "+ Compose", inversions: "転回型", substitute: "裏コード",
+    empty: "空", addToCompose: "＋スケッチ", inversions: "転回型", substitute: "裏コード",
     omitted: "省略", exact: "完全一致", noCandidate: "まだコード名が付かない。音を足すか動かしてみて。",
     notes: "構成音", savedEmpty: "まだ保存がない。", load: "開く", delete: "削除",
     fbStoredLocal: "送信先がまだ未接続のため、このブラウザの中だけに保存した。",
@@ -2147,7 +2285,7 @@ const I18N = {
     sharePrompt: "気に入ったらシェアしてね！開発者が喜ぶよ",
     shareText: "GAR CHORD LAB — 指板表の全ての押さえ方、見つけた形に名前を、進行は保存できる。開発：GAR STUDIO。",
     whimsy: "気まぐれ", dragHint: "小節を長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
-    pickChord: "{n}小節目に入れるコードを選ぶ", pickChordHint: "コードをタップすると音が鳴る。気に入ったら小節に入れてね。",
+    pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてね。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてね。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻す？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換える？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す",
     diatonic: "このキーのコード",
   },
   "zh-Hant": {
@@ -2162,7 +2300,7 @@ const I18N = {
     play: "播放", stop: "停止", clear: "清除",
     editBar: "編輯小節", key: "調性", scale: "音階", root: "根音", quality: "種類",
     hearIt: "試聽", putInBar: "放入小節", emptyBar: "清空", voicings: "指型",
-    savedTitle: "已儲存的進行", savedNote: "只儲存在這個瀏覽器裡。不需要帳號。",
+    savedTitle: "已儲存的進行", savedNote: "只儲存在這個瀏覽器裡。不需要帳號。清除瀏覽器資料會刪除紀錄，目前也無法轉移到其他裝置。",
     save: "儲存", saveTitle: "儲存這個進行", nameLabel: "名稱", memoLabel: "備註（可選）", savedDone: "已儲存。", chordsTitle: "音階", sevenths: "七和弦",
     theoryTitle: "原理",
     theoryBody: "<p><strong>順階和弦</strong>是音階每一級上疊出的和弦（I–VII）。選擇調性和音階，列表就會重組。</p><p><strong>延伸音</strong>不改變和弦的功能，只加上色彩：add9 加上九音，m9、m9(11) 繼續往上疊。<strong>三全音代理</strong>把屬七和弦換成相距三全音的屬七和弦，G7 變成 D♭7，低音就能以半音滑入下一個和弦。</p><p><strong>指型</strong>取決於根音在哪一條弦上。第六、五、四、三弦根音是不同的形狀，也分為開放弦與封閉形。</p>",
@@ -2173,7 +2311,7 @@ const I18N = {
     feedbackNote: "需求和問題會直接送到開發者。名字可選，不需要帳號。",
     fbCategory: "類別", fbCatRequest: "需求", fbCatBug: "錯誤回報", fbCatOther: "其他", fbName: "名字（可選）", fbMessage: "內容", fbSend: "送出",
     byGar: "由 GAR STUDIO 開發",
-    privacyNote: "你的進行只留在瀏覽器裡。分析啟用時，會用儲存在這個瀏覽器的隨機ID計算造訪、再次使用與功能使用。和弦名稱會以不連結該ID的方式按月匿名計算，以顯示受歡迎的和弦。進行只在儲存時勾選才會分享，且只分享和弦名稱。儲存名稱、備註與意見內容都不會送到分析。",
+    privacyNote: "你的進行與紀錄只留在這個瀏覽器裡。清除瀏覽器資料會刪除紀錄，目前也無法轉移到其他裝置。分析啟用時，會用儲存在這個瀏覽器的隨機ID計算造訪、再次使用與功能使用。和弦名稱會以不連結該ID的方式按月匿名計算，以顯示受歡迎的和弦。進行只在儲存時勾選才會分享，且只分享和弦名稱。儲存名稱、備註與意見內容都不會送到分析。",
     shareStatsLabel: "匿名分享這個進行作人氣統計（只有和弦名稱，不含名稱與備註）",
     analyticsOptOut: "關閉匿名分析", analyticsOptIn: "重新開啟匿名分析",
     empty: "空", addToCompose: "+ Compose", inversions: "轉位", substitute: "代理和弦",
@@ -2192,7 +2330,7 @@ const I18N = {
     sharePrompt: "喜歡的話分享一下吧！開發者會很開心",
     shareText: "GAR CHORD LAB — 指板上的每種按法，任何形狀都有名字，和弦進行可以儲存。由 GAR STUDIO 開發。",
     whimsy: "隨心", dragHint: "長按小節即可拖曳重新排序", tapToAdd: "+ 點按加入和弦",
-    pickChord: "選擇放入第 {n} 小節的和弦", pickChordHint: "點按和弦可以試聽，喜歡就放入小節。",
+    pickChord: "選擇放入第 {n} 小節的和弦", pickChordPart: "選擇放入第 {n} 小節 {part}/{split} 的和弦", pickChordHint: "從以前用過的和弦中選擇。點按可以試聽，喜歡就放入小節。", recentChords: "以前用過的和弦", noRecentChords: "還沒有歷史。先從搜尋、音階或反查和弦加入一個和弦。", splitBar: "分割小節", sendToReverse: "反查", collapseSplitConfirm: "把這個小節恢復成一個和弦？只會保留第一個和弦。", duplicateNext: "複製到下一個格子", duplicateNextShort: "複製", duplicateNextConfirm: "第 {to} 格已經有和弦了。用第 {from} 格的複製取代嗎？", confirmReplace: "取代", confirmKeep: "先不要", confirmCollapse: "恢復",
     diatonic: "這個調的和弦",
   },
 };
@@ -2871,15 +3009,77 @@ const scaleOf = (id) => SCALES.find((s) => s.id === id) || SCALES[0];
 const compose = {
   bars: store.get("gar-bars", [null, null, null, null, null, null, null, null]),
   selected: 0,
+  selectedPart: 0,
   rootPc: 0,
   qualityId: "maj7",
   voicingFrets: null,
   pianoMidis: null,
   stop: null,
   playingBar: -1,
+  playingPart: -1,
 };
 if (!Array.isArray(compose.bars) || compose.bars.length < 2) compose.bars = Array(8).fill(null);
+
+// A bar is either null, one chord slot (the original format), or
+// { split: 2|4, parts: [slot|null, ...] }. Keeping unsplit bars in the
+// original shape means existing sketches, Saved items, and signed links
+// continue to load unchanged.
+function isSplitBar(bar) {
+  return Boolean(bar && (bar.split === 2 || bar.split === 4) && Array.isArray(bar.parts));
+}
+function barSplitCount(bar) { return isSplitBar(bar) ? bar.split : 1; }
+function barParts(bar) {
+  if (isSplitBar(bar))
+    return Array.from({ length: bar.split }, (_, i) => bar.parts[i] || null);
+  return [bar || null];
+}
+function cloneSlot(slot) {
+  return slot ? { ...slot, frets: [...(slot.frets || [-1,-1,-1,-1,-1,-1])],
+    ...(slot.pianoMidis ? { pianoMidis: [...slot.pianoMidis] } : {}) } : null;
+}
+function cloneBar(bar) {
+  if (isSplitBar(bar)) return { split: bar.split, parts: barParts(bar).map(cloneSlot) };
+  return cloneSlot(bar);
+}
+function normalizeBar(bar) {
+  if (isSplitBar(bar)) return { split: bar.split, parts: barParts(bar).map(cloneSlot) };
+  return cloneSlot(bar);
+}
+function flattenBars(bars) {
+  return (Array.isArray(bars) ? bars : []).flatMap((bar) => barParts(bar));
+}
+function slotDisplayName(slot) {
+  return slot ? chordName(slot) + (slot.bassName && slot.bassPc !== slot.rootPc ? "/" + slot.bassName : "") : "—";
+}
+function barLabel(bar) {
+  return barParts(bar).map(slotDisplayName).join(isSplitBar(bar) ? " / " : "");
+}
+compose.bars = compose.bars.map(normalizeBar);
 $("barCount").value = String(compose.bars.length);
+
+// Chord history for the empty-pad picker: every chord put into the
+// sketchpad, from any tab, newest first. Existing bars and Saved items
+// seed it once so repeat chords are available immediately.
+let chordHistory = store.get("gar-chord-history", []);
+if (!Array.isArray(chordHistory)) chordHistory = [];
+chordHistory = chordHistory.filter(Boolean).map(cloneSlot).slice(0, 32);
+function historyKey(slot) {
+  return [slot.rootPc, slot.suffix || "", slot.bassPc ?? slot.rootPc,
+    (slot.frets || []).join(","), (slot.pianoMidis || []).join(",")].join("|");
+}
+function recordChordHistory(slot, persist = true) {
+  if (!slot) return;
+  const copy = cloneSlot(slot);
+  const key = historyKey(copy);
+  chordHistory = [copy, ...chordHistory.filter((item) => historyKey(item) !== key)].slice(0, 32);
+  if (persist) store.set("gar-chord-history", chordHistory);
+}
+if (!chordHistory.length) {
+  const seed = [...flattenBars(compose.bars),
+    ...flattenBars((store.get("gar-saved", []) || []).flatMap((item) => item.bars || []))];
+  seed.forEach((slot) => recordChordHistory(slot, false));
+  if (chordHistory.length) store.set("gar-chord-history", chordHistory);
+}
 
 function editorSpec() {
   const q = QUALITIES.find((x) => x.id === compose.qualityId) || QUALITIES[0];
@@ -2904,74 +3104,216 @@ function stopComposePlayback() {
   if (compose.stop) compose.stop();
   compose.stop = null;
   compose.playingBar = -1;
+  compose.playingPart = -1;
   renderBars();
   updatePlayToggle();
+}
+
+function garConfirm(message, okLabel) {
+  return new Promise((resolve) => {
+    const box = $("garConfirm"), backdrop = $("garConfirmBackdrop");
+    $("garConfirmText").textContent = message;
+    $("garConfirmOk").textContent = okLabel;
+    $("garConfirmCancel").textContent = t("confirmKeep");
+    box.hidden = false;
+    backdrop.hidden = false;
+    const done = (value) => {
+      box.hidden = true;
+      backdrop.hidden = true;
+      $("garConfirmOk").onclick = null;
+      $("garConfirmCancel").onclick = null;
+      backdrop.onclick = null;
+      document.removeEventListener("keydown", onKey, true);
+      resolve(value);
+    };
+    const onKey = (e) => { if (e.key === "Escape") { e.stopPropagation(); done(false); } };
+    $("garConfirmOk").onclick = () => done(true);
+    $("garConfirmCancel").onclick = () => done(false);
+    backdrop.onclick = () => done(false);
+    document.addEventListener("keydown", onKey, true);
+    $("garConfirmCancel").focus();
+  });
+}
+
+async function setBarSplit(index, count) {
+  const current = compose.bars[index];
+  const parts = barParts(current);
+  if (count === 1) {
+    const filled = parts.filter(Boolean);
+    if (filled.length > 1 && !await garConfirm(t("collapseSplitConfirm"), t("confirmCollapse"))) return;
+    compose.bars[index] = cloneSlot(filled[0] || null);
+    compose.selectedPart = 0;
+  } else {
+    compose.bars[index] = {
+      split: count,
+      parts: Array.from({ length: count }, (_, i) => cloneSlot(parts[i] || null)),
+    };
+    compose.selectedPart = Math.min(compose.selectedPart, count - 1);
+  }
+  compose.selected = index;
+  persistBars();
+  renderBars();
+}
+
+function sendPadToReverse(slot) {
+  if (!slot) return;
+  if (instruments.compose === "piano") {
+    reverse.pianoMidis = [...(slot.pianoMidis && slot.pianoMidis.length
+      ? slot.pianoMidis : pianoMidisForSpec(slot))].sort((a, b) => a - b);
+    instruments.reverse = "piano";
+    const lo = Math.min(...reverse.pianoMidis), hi = Math.max(...reverse.pianoMidis);
+    reversePianoSize = lo >= 48 && hi <= 72 ? "medium" : lo >= 36 && hi <= 84 ? "large" : "full";
+    store.set("gar-reverse-piano-size", reversePianoSize);
+  } else {
+    reverse.frets = [...(slot.frets || [-1,-1,-1,-1,-1,-1])];
+    instruments.reverse = "guitar";
+  }
+  store.set("gar-instruments", instruments);
+  recordChordHistory(slot);
+  showTab("reverse");
+  renderAll();
+  track("reverse_lookup", { chord: slotDisplayName(slot), instrument: instruments.reverse });
+}
+
+async function duplicateBarToNext(index) {
+  if (index >= 15) return;
+  const target = index + 1;
+  if (target >= compose.bars.length) {
+    compose.bars.push(null);
+    $("barCount").value = String(compose.bars.length);
+  } else if (barParts(compose.bars[target]).some(Boolean)
+      && !await garConfirm(t("duplicateNextConfirm")
+        .replace("{from}", String(index + 1)).replace("{to}", String(target + 1)),
+        t("confirmReplace"))) {
+    return;
+  }
+  compose.bars[target] = cloneBar(compose.bars[index]);
+  barParts(compose.bars[target]).forEach((slot) => recordChordHistory(slot, false));
+  if (chordHistory.length) store.set("gar-chord-history", chordHistory);
+  compose.selected = target;
+  compose.selectedPart = Math.min(compose.selectedPart,
+    barSplitCount(compose.bars[target]) - 1);
+  persistBars();
+  renderBars();
 }
 
 function renderBars() {
   if (barDrag && barDrag.active) return; // don't rebuild the DOM mid-drag
   $("editBarNum").textContent = String(compose.selected + 1);
   updatePlayToggle();
-  $("barGrid").innerHTML = compose.bars.map((slot, i) => {
-    const diagram = slot
-      ? displayDiagram(slot, instruments.compose, slot.frets, slot.pianoMidis || pianoMidisForSpec(slot), true)
-      : `<span class="bar-diagram-empty" aria-hidden="true"></span>`;
+  $("barGrid").innerHTML = compose.bars.map((bar, i) => {
+    const split = barSplitCount(bar);
+    const parts = barParts(bar);
+    const partHTML = parts.map((slot, partIndex) => {
+      const diagram = slot
+        ? displayDiagram(slot, instruments.compose, slot.frets, slot.pianoMidis || pianoMidisForSpec(slot), true)
+        : `<span class="bar-diagram-empty" aria-hidden="true"></span>`;
+      return `
+      <div class="bar-part ${slot ? "" : "empty"} ${i === compose.selected && partIndex === compose.selectedPart ? "selected" : ""}
+           ${i === compose.playingBar && partIndex === compose.playingPart ? "playing" : ""}"
+           data-part="${partIndex}" role="button" tabindex="0"
+           aria-label="${i + 1}${split > 1 ? `-${partIndex + 1}` : ""}: ${slot ? slotDisplayName(slot) : t("empty")}">
+        <span class="bar-diagram">${diagram}</span>
+        <span class="bar-chord">${slot ? slotDisplayName(slot) : t("empty")}</span>
+        <span class="bar-notation">${slot ? toneNamesOf(slot) : split > 1 ? "+" : t("tapToAdd")}</span>
+        ${slot ? `<span class="bar-part-actions ${split === 1 ? "bar-unsplit-actions" : ""}">
+          <button class="bar-reverse-btn" type="button" data-to-reverse="${i}:${partIndex}"
+            aria-label="${t("sendToReverse")}: ${slotDisplayName(slot)}" title="${t("sendToReverse")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M7.3 3v13M11.6 3v13M3 7.3h13M3 11.6h13"/><circle cx="7.3" cy="9.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="11.6" cy="5.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16.5" r="4"/><path d="M19.5 19.5 22 22"/></svg></button>
+          <button class="bar-part-clear" type="button" data-clear="${i}:${partIndex}"
+            aria-label="${t("emptyBar")}" title="${t("emptyBar")}">✕</button>
+        </span>` : ""}
+      </div>`;
+    }).join("");
     return `
-    <div class="bar ${slot ? "" : "empty"} ${i === compose.selected ? "selected" : ""} ${i === compose.playingBar ? "playing" : ""}"
-         data-bar="${i}" role="button" tabindex="0"
-         aria-label="${i + 1}: ${slot ? chordName(slot) : t("empty")}">
-      <span class="bar-num">${i + 1}</span>
-      <span class="bar-grip" aria-hidden="true">⠿</span>
-      <span class="bar-diagram">${diagram}</span>
-      <span class="bar-chord">${slot ? chordName(slot) + (slot.bassName && slot.bassPc !== slot.rootPc ? "/" + slot.bassName : "") : t("empty")}</span>
-      <span class="bar-notation">${slot ? toneNamesOf(slot) : t("tapToAdd")}</span>
-      ${slot ? `<button class="bar-clear" type="button" data-clear="${i}" aria-label="${t("emptyBar")}" title="${t("emptyBar")}">✕</button>` : ""}
+    <div class="bar ${parts.some(Boolean) ? "" : "empty"} ${split === 1 ? "unsplit" : "is-split"}
+         ${i === compose.selected ? "selected" : ""} ${i === compose.playingBar ? "playing" : ""}"
+         data-bar="${i}" aria-label="${i + 1}: ${barLabel(bar)}">
+      <span class="bar-head">
+        <span class="bar-num">${i + 1}</span>
+        <span class="bar-split-toggle" role="group" aria-label="${t("splitBar")}">
+          ${[1, 2, 4].map((count) => `<button type="button" data-split="${i}:${count}"
+            aria-pressed="${split === count}" aria-label="${t("splitBar")} ${count}">${count}</button>`).join("")}
+        </span>
+        <span class="bar-grip" aria-hidden="true">⠿</span>
+      </span>
+      <span class="bar-parts split-${split}">${partHTML}</span>
+      <button class="bar-duplicate-btn" type="button" data-duplicate="${i}"
+        ${i >= 15 ? "disabled" : ""}
+        aria-label="${t("duplicateNext")}: ${i + 1} → ${i + 2}"
+        title="${t("duplicateNext")}">⧉</button>
     </div>`;
   }).join("");
 
+  const stopPadButton = (button, action) => {
+    button.addEventListener("pointerdown", (e) => e.stopPropagation());
+    button.addEventListener("click", (e) => { e.stopPropagation(); action(); });
+  };
+  $("barGrid").querySelectorAll("[data-split]").forEach((b) => {
+    const [index, count] = b.dataset.split.split(":").map(Number);
+    stopPadButton(b, () => setBarSplit(index, count));
+  });
   $("barGrid").querySelectorAll("[data-clear]").forEach((b) => {
-    // Keep the clear button fully separate from tap-to-play and dragging.
-    b.addEventListener("pointerdown", (e) => e.stopPropagation());
-    b.addEventListener("click", (e) => {
-      e.stopPropagation();
-      compose.bars[Number(b.dataset.clear)] = null;
+    const [index, partIndex] = b.dataset.clear.split(":").map(Number);
+    stopPadButton(b, () => {
+      const bar = compose.bars[index];
+      if (isSplitBar(bar)) bar.parts[partIndex] = null;
+      else compose.bars[index] = null;
+      compose.selected = index;
+      compose.selectedPart = partIndex;
       persistBars();
       renderBars();
     });
   });
+  $("barGrid").querySelectorAll("[data-to-reverse]").forEach((b) => {
+    const [index, partIndex] = b.dataset.toReverse.split(":").map(Number);
+    stopPadButton(b, () => sendPadToReverse(barParts(compose.bars[index])[partIndex]));
+  });
+  $("barGrid").querySelectorAll("[data-duplicate]").forEach((b) => {
+    stopPadButton(b, () => duplicateBarToNext(Number(b.dataset.duplicate)));
+  });
+  // Keep the selected / playing part of a split-4 pad in view after the
+  // rebuild, without scrolling the page itself.
+  $("barGrid").querySelectorAll(".bar-parts.split-4").forEach((strip) => {
+    const focus = strip.querySelector(".bar-part.playing, .bar-part.selected");
+    if (focus) strip.scrollLeft = Math.max(0,
+      focus.offsetLeft - (strip.clientWidth - focus.offsetWidth) / 2);
+  });
 
   $("barGrid").querySelectorAll("[data-bar]").forEach((el) => {
     const index = Number(el.dataset.bar);
-    const tapBar = () => {
+    const tapBar = (partIndex = 0) => {
       compose.selected = index;
-      const slot = compose.bars[index];
+      compose.selectedPart = partIndex;
+      const slot = barParts(compose.bars[index])[partIndex];
       if (slot) {
         playFrets(slot.frets, instruments.compose, slot, slot.pianoMidis);
         renderBars();
       } else {
-        // Empty box: open the chord picker so a first-time user can
-        // choose a chord right here instead of hunting for the editor.
         renderBars();
-        openBarPicker(index);
+        openBarPicker(index, partIndex);
       }
     };
-    el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tapBar(); }
+    el.querySelectorAll("[data-part]").forEach((partEl) => {
+      partEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          tapBar(Number(partEl.dataset.part));
+        }
+      });
     });
     el.addEventListener("contextmenu", (e) => e.preventDefault());
-    // Once the long-press drag is active, stop the page from scrolling
-    // under the finger; before that, swipes scroll normally (pan-y).
     el.addEventListener("touchmove", (e) => {
       if (barDrag && barDrag.el === el && barDrag.active) e.preventDefault();
     }, { passive: false });
     el.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
+      const partEl = e.target.closest ? e.target.closest("[data-part]") : null;
       const drag = {
         index, target: index, active: false, pointerId: e.pointerId,
+        partIndex: partEl ? Number(partEl.dataset.part) : 0,
         startX: e.clientX, startY: e.clientY, el, clone: null, timer: null,
       };
       barDrag = drag;
-      // No pointer capture yet: a vertical swipe must stay a page scroll.
       drag.timer = setTimeout(() => {
         if (barDrag !== drag) return;
         drag.active = true;
@@ -2995,7 +3337,6 @@ function renderBars() {
       const drag = barDrag;
       if (!drag || drag.el !== el || e.pointerId !== drag.pointerId) return;
       if (!drag.active) {
-        // Moved before the long-press fired: treat as scroll/cancel, not a tap.
         if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 12) {
           clearTimeout(drag.timer);
           barDrag = null;
@@ -3005,7 +3346,6 @@ function renderBars() {
       e.preventDefault();
       drag.clone.style.left = (e.clientX - drag.offsetX) + "px";
       drag.clone.style.top = (e.clientY - drag.offsetY) + "px";
-      // Nearest bar centre wins as the drop target.
       let best = drag.index, bestDist = Infinity;
       $("barGrid").querySelectorAll("[data-bar]").forEach((other) => {
         const r = other.getBoundingClientRect();
@@ -3028,11 +3368,12 @@ function renderBars() {
           const [moved] = compose.bars.splice(drag.index, 1);
           compose.bars.splice(drag.target, 0, moved);
           compose.selected = drag.target;
+          compose.selectedPart = Math.min(drag.partIndex, barSplitCount(moved) - 1);
           persistBars();
         }
         renderBars();
       } else if (!cancelled) {
-        tapBar();
+        tapBar(drag.partIndex);
       }
     };
     el.addEventListener("pointerup", (e) => finish(e, false));
@@ -3116,114 +3457,115 @@ function renderEditor() {
 
 function putSlot(spec, frets, instrument = instruments.compose, midis = null) {
   const chosen = frets || (collectPatterns(spec).best || {}).frets || [-1, -1, -1, -1, -1, -1];
-  compose.bars[compose.selected] = { ...spec, frets: [...chosen],
+  const slot = { ...spec, frets: [...chosen],
     ...(midis ? { pianoMidis: [...midis] } : {}) };
+  const bar = compose.bars[compose.selected];
+  if (isSplitBar(bar)) {
+    compose.selectedPart = Math.min(compose.selectedPart, bar.split - 1);
+    bar.parts[compose.selectedPart] = slot;
+  } else {
+    compose.selectedPart = 0;
+    compose.bars[compose.selected] = slot;
+  }
+  recordChordHistory(slot);
   persistBars();
   playFrets(chosen, instrument, spec, midis);
   track("chord_add", { chord: chordName(spec), instrument });
   analytics.shareStats({ chords: [chordName(spec)] });
-  if (compose.selected < compose.bars.length - 1) compose.selected++;
+  const split = barSplitCount(compose.bars[compose.selected]);
+  if (compose.selectedPart < split - 1) {
+    compose.selectedPart++;
+  } else if (compose.selected < compose.bars.length - 1) {
+    compose.selected++;
+    compose.selectedPart = 0;
+  }
   renderBars();
 }
 
 // ---- Empty-bar chord picker popup ----
-// Tapping an Empty box opens this: diatonic suggestions for the current
-// key, plus Root / Quality chips. Every tap sounds the chord; the big
-// button files it into that bar. Shares state with the Edit bar editor.
+// Tapping an empty pad/part opens past-used chords only. Root/Quality
+// entry was removed from this popup; new chords come from Search,
+// Scale, Reverse lookup, or the editor below the pad.
 let barPickerBar = null;
+let barPickerPart = 0;
+let barPickerHistoryIndex = 0;
 function closeBarPicker() {
   barPickerBar = null;
+  barPickerPart = 0;
   $("barPicker").hidden = true;
   $("barPicker").innerHTML = "";
   $("barPickerBackdrop").hidden = true;
 }
-function openBarPicker(index) {
+function openBarPicker(index, partIndex = 0) {
   barPickerBar = index;
+  barPickerPart = partIndex;
+  barPickerHistoryIndex = 0;
   renderBarPicker();
   scrollPopupTop($("barPicker"));
 }
 function renderBarPicker() {
   if (barPickerBar === null) return;
   const box = $("barPicker");
-  const spec = editorSpec();
-  const best = collectPatterns(spec).best;
-  const frets = best ? best.frets : [-1, -1, -1, -1, -1, -1];
-  const midis = pianoVoicings(spec)[0].midis;
+  const split = barSplitCount(compose.bars[barPickerBar]);
+  const title = split > 1
+    ? t("pickChordPart").replace("{n}", String(barPickerBar + 1))
+        .replace("{part}", String(barPickerPart + 1)).replace("{split}", String(split))
+    : t("pickChord").replace("{n}", String(barPickerBar + 1));
+  const selected = chordHistory[barPickerHistoryIndex] || null;
   const piano = instruments.compose !== "guitar";
-  const { chords } = diatonicChords(compose.rootPc, rootNameOf(compose.rootPc),
-    scaleOf($("composeScale").value), true);
-  const DEGREE = ["Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ", "Ⅴ", "Ⅵ", "Ⅶ"];
   $("barPickerBackdrop").hidden = false;
   box.hidden = false;
   box.innerHTML = `
     <button type="button" class="chord-detail-close" data-picker-close="1"
       aria-label="${t("close")}" title="${t("close")}">✕</button>
-    <h3 id="barPickerTitle">${t("pickChord").replace("{n}", String(barPickerBar + 1))}</h3>
+    <h3 id="barPickerTitle">${title}</h3>
     <p class="note">${t("pickChordHint")}</p>
-    <p class="picker-label">${t("root")} = ${t("key")}</p>
-    <div class="chip-row">
-      ${ROOTS.map((r) => `<button data-picker-root="${r.pc}"
-        aria-pressed="${r.pc === compose.rootPc}">${r.name}</button>`).join("")}
-    </div>
-    <p class="picker-label" style="margin-top:14px">${t("quality")}</p>
-    <div class="chip-row">
-      ${QUALITIES.map((q) => `<button data-picker-quality="${q.id}"
-        aria-pressed="${q.id === compose.qualityId}">${q.label}</button>`).join("")}
-    </div>
-    <div class="bar-picker-preview">
+    <p class="picker-label" style="margin-top:16px">${t("recentChords")}</p>
+    ${chordHistory.length ? `<div class="history-grid">
+      ${chordHistory.map((slot, i) => `
+        <button type="button" class="history-card" data-history="${i}"
+          aria-pressed="${i === barPickerHistoryIndex}"
+          aria-label="${t("hearIt")} ${slotDisplayName(slot)}">
+          <span class="history-diagram">${displayDiagram(slot, instruments.compose, slot.frets,
+            slot.pianoMidis || pianoMidisForSpec(slot), true)}</span>
+          <span class="history-name">${slotDisplayName(slot)}</span>
+          <span class="history-tones">${toneNamesOf(slot)}</span>
+        </button>`).join("")}
+    </div>` : `<p class="note">${t("noRecentChords")}</p>`}
+    ${selected ? `<div class="bar-picker-preview">
       <button type="button" class="voicing-diagram" data-picker-hear="1"
-        aria-label="${t("hearIt")} ${chordName(spec)}">
-        ${displayDiagram(spec, instruments.compose, frets, midis)}
+        aria-label="${t("hearIt")} ${slotDisplayName(selected)}">
+        ${displayDiagram(selected, instruments.compose, selected.frets,
+          selected.pianoMidis || pianoMidisForSpec(selected), true)}
       </button>
       <div>
-        <p class="chord-name-big">${chordName(spec)}</p>
-        <p class="notation">${piano ? toneNamesOf(spec) : fretNotation(frets)}</p>
+        <p class="chord-name-big">${slotDisplayName(selected)}</p>
+        <p class="notation">${piano ? toneNamesOf(selected) : fretNotation(selected.frets)}</p>
         <button type="button" class="primary bar-picker-put" data-picker-put="1">${t("putInBar")}</button>
       </div>
-    </div>
-    <p class="picker-label" style="margin-top:18px">${t("diatonic")}</p>
-    <div class="chip-row">
-      ${chords.map((c, i) => `<button data-picker-dia="${i}"
-        aria-pressed="${chordName(c.spec) === chordName(spec)}">${DEGREE[c.degree]} ${chordName(c.spec)}</button>`).join("")}
-    </div>`;
-  const hear = () => playFrets(frets, instruments.compose, spec, piano ? midis : null);
+    </div>` : ""}`;
   box.querySelector("[data-picker-close]").addEventListener("click", closeBarPicker);
-  box.querySelector("[data-picker-hear]").addEventListener("click", hear);
-  box.querySelectorAll("[data-picker-dia]").forEach((b) =>
+  box.querySelectorAll("[data-history]").forEach((b) =>
     b.addEventListener("click", () => {
-      const dia = chords[Number(b.dataset.pickerDia)].spec;
-      compose.rootPc = dia.rootPc;
-      const q = QUALITIES.find((x) => x.suffix === dia.suffix);
-      if (q) compose.qualityId = q.id;
-      compose.voicingFrets = null; compose.pianoMidis = null;
-      const diaBest = collectPatterns(dia).best;
-      if (diaBest) playFrets(diaBest.frets, instruments.compose, dia,
-        piano ? pianoVoicings(dia)[0].midis : null);
-      renderEditor(); renderBarPicker();
+      barPickerHistoryIndex = Number(b.dataset.history);
+      const slot = chordHistory[barPickerHistoryIndex];
+      playFrets(slot.frets, instruments.compose, slot,
+        piano ? slot.pianoMidis || pianoMidisForSpec(slot) : null);
+      renderBarPicker();
     }));
-  box.querySelectorAll("[data-picker-root]").forEach((b) =>
-    b.addEventListener("click", () => {
-      compose.rootPc = Number(b.dataset.pickerRoot);
-      compose.voicingFrets = null; compose.pianoMidis = null;
-      renderEditor(); renderBarPicker();
-      const s = editorSpec(); const bb = collectPatterns(s).best;
-      if (bb) playFrets(bb.frets, instruments.compose, s,
-        piano ? pianoVoicings(s)[0].midis : null);
-    }));
-  box.querySelectorAll("[data-picker-quality]").forEach((b) =>
-    b.addEventListener("click", () => {
-      compose.qualityId = b.dataset.pickerQuality;
-      compose.voicingFrets = null; compose.pianoMidis = null;
-      renderEditor(); renderBarPicker();
-      const s = editorSpec(); const bb = collectPatterns(s).best;
-      if (bb) playFrets(bb.frets, instruments.compose, s,
-        piano ? pianoVoicings(s)[0].midis : null);
-    }));
+  if (!selected) return;
+  box.querySelector("[data-picker-hear]").addEventListener("click", () =>
+    playFrets(selected.frets, instruments.compose, selected,
+      piano ? selected.pianoMidis || pianoMidisForSpec(selected) : null));
   box.querySelector("[data-picker-put]").addEventListener("click", () => {
     const target = barPickerBar;
+    const part = barPickerPart;
+    const slot = cloneSlot(selected);
     closeBarPicker();
     compose.selected = target;
-    putSlot(spec, frets, instruments.compose, piano ? midis : null);
+    compose.selectedPart = part;
+    putSlot(slot, slot.frets, instruments.compose,
+      piano ? slot.pianoMidis || pianoMidisForSpec(slot) : slot.pianoMidis || null);
   });
 }
 $("barPickerBackdrop").addEventListener("click", closeBarPicker);
@@ -3268,9 +3610,11 @@ function whimsyChord(chords, target) {
     return found ? found.degree : null;
   };
   let prev = null;
-  for (let i = target - 1; i >= 0; i--) if (compose.bars[i]) { prev = compose.bars[i]; break; }
+  for (let i = target - 1; i >= 0 && !prev; i--)
+    prev = [...barParts(compose.bars[i])].reverse().find(Boolean) || null;
   let next = null;
-  for (let i = target + 1; i < compose.bars.length; i++) if (compose.bars[i]) { next = compose.bars[i]; break; }
+  for (let i = target + 1; i < compose.bars.length && !next; i++)
+    next = barParts(compose.bars[i]).find(Boolean) || null;
   const prevDegree = degreeOf(prev);
   const nextDegree = degreeOf(next);
   const weights = new Map();
@@ -3329,17 +3673,24 @@ $("whimsyBtn").addEventListener("click", () => {
   const { chords } = diatonicChords(compose.rootPc, rootNameOf(compose.rootPc),
     scaleOf($("composeScale").value), true);
   if (!chords.length) return;
-  const emptyIdx = compose.bars.findIndex((b) => !b);
-  const target = emptyIdx >= 0 ? emptyIdx
-    : Math.floor(Math.random() * compose.bars.length);
+  let target = compose.bars.findIndex((b) => barParts(b).some((part) => !part));
+  let targetPart = target >= 0 ? barParts(compose.bars[target]).findIndex((part) => !part) : 0;
+  if (target < 0) {
+    target = Math.floor(Math.random() * compose.bars.length);
+    targetPart = Math.floor(Math.random() * barSplitCount(compose.bars[target]));
+  }
   const spec = whimsyChord(chords, target);
   const best = collectPatterns(spec).best;
   const piano = instruments.compose === "piano";
   const midis = piano ? pianoVoicings(spec)[0].midis : null;
-  compose.bars[target] = { ...spec,
+  const whimsySlot = { ...spec,
     frets: best ? [...best.frets] : [-1, -1, -1, -1, -1, -1],
     ...(midis ? { pianoMidis: [...midis] } : {}) };
+  if (isSplitBar(compose.bars[target])) compose.bars[target].parts[targetPart] = whimsySlot;
+  else compose.bars[target] = whimsySlot;
+  recordChordHistory(whimsySlot);
   compose.selected = target;
+  compose.selectedPart = targetPart;
   persistBars();
   if (best) playFrets(best.frets, instruments.compose, spec, midis);
   track("whimsy", { chord: chordName(spec) });
@@ -3363,15 +3714,21 @@ $("editorDiagram").addEventListener("keydown", (e) => {
   }
 });
 $("removeBarBtn").addEventListener("click", () => {
-  compose.bars[compose.selected] = null; persistBars(); renderBars();
+  const bar = compose.bars[compose.selected];
+  if (isSplitBar(bar)) bar.parts[compose.selectedPart] = null;
+  else compose.bars[compose.selected] = null;
+  persistBars(); renderBars();
 });
 $("clearBtn").addEventListener("click", () => {
-  compose.bars = compose.bars.map(() => null); persistBars(); renderBars();
+  compose.bars = compose.bars.map(() => null);
+  compose.selectedPart = 0;
+  persistBars(); renderBars();
 });
 $("barCount").addEventListener("change", (e) => {
   const n = Number(e.target.value);
-  compose.bars = Array.from({ length: n }, (_, i) => compose.bars[i] || null);
+  compose.bars = Array.from({ length: n }, (_, i) => cloneBar(compose.bars[i] || null));
   if (compose.selected >= n) compose.selected = n - 1;
+  compose.selectedPart = Math.min(compose.selectedPart, barSplitCount(compose.bars[compose.selected]) - 1);
   persistBars(); renderBars();
 });
 $("composeScale").addEventListener("change", renderEditor);
@@ -3387,21 +3744,31 @@ $("playToggleBtn").addEventListener("click", () => {
     tempo: Number($("tempo").value) || 120,
     loop: () => $("loopToggle").checked,
     clickOn: () => $("clickToggle").checked,
-    onBar: (i) => { compose.playingBar = i; renderBars(); },
-    onEnd: () => { compose.playingBar = -1; compose.stop = null; renderBars(); },
+    onBar: (i, partIndex = 0) => { compose.playingBar = i; compose.playingPart = partIndex; renderBars(); },
+    onEnd: () => { compose.playingBar = -1; compose.playingPart = -1; compose.stop = null; renderBars(); },
   });
   updatePlayToggle();
 });
 
 // saved progressions (localStorage only, no account)
-function savedItems() { return store.get("gar-saved", []); }
+function savedItems() {
+  const items = store.get("gar-saved", []);
+  let changed = false;
+  items.forEach((item) => {
+    if (!item.id) { item.id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "saved-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); changed = true; }
+    if (!item.updatedAt) { item.updatedAt = item.createdAt || Date.now(); changed = true; }
+  });
+  if (changed) store.set("gar-saved", items);
+  return items;
+}
 function renderSaved() {
   const items = savedItems();
   $("savedList").innerHTML = items.length ? items.map((item, i) => `
     <li>
       <button type="button" class="saved-main" data-hear-saved="${i}" aria-label="${t("hearIt")} ${escapeHtml(item.name)}">
         <div class="sname">${escapeHtml(item.name)}</div>
-        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => b ? chordName(b) : "—").join(" ")}</div>
+        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => barLabel(normalizeBar(b))).join(" ")}</div>
         ${item.memo ? `<div class="smeta">${escapeHtml(item.memo)}</div>` : ""}
       </button>
       <div class="sactions">
@@ -3416,7 +3783,8 @@ function renderSaved() {
       if (!item) return;
       if (compose.stop) compose.stop();
       compose.playingBar = -1;
-      compose.stop = playProgression(item.bars, {
+      compose.playingPart = -1;
+      compose.stop = playProgression(item.bars.map(normalizeBar), {
         instrument: instruments.compose,
         tempo: Number($("tempo").value) || 120,
         loop: () => false,
@@ -3430,9 +3798,10 @@ function renderSaved() {
     b.addEventListener("click", () => {
       const item = savedItems()[Number(b.dataset.load)];
       if (!item) return;
-      compose.bars = item.bars.map((x) => x ? { ...x, frets: [...x.frets], ...(x.pianoMidis ? { pianoMidis: [...x.pianoMidis] } : {}) } : null);
+      compose.bars = item.bars.map(normalizeBar);
+      flattenBars(compose.bars).forEach((slot) => recordChordHistory(slot));
       $("barCount").value = String(compose.bars.length);
-      compose.selected = 0; persistBars(); renderBars(); showTab("compose");
+      compose.selected = 0; compose.selectedPart = 0; persistBars(); renderBars(); showTab("compose");
       track("progression_load", {});
     }));
   $("savedList").querySelectorAll("[data-del]").forEach((b) =>
@@ -3453,6 +3822,24 @@ function setSaveOpen(open) {
   }
 }
 $("quickSaveBtn").addEventListener("click", () => setSaveOpen(true));
+// Sticky play + save bar mirrors the top controls.
+{
+  const stickyPlay = $("stickyPlayBtn"), stickySave = $("stickySaveBtn");
+  if (stickyPlay) {
+    stickyPlay.addEventListener("click", () => $("playToggleBtn").click());
+    const syncStickyPlay = () => {
+      $("stickyPlayIcon").textContent = $("playToggleIcon").textContent;
+      stickyPlay.setAttribute("aria-pressed", $("playToggleBtn").getAttribute("aria-pressed") || "false");
+      const label = $("playToggleBtn").getAttribute("aria-label") || "Play";
+      stickyPlay.setAttribute("aria-label", label);
+      stickyPlay.title = label;
+    };
+    new MutationObserver(syncStickyPlay).observe($("playToggleBtn"),
+      { attributes: true, childList: true, subtree: true, characterData: true });
+    syncStickyPlay();
+  }
+  if (stickySave) stickySave.addEventListener("click", () => $("quickSaveBtn").click());
+}
 $("saveClose").addEventListener("click", () => setSaveOpen(false));
 $("saveBackdrop").addEventListener("click", () => setSaveOpen(false));
 document.addEventListener("keydown", (e) => {
@@ -3460,16 +3847,18 @@ document.addEventListener("keydown", (e) => {
 });
 $("saveForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const name = $("saveName").value.trim() || compose.bars.map((b) => b ? chordName(b) : "—").join(" ");
+  const name = $("saveName").value.trim() || compose.bars.map(barLabel).join(" ");
   const items = savedItems();
   items.unshift({
-    name, memo: $("saveMemo").value.trim(), createdAt: Date.now(),
-    bars: compose.bars.map((b) => b ? { ...b, frets: [...b.frets], ...(b.pianoMidis ? { pianoMidis: [...b.pianoMidis] } : {}) } : null),
+    id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "saved-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
+    name, memo: $("saveMemo").value.trim(), createdAt: Date.now(), updatedAt: Date.now(),
+    bars: compose.bars.map(cloneBar),
   });
   store.set("gar-saved", items);
   $("saveName").value = ""; $("saveMemo").value = "";
   track("progression_save", { saved_count: items.length });
-  const barChords = compose.bars.filter(Boolean).map((b) => chordName(b));
+  const barChords = flattenBars(compose.bars).filter(Boolean).map((b) => chordName(b));
   analytics.shareStats({ chords: barChords,
     progression: $("shareStatsOptIn").checked ? barChords : null });
   renderSaved();
@@ -4122,15 +4511,16 @@ function renderReversePiano() {
     }));
 }
 function renderReverseGuitar() {
+  const maxFret = Math.max(REVERSE_FRETS, ...reverse.frets);
   const rows = [];
   // header row: fret numbers
   let header = `<div></div>`;
-  for (let f = 0; f <= REVERSE_FRETS; f++)
+  for (let f = 0; f <= maxFret; f++)
     header += `<div style="text-align:center;color:var(--muted);font-size:12px">${f === 0 ? "open" : f}</div>`;
   rows.push(header);
   for (let s = 5; s >= 0; s--) { // display 1st string on top
     let row = `<div style="align-self:center;color:var(--muted);font-size:12px">${["6th","5th","4th","3rd","2nd","1st"][s]}</div>`;
-    for (let f = 0; f <= REVERSE_FRETS; f++) {
+    for (let f = 0; f <= maxFret; f++) {
       const on = reverse.frets[s] === f;
       const pc = mod12(OPEN_MIDI[s] + f);
       row += `<button class="cell ${on ? "on" : ""} ${f === 0 ? "open-string" : ""}" data-string="${s}" data-fret="${f}" aria-pressed="${on}">${PC_NAMES_FLAT[pc]}</button>`;
@@ -4138,7 +4528,7 @@ function renderReverseGuitar() {
     rows.push(row);
   }
   $("reverseBoard").innerHTML =
-    `<div class="reverse-grid" style="grid-template-columns:44px repeat(${REVERSE_FRETS + 1},1fr)">${rows.join("")}</div>`;
+    `<div class="reverse-grid" style="grid-template-columns:44px repeat(${maxFret + 1},1fr)">${rows.join("")}</div>`;
   $("reverseBoard").querySelectorAll("[data-string]").forEach((b) =>
     b.addEventListener("click", () => {
       const s = Number(b.dataset.string), f = Number(b.dataset.fret);
@@ -4546,7 +4936,7 @@ track("page_view", {});
 <section id="gpModal" class="gp-modal" role="dialog" aria-modal="true" aria-labelledby="gpHeading" hidden>
   <button id="gpClose" class="gp-close" type="button" aria-label="閉じる">×</button>
   <h2 id="gpHeading">自分の記録</h2>
-  <p class="gp-sub">記録はこの端末の中だけに残る。競う相手はいない、自分の育ちを見る場所だ。</p>
+  <p class="gp-sub">記録はこのブラウザの中だけに残る。ブラウザのデータを消すと記録も消えて、端末を変えた場合の引き継ぎはまだできない。競う相手はいない、自分の育ちを見る場所だ。</p>
   <div class="gp-head">
     <button class="gp-avatar" id="gpAvatar" type="button" aria-expanded="false" aria-controls="gpIcons" aria-label="アイコンを変更">🎸</button>
     <div>
@@ -4603,8 +4993,19 @@ track("page_view", {});
     { id:"play50", mark:"🎶", name:"50回の響き", desc:"コードを合計50回鳴らす", title:"音と仲良し", xp:50 },
     { id:"use30", mark:"🍵", name:"ゆっくり30分", desc:"合計30分この道具と過ごす", title:"ゆっくり育つ人", xp:50 }
   ];
+  /* GAR ID groundwork (2026-12-22): schemaVersion / localPlayerId /
+     createdAt / updatedAt / garId / linkedAt let this local bundle be
+     linked to a future GAR ID without losing XP or achievements.
+     garId stays null until linking exists. */
+  function newLocalId() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return "local-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
   function blank() {
-    return { name:"", icon:"🎸", titleId:"", plays:0, lifetimeSaves:0,
+    var now = Date.now();
+    return { schemaVersion:1, localPlayerId:newLocalId(),
+             createdAt:now, updatedAt:now, garId:null, linkedAt:null,
+             name:"", icon:"🎸", titleId:"", plays:0, lifetimeSaves:0,
              useSeconds:0, sketchAdds:0, unlocked:{},
              chordPlays:{}, tabSeconds:{}, tabVisits:{},
              instrumentPlays:{}, hourPlays:{} };
@@ -4616,6 +5017,10 @@ track("page_view", {});
       var v = JSON.parse(raw), b = blank();
       for (var k in b) if (v && v[k] !== undefined) b[k] = v[k];
       if (!b.unlocked || typeof b.unlocked !== "object") b.unlocked = {};
+      if (!b.localPlayerId) b.localPlayerId = newLocalId();
+      if (!b.createdAt) b.createdAt = Date.now();
+      if (!b.updatedAt) b.updatedAt = b.createdAt;
+      b.schemaVersion = 1;
       ["chordPlays","tabSeconds","tabVisits","instrumentPlays","hourPlays"].forEach(function (k) {
         if (!b[k] || typeof b[k] !== "object" || Array.isArray(b[k])) b[k] = {};
       });
@@ -4623,7 +5028,8 @@ track("page_view", {});
     } catch (e) { return blank(); }
   }
   var st = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  save();
+  function save() { st.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -4915,15 +5321,20 @@ track("page_view", {});
           esc(d.lifetimeSaves > 0 ? L.deletedSaved : L.noSaved) + '</div>';
       var counts = {}, chordTotal = 0;
       saved.forEach(function (item) {
-        (item.bars || []).forEach(function (b) {
+        (item.bars || []).flatMap(function (bar) {
+          return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+        }).forEach(function (b) {
           if (!b) return;
           var name = (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
           if (name) { counts[name] = (counts[name] || 0) + 1; chordTotal++; }
         });
       });
       var recent = saved.slice(0, 3).map(function (item, i) {
-        var chords = (item.bars || []).filter(Boolean).map(function (b) { return (b.rootName || "") + (b.suffix || ""); }).join(" → ");
-        return { key:String(i), label:item.name || chords, sub:chords, count:(item.bars || []).filter(Boolean).length };
+        var flat = (item.bars || []).flatMap(function (bar) {
+          return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+        }).filter(Boolean);
+        var chords = flat.map(function (b) { return (b.rootName || "") + (b.suffix || ""); }).join(" → ");
+        return { key:String(i), label:item.name || chords, sub:chords, count:flat.length };
       });
       return '<h2 id="gpDetailTitle">' + esc(L.savesTitle) + '</h2><p class="gp-detail-lead">' + esc(L.savesLead) + '</p>' +
         '<p class="gp-detail-lead">' + esc(gpFmt(L.savedMeta, saved.length, chordTotal, chordTotal ? (chordTotal / saved.length).toFixed(1) : 0)) + '</p>' +
@@ -4997,7 +5408,9 @@ track("page_view", {});
         var item = Array.isArray(saved) ? saved[Number(button.getAttribute("data-hear-saved"))] : null;
         bars = item ? item.bars : [];
       }
-      return (Array.isArray(bars) ? bars : []).filter(Boolean).map(function (b) {
+      return (Array.isArray(bars) ? bars : []).flatMap(function (bar) {
+        return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+      }).filter(Boolean).map(function (b) {
         return (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
       });
     }
@@ -5202,8 +5615,11 @@ track("page_view", {});
     catch (e) { return fb; }
   }
   function barSigs(bars) {
-    return (Array.isArray(bars) ? bars : []).map(function (b) {
-      return b ? (b.rootName || "") + (b.suffix || "") + "/" + (b.bassName || "") : "";
+    return (Array.isArray(bars) ? bars : []).flatMap(function (bar) {
+      var parts = bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+      return parts.map(function (b) {
+        return b ? (b.rootName || "") + (b.suffix || "") + "/" + (b.bassName || "") : "";
+      });
     });
   }
   function isRare(b) {
@@ -5212,7 +5628,9 @@ track("page_view", {});
     return Array.isArray(b.intervals) && b.intervals.length >= 5;
   }
   function inspectBars(bars, silent) {
-    var filled = (Array.isArray(bars) ? bars : []).filter(Boolean);
+    var filled = (Array.isArray(bars) ? bars : []).flatMap(function (bar) {
+      return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+    }).filter(Boolean);
     if (filled.length >= 1 && st.sketchAdds < 1) st.sketchAdds = 1;
     if (filled.length >= 4) unlock("fourBars", silent);
     if (filled.some(isRare)) unlock("rareSketch", silent);
@@ -5405,9 +5823,17 @@ track("page_view", {});
   }
 
   function labelOf(bars) {
-    return bars.map(function (b) {
-      return b ? chordName(b) + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "") : "—";
+    return bars.map(function (bar) {
+      var parts = bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+      return parts.map(function (b) {
+        return b ? chordName(b) + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "") : "—";
+      }).join(" / ");
     }).join(" ");
+  }
+  function hasChord(bars) {
+    return bars.some(function (bar) {
+      return bar && Array.isArray(bar.parts) ? bar.parts.some(Boolean) : Boolean(bar);
+    });
   }
 
   function stripParams() {
@@ -5460,7 +5886,7 @@ track("page_view", {});
 
     var current = compose.bars;
     var same = current.length === bars.length && labelOf(current) === labelOf(bars);
-    if (!same && current.some(Boolean)) {
+    if (!same && hasChord(current)) {
       var ja = typeof lang !== "undefined" && lang === "ja";
       var ok = window.confirm(ja
         ? "リンクの進行「" + labelOf(bars) + "」をスケッチに入れる？\n今のスケッチ「" + labelOf(current) + "」は置き換わる。"
@@ -5469,6 +5895,9 @@ track("page_view", {});
     }
     compose.bars = bars;
     compose.selected = 0;
+    compose.selectedPart = 0;
+    if (typeof recordChordHistory === "function")
+      bars.filter(Boolean).forEach(function (slot) { recordChordHistory(slot); });
     $("barCount").value = String(bars.length);
     persistBars(); // same as loading from Saved; Saved itself waits for the Save button
     renderBars();
