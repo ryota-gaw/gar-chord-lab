@@ -5333,7 +5333,8 @@ track("page_view", {});
     "dim": "dim", "dim7": "dim7", "aug": "aug", "+": "aug",
     "sus4": "sus4", "sus": "sus4", "7sus4": "7sus4",
     "6": "6", "m6": "m6", "add9": "add9", "madd9": "madd9",
-    "9": "9", "maj9": "maj9", "m9": "m9", "m9(11)": "m9(11)"
+    "9": "9", "maj9": "maj9", "m9": "m9", "m9(11)": "m911",
+    "add11": "add11", "sus2": "sus2", "m7(11)": "m711"
   };
   var NATURAL = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -5379,7 +5380,7 @@ track("page_view", {});
     if (!root) return undefined;
     var qualityId = ALIASES[m[2]];
     if (!qualityId) return undefined;
-    var quality = QUALITIES.find(function (q) { return q.id === qualityId; });
+    var quality = QUALITIES.concat(REVERSE_EXTRA).find(function (q) { return q.id === qualityId; });
     if (!quality) return undefined;
     var spec = specFromQuality(root.pc, root.name, quality);
     var bassPc = root.pc;
