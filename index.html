@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Every voicing on the fretboard. Any shape, named. Save your chord progressions. By GAR STUDIO.">
 <meta name="twitter:image" content="https://garchordlab.com/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"GAR CHORD LAB","alternateName":["がるこーど","がるこーどらぼ","ガルコード","GAR CHORD","CHORD LAB"],"applicationCategory":"MusicApplication","operatingSystem":"Web","author":{"@type":"Organization","name":"GAR STUDIO"},"description":"Fretboard chord finder, guitar TAB voicing dictionary and chord progression sketchpad for composers, producers and guitarists.","inLanguage":["en","ja","zh-Hant"]}
+{"@context":"https://schema.org","@type":"WebApplication","name":"GAR CHORD LAB","alternateName":["がるこーど","がるこーどらぼ","GAR CHORD","CHORD LAB"],"applicationCategory":"MusicApplication","operatingSystem":"Web","author":{"@type":"Organization","name":"GAR STUDIO"},"description":"Fretboard chord finder, guitar TAB voicing dictionary and chord progression sketchpad for composers, producers and guitarists.","inLanguage":["en","ja","zh-Hant"]}
 </script>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
@@ -973,7 +973,7 @@ h2,h3{letter-spacing:.02em}
   <button id="garProfileChip" class="gar-profile-chip" type="button" aria-haspopup="dialog" aria-label="プロフィールと実績を開く">
     <span class="gp-icon-wrap"><span class="gp-icon" id="gpChipIcon">🎸</span></span>
     <span class="gp-blue-frame">
-      <span class="gp-name-row"><span class="gp-name" id="gpChipName">名前未設定</span><span class="gp-title" id="gpChipTitle">称号なし</span></span>
+      <span class="gp-name-row"><span class="gp-name" id="gpChipName">名称未設定</span><span class="gp-title" id="gpChipTitle">称号なし</span></span>
       <span class="gp-level-row"><span class="gp-lv" id="gpChipLv">Lv.1</span><span class="gp-bar" role="progressbar" aria-label="経験値" id="gpChipBar"><span class="gp-bar-fill" id="gpChipBarFill" style="display:block"></span></span></span>
     </span>
   </button>
@@ -1050,7 +1050,7 @@ h2,h3{letter-spacing:.02em}
   <!-- COMPOSE -->
   <section id="panel-compose" class="panel" role="tabpanel" hidden>
     <div class="panel-head">
-      <h2 data-i18n="composeTitle">Progression sketchpad</h2>
+      <h2><span data-i18n="composeTitle">Progression sketchpad</span></h2>
       <div class="controls compose-controls">
         <div class="compose-row compose-row-top">
           <label><span data-i18n="bars">Bars</span>
@@ -2246,30 +2246,30 @@ const I18N = {
   ja: {
     language: "言語",
     heroTitle: "ずっと欲しかったコードの道具。",
-    heroSub: "指板表の全ての押さえ方。見つけた形に名前を。進行は保存できる。",
-    communityTitle: "誰かのコード進行",
+    heroSub: "指板表のすべての押さえ方。見つけた形に名前を。進行は保存できる。",
+    communityTitle: "だれかのコード進行",
     communityBody: "機能開発中だ。ユーザーがもっと増えたら作れるかもしれない。応援してみるか？",
     communitySupport: "応援する",
     tabSearch: "検索", tabFretboard: "指板表", searchTitle: "コード検索", relatedChords: "関連コード", progressionHints: "進行ヒント", score: "楽譜", degreeLabel: "度数", noteLabel: "音名", tabCompose: "スケッチ", tabChords: "スケール", tabReverse: "逆引き", tabSaved: "保存", tabFeedback: "意見箱",
     composeTitle: "スケッチ", bars: "小節", tempo: "テンポ", loop: "ループ", click: "クリック",
     play: "再生", stop: "停止", clear: "クリア",
     editBar: "小節を編集", key: "キー", scale: "スケール", root: "ルート", quality: "構成",
-    hearIt: "鳴らす", putInBar: "小節に入れる", emptyBar: "空にする", voicings: "転回型",
+    hearIt: "鳴らす", putInBar: "小節に入れる", emptyBar: "空にする", voicings: "転回形",
     savedTitle: "保存した進行", savedNote: "保存はこのブラウザの中だけ。アカウント不要。ブラウザのデータを消すと記録も消える。端末を変えた場合の引き継ぎはまだできない。",
     save: "保存", saveTitle: "進行を保存", nameLabel: "名前", memoLabel: "メモ（任意）", savedDone: "保存した。", chordsTitle: "ダイアトニックコード", sevenths: "四和音",
     theoryTitle: "仕組み",
-    theoryBody: "<p><strong>ダイアトニックコード</strong>はスケールの各度数に積んだコード（I〜VII）。キーとスケールを選ぶと一覧が組み替わる。</p><p><strong>拡張コード</strong>は役割を変えずに色を足す。add9は9th、m9やm9(11)はさらに積む。<strong>裏コード</strong>はドミナント7thを三全音離れたドミナント7thに置き換える。G7がD♭7になり、ベースが半音で次のコードへ滑り込める。</p><p><strong>転回型</strong>はルートを置く弦で形が変わる。6弦・5弦・4弦・3弦ルートは別の図になり、開放弦と閉じた形にも分かれる。</p>",
+    theoryBody: "<p><strong>ダイアトニックコード</strong>はスケールの各度数に積んだコード（I〜VII）。キーとスケールを選ぶと一覧が組み替わる。</p><p><strong>拡張コード</strong>は役割を変えずに色を足す。add9は9th、m9やm9(11)はさらに積む。<strong>裏コード</strong>はドミナント7thを三全音離れたドミナント7thに置き換える。G7がD♭7になり、ベースが半音で次のコードへ滑り込める。</p><p><strong>転回形</strong>はルートを置く弦で形が変わる。6弦・5弦・4弦・3弦ルートは別の図になり、開放弦と閉じた形にも分かれる。</p>",
     reverseTitle: "逆引き",
     reverseNote: "指板をタップして押さえ方を作る。置いた弦の単音がその場で鳴る。",
-    sendToCompose: "＋スケッチ",
+    sendToCompose: "+スケッチ",
     feedbackTitle: "意見箱",
     feedbackNote: "要望や困りごとは開発者に直接届く。名前は任意、アカウント不要。",
-    fbCategory: "種類", fbCatRequest: "リクエスト", fbCatBug: "バグ報告", fbCatOther: "その他", fbName: "名前（任意）", fbMessage: "本文", fbSend: "送る",
-    byGar: "開発：GAR STUDIO",
+    fbCategory: "種類", fbCatRequest: "要望", fbCatBug: "バグ報告", fbCatOther: "その他", fbName: "名前（任意）", fbMessage: "本文", fbSend: "送る",
+    byGar: "by GAR STUDIO",
     privacyNote: "進行と記録はこのブラウザの中に残る。ブラウザのデータを消すと記録も消える。端末を変えた場合の引き継ぎはまだできない。解析が有効な場合、このブラウザに保存されるランダムなIDで訪問、再訪、機能の利用を数える。コード名は人気の集計のため、そのIDと結び付けず月ごとに匿名で数える。進行は保存時にチェックを入れた場合だけ、コード名のみ共有される。保存名、メモ、意見本文は解析へ送らない。",
-    shareStatsLabel: "この進行を匿名統計に共有する（コード名のみ、名前とメモは送らない）",
+    shareStatsLabel: "この進行を匿名統計にシェアする（コード名のみ、名前とメモは送らない）",
     analyticsOptOut: "匿名解析をオフにする", analyticsOptIn: "匿名解析をオンに戻す",
-    empty: "空", addToCompose: "＋スケッチ", inversions: "転回型", substitute: "裏コード",
+    empty: "空", addToCompose: "+スケッチ", inversions: "転回形", substitute: "裏コード",
     omitted: "省略", exact: "完全一致", noCandidate: "まだコード名が付かない。音を足すか動かしてみて。",
     notes: "構成音", savedEmpty: "まだ保存がない。", load: "開く", delete: "削除",
     fbStoredLocal: "送信先がまだ未接続のため、このブラウザの中だけに保存した。",
@@ -2282,10 +2282,10 @@ const I18N = {
     rootPosition: "基本形", inversionN: "転回形", close: "閉じる",
     share: "シェア", shareByMail: "メールでシェア", shareOnX: "Xでシェア", shareOnThreads: "Threadsでシェア",
     copyLink: "リンクをコピー", linkCopied: "リンクをコピーした。",
-    sharePrompt: "気に入ったらシェアしてね！開発者が喜ぶよ",
-    shareText: "GAR CHORD LAB — 指板表の全ての押さえ方、見つけた形に名前を、進行は保存できる。開発：GAR STUDIO。",
-    whimsy: "気まぐれ", dragHint: "小節を長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
-    pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてね。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてね。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻す？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換える？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す",
+    sharePrompt: "気に入ったらシェアしてやってくれ！開発者が喜ぶぞ",
+    shareText: "GAR CHORD LAB — 指板表のすべての押さえ方、見つけた形に名前を、進行は保存できる。by GAR STUDIO。",
+    whimsy: "気まぐれ", dragHint: "長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
+    pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてみてくれ。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてみてくれ。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻すか？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換えるか？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す",
     diatonic: "このキーのコード",
   },
   "zh-Hant": {
@@ -2323,7 +2323,7 @@ const I18N = {
     namePlaceholder: "進行名稱", memoPlaceholder: "備註（可選）",
     guitar: "吉他", piano: "鋼琴", instrument: "樂器",
     reverseNotePiano: "點按鍵盤選擇構成音，每個鍵都會即時發聲。",
-    pianoSize: "鍵盤大小", sizeMedium: "中", sizeLarge: "大", sizeFull: "全部",
+    pianoSize: "鍵盤大小", sizeMedium: "中", sizeLarge: "大", sizeFull: "すべて",
     rootPosition: "原位", inversionN: "轉位", close: "關閉",
     share: "分享", shareByMail: "用電子郵件分享", shareOnX: "分享到 X", shareOnThreads: "分享到 Threads",
     copyLink: "複製連結", linkCopied: "連結已複製。",
@@ -4875,16 +4875,16 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
-  { id: "2026-12-21-share-and-popups", date: "2026-12-21", title: "シェアのお願いとポップアップを見やすくしました",
-    body: "シェアのお願いが画面の真ん中に出るようになりました。ポップアップは開いた時に一番上から表示されます。コード選択ではこのキーのコードを下へ移し、スケッチの小節は長押しで入れ替えできることを表示しました。" },
-  { id: "2026-12-20-someones-chords", date: "2026-12-20", title: "進行ヒントと誰かのコード進行を追加しました",
-    body: "進行ヒントが4パターンになり、度数で見られるようになりました。右上のGawアイコンをタップすると、開発中の誰かのコード進行が見られます。意見箱の種別も選びやすくなりました。" },
+  { id: "2026-12-21-share-and-popups", date: "2026-12-21", title: "ポップアップ表示を見やすくしました",
+    body: "ポップアップは開いたときに一番上から表示されます。コード選択ではこのキーのコードを下へ移し、スケッチの小節は長押しで入れ替えできることを表示しました。" },
+  { id: "2026-12-20-someones-chords", date: "2026-12-20", title: "進行ヒントとだれかのコード進行を追加しました",
+    body: "進行ヒントが4パターンになり、度数で見られるようになりました。右上のGawアイコンをタップすると、開発中のだれかのコード進行が見られます。意見箱の種類も選びやすくなりました。" },
   { id: "2026-12-20-6tab", date: "2026-12-20", title: "検索タブと指板表を追加しました",
-    body: "ルートと構成からコードを引ける検索タブ、指板表タブ、楽譜表示を追加しました。転回図は横スライドで見られます。" },
+    body: "ルートと構成からコードを引ける検索タブ、指板表タブ、楽譜表示を追加しました。転回形は横スライドで見られます。" },
   { id: "2026-12-20-feedback", date: "2026-12-20", title: "意見箱が使えるようになりました",
     body: "右上の意見箱から、感想や要望をそのまま送れます。" },
   { id: "2026-12-20-launch", date: "2026-12-20", title: "GAR CHORD LAB 公開",
-    body: "指板表の全ての押さえ方、見つけた形の名前、再生できる進行メモを公開しました。" },
+    body: "指板表のすべての押さえ方、見つけた形の名前、再生できる進行メモを公開しました。" },
 ];
 function newsReadIds() { return store.get("gar-news-read", []); }
 function renderNewsBadge() {
@@ -4936,11 +4936,11 @@ track("page_view", {});
 <section id="gpModal" class="gp-modal" role="dialog" aria-modal="true" aria-labelledby="gpHeading" hidden>
   <button id="gpClose" class="gp-close" type="button" aria-label="閉じる">×</button>
   <h2 id="gpHeading">自分の記録</h2>
-  <p class="gp-sub">記録はこのブラウザの中だけに残る。ブラウザのデータを消すと記録も消えて、端末を変えた場合の引き継ぎはまだできない。競う相手はいない、自分の育ちを見る場所だ。</p>
+  <p class="gp-sub">記録はこのブラウザの中だけに残る。競う相手はいない、自分の記録を見る場所だ。ブラウザのデータを消すと記録も消えて、端末を変えた場合の引き継ぎはまだできない。</p>
   <div class="gp-head">
     <button class="gp-avatar" id="gpAvatar" type="button" aria-expanded="false" aria-controls="gpIcons" aria-label="アイコンを変更">🎸</button>
     <div>
-      <div class="gp-name-line"><span class="gp-head-name" id="gpHeadName">名前未設定</span><button class="gp-edit-btn" id="gpNameEditBtn" type="button" aria-expanded="false" aria-controls="gpNameEdit" aria-label="名前を変更" title="名前を変更"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button></div>
+      <div class="gp-name-line"><span class="gp-head-name" id="gpHeadName">名称未設定</span><button class="gp-edit-btn" id="gpNameEditBtn" type="button" aria-expanded="false" aria-controls="gpNameEdit" aria-label="名前を変更" title="名前を変更"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button></div>
       <button class="gp-title-btn" id="gpTitleBtn" type="button" aria-expanded="false" aria-controls="gpTitlesWrap">称号なし</button>
       <div class="gp-xp"><span class="gp-lvtext" id="gpLv">Lv.1</span>　経験値 <b id="gpXp">0</b> XP <span id="gpXpNext"></span></div><div class="gp-bar"><div class="gp-bar-fill" id="gpModalBarFill"></div></div>
     </div>
@@ -5058,7 +5058,7 @@ track("page_view", {});
     for (var i = 0; i < ACH.length; i++)
       if (!st.unlocked[ACH[i].id])
         return "次の実績は「" + ACH[i].name + "」。続けていけば、もっと開いていくぞ。";
-    return "実績は全部開いた。ここからは好きなだけ育てていこう。";
+    return "実績はすべて開いた。ここからは好きなだけ育てていこう。";
   }
   function spawnStars(xp, card) {
     var layer = $("gpStars");
@@ -5150,7 +5150,7 @@ track("page_view", {});
       times:"回", minutes:"分", seconds:"秒", items:"件", share:"割合",
       noChord:"まだコード別の記録が集まっていない。コードを何回か鳴らすと、ここに顔ぶれが並ぶぞ。",
       fewChord:"記録は集まり始めたところだ。もっと鳴らすと顔ぶれが育っていく。",
-      distinct:"出会ったコードは全部で{0}種類だ。",
+      distinct:"出会ったコードはすべてで{0}種類だ。",
       noTouch:"まだ触れた記録が少ない。コードを鳴らすと、楽器や時間帯の傾向がここに出るぞ。",
       instrument:"よく触っている楽器", hourBand:"よく触っている時間帯",
       guitar:"ギター", piano:"ピアノ", score:"楽譜",
@@ -5162,7 +5162,7 @@ track("page_view", {});
       noSaved:"まだ保存した進行がない。気に入った進行を保存すると、ここに傾向が出るぞ。",
       deletedSaved:"今残っている保存はないけど、保存した実績は消えていない。次に保存したら、ここに新しい傾向が出る。",
       recent:"最近の保存", savedChords:"保存によく出てくるコード", savedMeta:"保存{0}件・コード{1}個・1件あたり平均{2}個だ。",
-      saveLine:"色んなパターンの引き出しが増えてきたな( * ॑꒳ ॑*)",
+      saveLine:"色んなパターンの引き出しが増えてきたな( *´꒳` )",
       noTab:"まだタブ別の記録が集まっていない。少し使ってから開くと、よく開いているタブの顔ぶれが分かるぞ。",
       tabTime:"{0}分・{1}回開いた",
       tabs:{search:"検索",chords:"スケール",reverse:"逆引き",compose:"スケッチ",saved:"保存",fretboard:"指板表"},
@@ -5171,8 +5171,8 @@ track("page_view", {});
         search:"「検索」をよく使ってる。{0}は練習熱心だな( *´꒳` )",
         reverse:"「逆引き」をよく使ってる。{0}はコードを生み出そうとしてるんだな( *´꒳` )。",
         compose:"「スケッチ」をよく使ってる。{0}は作曲家だったんだな。いいの見つかったか？",
-        saved:"「保存」をよく使ってる。色んなパターンの引き出しが増えてきたな( * ॑꒳ ॑*)",
-        fretboard:"「指板表」をよく使ってる。{0}はほんとに練習熱心なんだな( * ॑꒳ ॑*)"
+        saved:"「保存」をよく使ってる。色んなパターンの引き出しが増えてきたな( *´꒳` )",
+        fretboard:"「指板表」をよく使ってる。{0}はほんとに練習熱心なんだな( *´꒳` )"
       },
       unnamed:"名称未設定"
     },
@@ -5197,7 +5197,7 @@ track("page_view", {});
       noSaved:"No saved progressions yet. Save one you like and its tendencies will appear here.",
       deletedSaved:"No saves remain right now, but your saving record has not disappeared. Save again and a new tendency will appear here.",
       recent:"Recent saves", savedChords:"Chords that often appear in saves", savedMeta:"{0} saves, {1} chords, {2} chords per save on average.",
-      saveLine:"Your drawer of patterns keeps growing ( * ॑꒳ ॑*)",
+      saveLine:"Your drawer of patterns keeps growing ( *´꒳` )",
       noTab:"No per-tab record yet. Use the tool a little, then come back to see which tabs you open often.",
       tabTime:"{0} min · opened {1} times",
       tabs:{search:"Search",chords:"Scale",reverse:"Name a shape",compose:"Compose",saved:"Saved",fretboard:"Fretboard"},
@@ -5206,8 +5206,8 @@ track("page_view", {});
         search:"You use Search a lot. {0}, you practice hard ( *´꒳` )",
         reverse:"You use Name a shape a lot. {0}, you are trying to give birth to chords ( *´꒳` ).",
         compose:"You use Compose a lot. {0}, so you were a composer all along. Found a good one?",
-        saved:"You use Saved a lot. Your drawer of patterns keeps growing ( * ॑꒳ ॑*)",
-        fretboard:"You use Fretboard a lot. {0}, you really do practice hard ( * ॑꒳ ॑*)"
+        saved:"You use Saved a lot. Your drawer of patterns keeps growing ( *´꒳` )",
+        fretboard:"You use Fretboard a lot. {0}, you really do practice hard ( *´꒳` )"
       },
       unnamed:"Unnamed player"
     },
@@ -5232,7 +5232,7 @@ track("page_view", {});
       noSaved:"還沒有已儲存的進行。儲存一個喜歡的進行後，傾向就會出現在這裡。",
       deletedSaved:"目前沒有留下的儲存，但儲存過的紀錄並沒有消失。下次儲存後，新的傾向會出現在這裡。",
       recent:"最近的儲存", savedChords:"儲存中常出現的和弦", savedMeta:"共 {0} 件儲存、{1} 個和弦，平均每件 {2} 個。",
-      saveLine:"你的進行抽屜越來越豐富了( * ॑꒳ ॑*)",
+      saveLine:"你的進行抽屜越來越豐富了( *´꒳` )",
       noTab:"還沒有分頁紀錄。使用一會兒後再打開，就能看到你常開啟的分頁陣容。",
       tabTime:"{0} 分鐘・開啟 {1} 次",
       tabs:{search:"搜尋",chords:"音階",reverse:"反查和弦",compose:"草稿",saved:"已儲存",fretboard:"指板表"},
@@ -5241,8 +5241,8 @@ track("page_view", {});
         search:"你常用「搜尋」。{0}練習得很認真呢( *´꒳` )",
         reverse:"你常用「反查和弦」。{0}正在試著生出新的和弦呢( *´꒳` )。",
         compose:"你常用「草稿」。原來{0}是作曲家啊。找到喜歡的了嗎？",
-        saved:"你常用「已儲存」。你的進行抽屜越來越豐富了( * ॑꒳ ॑*)",
-        fretboard:"你常用「指板表」。{0}真的練習得很認真呢( * ॑꒳ ॑*)"
+        saved:"你常用「已儲存」。你的進行抽屜越來越豐富了( *´꒳` )",
+        fretboard:"你常用「指板表」。{0}真的練習得很認真呢( *´꒳` )"
       },
       unnamed:"名稱未設定"
     }
@@ -5454,10 +5454,10 @@ track("page_view", {});
     for (var i=0;i<ACH.length;i++) if (!st.unlocked[ACH[i].id]) { next = ACH[i]; break; }
     $("gpNext").textContent = next
       ? "次の楽しみ：" + next.name + "（" + next.desc + "）"
-      : "実績は全部開いた。あとは好きなだけ鳴らして、育てていこう。";
+      : "実績はすべて開いた。あとは好きなだけ鳴らして、育てていこう。";
   }
   function render() {
-    var name = st.name || "名前未設定";
+    var name = st.name || "名称未設定";
     var title = currentTitle();
     $("gpChipIcon").textContent = st.icon;
     $("gpChipName").textContent = name;
