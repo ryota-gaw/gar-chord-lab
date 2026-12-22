@@ -1309,7 +1309,7 @@ h2,h3{letter-spacing:.02em}
 // Music core reused from GAR STUDIO's chord-traction / composition-memo tools.
 // Music core: chord specs, scales/diatonic chords, and the guitar voicing
 // search (adapted from the user's コード牽引 page, same scoring taste).
-const chordName = (c) => c.rootName + c.suffix;
+const chordName = (c) => c.unnamed ? t("unnamedChord") : c.rootName + c.suffix;
 const mod12 = (n) => ((n % 12) + 12) % 12;
 // Root picker: flat spellings (Bb, Eb...), the way the user writes them.
 const ROOTS = [
@@ -1359,6 +1359,8 @@ function specFromQuality(rootPc, rootName, q) {
     };
 }
 function qualityIdOf(spec) {
+    if (spec.unnamed)
+        return null;
     const found = QUALITIES.find((q) => q.suffix === spec.suffix &&
         q.intervals.length === spec.intervals.length &&
         q.intervals.every((v, i) => v === spec.intervals[i]));
@@ -1779,6 +1781,38 @@ function guitarPitches(frets) {
     }
     return out;
 }
+// Exact guitar shape for a set of MIDI notes (piano reverse lookup):
+// assign each note to its own string, preferring a narrow fret span.
+function fretsForMidis(midis) {
+    const notes = [...new Set(midis)].sort((a, b) => a - b);
+    if (!notes.length || notes.length > 6)
+        return null;
+    let best = null;
+    const assign = (i, used, frets) => {
+        if (i === notes.length) {
+            const pos = frets.filter((f) => f > 0);
+            const span = pos.length ? Math.max(...pos) - Math.min(...pos) : 0;
+            const score = span * 100 + Math.max(0, ...frets);
+            if (!best || score < best.score)
+                best = { frets: [...frets], score };
+            return;
+        }
+        for (let str = 0; str < 6; str++) {
+            if (used.has(str))
+                continue;
+            const fret = notes[i] - (OPEN_MIDI[str] ?? 0);
+            if (fret < 0 || fret > 15)
+                continue;
+            used.add(str);
+            frets[str] = fret;
+            assign(i + 1, used, frets);
+            frets[str] = -1;
+            used.delete(str);
+        }
+    };
+    assign(0, new Set(), [-1, -1, -1, -1, -1, -1]);
+    return best ? best.frets : null;
+}
 // Pitch class sounded on a string, for diagram dot colouring.
 function stringPc(stringIndex, fret) {
     return mod12((OPEN_MIDI[stringIndex] ?? 0) + fret);
@@ -1847,6 +1881,29 @@ function spellChord(rootPc, intervals, degNums) {
     return {
         rootName: PC_NAMES_FLAT[rootPc] ?? "C",
         toneNames: intervals.map((interval) => PC_NAMES_FLAT[mod12(rootPc + interval)] ?? "?"),
+    };
+}
+// A shape reverse lookup cannot name still belongs in the sketchpad:
+// keep it as an ordinary spec (so bars, Saved, links, favorites, and
+// undo/redo all carry it unchanged) flagged `unnamed`, rooted on the
+// bass note, with the sounded pitch classes as its intervals. The
+// shape itself lives in the slot's frets / pianoMidis as usual.
+const UNNAMED_DEG = { 0: 1, 1: 2, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5, 7: 5, 8: 6, 9: 6, 10: 7, 11: 7 };
+function unnamedSpecFromPcs(soundedPcsInOrder) {
+    const pcs = [...new Set(soundedPcsInOrder)];
+    if (!pcs.length)
+        return null;
+    const bassPc = pcs[0];
+    const intervals = pcs.map((pc) => mod12(pc - bassPc));
+    return {
+        unnamed: true,
+        rootPc: bassPc,
+        rootName: PC_NAMES_FLAT[bassPc] ?? "C",
+        suffix: "",
+        intervals,
+        degNums: intervals.map((interval) => UNNAMED_DEG[interval] ?? 1),
+        optional: [],
+        bassPc,
     };
 }
 function reverseLookup(frets) {
@@ -1998,9 +2055,9 @@ function playTone(midi, startAt, dur, peak, dest, sources) {
         osc2.onended = () => sources.delete(osc2);
     }
 }
-function strum(frets, startAt, dur, peak, dest, sources) {
+function strum(frets, startAt, dur, peak, dest, sources, spread = 0.045) {
     guitarPitches(frets).forEach((midi, i) => {
-        playTone(midi, startAt + i * 0.045, dur, peak, dest, sources);
+        playTone(midi, startAt + i * spread, dur, peak, dest, sources);
     });
 }
 // Piano-ish tone: bright attack, stacked harmonics, long natural decay.
@@ -2199,7 +2256,7 @@ function playProgression(bars, opts) {
                                 ? slot.pianoMidis : pianoMidisForSpec(slot);
                             pianoChord(notes, partStart + offset, duration, gain + 0.01, master, sources);
                         } else {
-                            strum(slot.frets, partStart + offset, duration, gain, master, sources);
+                            strum(slot.frets, partStart + offset - 0.05, duration, gain, master, sources, 0.02);
                         }
                     });
                 }
@@ -2211,21 +2268,22 @@ function playProgression(bars, opts) {
                 }
             }
         });
-        later(cycleStartCtxTime + cycleSec, () => {
+        later(cycleStartCtxTime + cycleSec - 0.3, () => {
             if (resolveFlag(opts.loop)) {
                 scheduleCycle(cycleStartCtxTime + cycleSec);
+                return;
             }
-            else {
+            later(cycleStartCtxTime + cycleSec, () => {
                 stopped = true;
                 if (activeStop === stop)
                     activeStop = null;
                 teardown(false);
                 opts.onEnd();
-            }
+            });
         });
     };
     activeStop = stop;
-    scheduleCycle(ctx.currentTime + 0.06);
+    scheduleCycle(ctx.currentTime + 0.15);
     return stop;
 }
 
@@ -2259,7 +2317,7 @@ const I18N = {
     shareStatsLabel: "Share this progression anonymously for popularity stats (chord names only, no name or memo)",
     analyticsOptOut: "Turn off anonymous analytics", analyticsOptIn: "Turn anonymous analytics back on",
     empty: "Empty", addToCompose: "+ Compose", inversions: "Inversions", substitute: "Substitute",
-    omitted: "omitted", exact: "exact match", noCandidate: "No chord name fits yet. Add or move a note.",
+    omitted: "omitted", exact: "exact match", unnamedChord: "No name", noCandidate: "No chord name fits yet. Add or move a note.",
     notes: "Notes", savedEmpty: "Nothing saved yet.", load: "Open", delete: "Delete",
     fbStoredLocal: "Feedback sending is not connected yet, so this was stored in your browser only.",
     fbSent: "Thanks — your feedback was sent.",
@@ -2304,7 +2362,7 @@ const I18N = {
     shareStatsLabel: "この進行を匿名統計にシェアする（コード名のみ、名前とメモは送らない）",
     analyticsOptOut: "匿名解析をオフにする", analyticsOptIn: "匿名解析をオンに戻す",
     empty: "空", addToCompose: "+スケッチ", inversions: "転回形", substitute: "裏コード",
-    omitted: "省略", exact: "完全一致", noCandidate: "まだコード名が付かない。音を足すか動かしてみて。",
+    omitted: "省略", exact: "完全一致", unnamedChord: "名前なし", noCandidate: "まだコード名が付かない。音を足すか動かしてみて。",
     notes: "構成音", savedEmpty: "まだ保存がない。", load: "開く", delete: "削除",
     fbStoredLocal: "送信先がまだ未接続のため、このブラウザの中だけに保存した。",
     fbSent: "ありがとう。意見を送った。",
@@ -2349,7 +2407,7 @@ const I18N = {
     shareStatsLabel: "匿名分享這個進行作人氣統計（只有和弦名稱，不含名稱與備註）",
     analyticsOptOut: "關閉匿名分析", analyticsOptIn: "重新開啟匿名分析",
     empty: "空", addToCompose: "+ Compose", inversions: "轉位", substitute: "代理和弦",
-    omitted: "省略", exact: "完全符合", noCandidate: "還找不到和弦名稱。再加一個音或移動看看。",
+    omitted: "省略", exact: "完全符合", unnamedChord: "無名稱", noCandidate: "還找不到和弦名稱。再加一個音或移動看看。",
     notes: "構成音", savedEmpty: "還沒有儲存。", load: "開啟", delete: "刪除",
     fbStoredLocal: "意見箱尚未連接，因此只儲存在這個瀏覽器裡。",
     fbSent: "謝謝，意見已送出。",
@@ -3069,6 +3127,9 @@ function barParts(bar) {
 }
 function cloneSlot(slot) {
   return slot ? { ...slot, frets: [...(slot.frets || [-1,-1,-1,-1,-1,-1])],
+    ...(slot.intervals ? { intervals: [...slot.intervals] } : {}),
+    ...(slot.degNums ? { degNums: [...slot.degNums] } : {}),
+    ...(slot.optional ? { optional: [...slot.optional] } : {}),
     ...(slot.pianoMidis ? { pianoMidis: [...slot.pianoMidis] } : {}) } : null;
 }
 function cloneBar(bar) {
@@ -3101,8 +3162,14 @@ $("tempo").value = String(clampTempo(store.get("gar-tempo", 120)));
 $("tempo").addEventListener("input", () => {
   const v = Number($("tempo").value);
   if (v >= 40 && v <= 220) store.set("gar-tempo", Math.round(v));
+  syncSketchHistoryTempo();
 });
-$("tempo").addEventListener("change", () => setTempo($("tempo").value));
+$("tempo").addEventListener("change", () => { setTempo($("tempo").value); syncSketchHistoryTempo(); });
+// Loop / click sit beside tempo, so they persist the same way.
+$("loopToggle").checked = store.get("gar-loop", true) !== false;
+$("clickToggle").checked = store.get("gar-click", false) === true;
+$("loopToggle").addEventListener("change", () => store.set("gar-loop", $("loopToggle").checked));
+$("clickToggle").addEventListener("change", () => store.set("gar-click", $("clickToggle").checked));
 
 // Chord history for the empty-pad picker: every chord put into the
 // sketchpad, from any tab, newest first. Existing bars and Saved items
@@ -3137,7 +3204,18 @@ function editorSpec() {
 const sketchHistory = { undo: [], redo: [], last: null, applying: false };
 function sketchSnapshot() {
   return JSON.stringify({ bars: compose.bars.map(cloneBar),
-    selected: compose.selected, selectedPart: compose.selectedPart });
+    selected: compose.selected, selectedPart: compose.selectedPart,
+    tempo: currentTempo() });
+}
+// A tempo change on its own is not an undo step: keep the history
+// baseline in step so undoing a bar edit does not revert the tempo.
+// Loading a Saved item goes through setTempo + persistBars instead,
+// so undoing that load restores the previous bars and tempo together.
+function syncSketchHistoryTempo() {
+  if (!sketchHistory.last) return;
+  const data = JSON.parse(sketchHistory.last);
+  data.tempo = currentTempo();
+  sketchHistory.last = JSON.stringify(data);
 }
 sketchHistory.last = sketchSnapshot();
 function updateHistoryButtons() {
@@ -3165,6 +3243,7 @@ function applySketchSnapshot(snap) {
   compose.selected = Math.min(data.selected || 0, compose.bars.length - 1);
   compose.selectedPart = Math.min(data.selectedPart || 0,
     barSplitCount(compose.bars[compose.selected]) - 1);
+  if (data.tempo) setTempo(data.tempo);
   $("barCount").value = String(compose.bars.length);
   sketchHistory.applying = true;
   persistBars();
@@ -3564,7 +3643,8 @@ function renderEditor() {
 }
 
 function putSlot(spec, frets, instrument = instruments.compose, midis = null) {
-  const chosen = frets || (collectPatterns(spec).best || {}).frets || [-1, -1, -1, -1, -1, -1];
+  const chosen = frets || (spec.unnamed && midis ? fretsForMidis(midis) : null)
+    || (collectPatterns(spec).best || {}).frets || [-1, -1, -1, -1, -1, -1];
   const slot = { ...spec, frets: [...chosen],
     ...(midis ? { pianoMidis: [...midis] } : {}) };
   const bar = compose.bars[compose.selected];
@@ -3578,8 +3658,8 @@ function putSlot(spec, frets, instrument = instruments.compose, midis = null) {
   recordChordHistory(slot);
   persistBars();
   playFrets(chosen, instrument, spec, midis);
-  track("chord_add", { chord: chordName(spec), instrument });
-  analytics.shareStats({ chords: [chordName(spec)] });
+  track("chord_add", { chord: spec.unnamed ? "unnamed" : chordName(spec), instrument });
+  if (!spec.unnamed) analytics.shareStats({ chords: [chordName(spec)] });
   const split = barSplitCount(compose.bars[compose.selected]);
   if (compose.selectedPart < split - 1) {
     compose.selectedPart++;
@@ -3884,11 +3964,14 @@ function favMinFret(frets) {
 function favShapeKey(spec, frets) {
   const base = favMinFret(frets);
   const rel = frets.map((f) => (f < 0 ? "x" : String(f - base))).join(",");
-  const qid = qualityIdOf(spec) || spec.suffix;
+  const qid = spec.unnamed ? "unnamed:" + spec.intervals.join(",")
+    : qualityIdOf(spec) || spec.suffix;
   const bass = spec.bassPc === undefined ? "" : "/" + mod12(spec.bassPc - spec.rootPc);
   return qid + "|" + rel + bass;
 }
 function favLabel(spec, frets) {
+  if (spec.unnamed)
+    return "●" + chordName(spec) + "(" + favMinFret(frets) + "f)";
   const suffix = ({ maj7: "M7", mMaj7: "mM7", "": "M" })[spec.suffix] ?? spec.suffix;
   const bass = spec.bassName ? "/" + spec.bassName : "";
   return "●" + suffix + bass + "(" + favMinFret(frets) + "f)";
@@ -3904,6 +3987,7 @@ function favToggle(spec, frets) {
   if (i >= 0) list.splice(i, 1);
   else list.push({
     key, qualityId: qualityIdOf(spec), suffix: spec.suffix,
+    ...(spec.unnamed ? { unnamed: true } : {}),
     intervals: [...spec.intervals], degNums: [...spec.degNums],
     optional: [...(spec.optional || [])],
     rootPc: spec.rootPc, rootName: spec.rootName,
@@ -3951,12 +4035,13 @@ function favTransposed(fav, rootPc) {
 }
 function favSpecFor(fav, rootPc) {
   const root = ROOTS.find((r) => r.pc === rootPc) || ROOTS[0];
-  const spec = { rootPc, rootName: root.name, suffix: fav.suffix,
+  const spec = { rootPc, rootName: fav.unnamed ? "" : root.name, suffix: fav.suffix,
+    ...(fav.unnamed ? { unnamed: true } : {}),
     intervals: [...fav.intervals], degNums: [...fav.degNums],
     optional: [...(fav.optional || [])] };
   if (fav.bassPc !== undefined) {
     spec.bassPc = mod12(fav.bassPc + mod12(rootPc - fav.rootPc));
-    spec.bassName = rootNameOf(spec.bassPc);
+    if (!fav.unnamed) spec.bassName = rootNameOf(spec.bassPc);
   }
   return spec;
 }
@@ -4214,7 +4299,7 @@ $("saveForm").addEventListener("submit", (e) => {
   store.set("gar-saved", items);
   $("saveName").value = ""; $("saveMemo").value = "";
   track("progression_save", { saved_count: items.length });
-  const barChords = flattenBars(compose.bars).filter(Boolean).map((b) => chordName(b));
+  const barChords = flattenBars(compose.bars).filter((b) => b && !b.unnamed).map((b) => chordName(b));
   analytics.shareStats({ chords: barChords,
     progression: $("shareStatsOptIn").checked ? barChords : null });
   renderSaved();
@@ -4792,7 +4877,7 @@ function renderFretboard() {
 }
 
 // ================= REVERSE =================
-const reverse = { frets: [-1, -1, -1, -1, -1, -1], pianoMidis: [], candidate: null };
+const reverse = { frets: [-1, -1, -1, -1, -1, -1], pianoMidis: [], candidate: null, unnamedSpec: null };
 const REVERSE_FRETS = 12;
 // Piano keyboard size for Name a shape: medium / large / full (88 keys).
 // Medium and large scroll sideways. Full is split into two stacked rows
@@ -4926,6 +5011,17 @@ function renderReverseResult() {
     ? reverseLookupNotes(reverse.pianoMidis)
     : reverseLookup(reverse.frets);
   reverse.candidate = result.candidates[0] || null;
+  // No name still adds: the shape goes to the sketchpad as 名前なし.
+  reverse.unnamedSpec = reverse.candidate ? null
+    : unnamedSpecFromPcs(result.soundedPcs);
+  const toComposeBtn = $("reverseToCompose");
+  if (toComposeBtn) {
+    const canAdd = Boolean(reverse.candidate || reverse.unnamedSpec);
+    toComposeBtn.disabled = !canAdd;
+    toComposeBtn.style.opacity = canAdd ? "" : ".4";
+    toComposeBtn.style.cursor = canAdd ? "" : "default";
+    toComposeBtn.title = "";
+  }
   const box = $("reverseResult");
   if (!result.candidates.length) {
     box.innerHTML = `<p class="note">${t("notes")}: ${result.noteNames.join(" ") || "—"} · ${t("noCandidate")}</p>`;
@@ -4979,13 +5075,14 @@ $("reversePlay").addEventListener("click", () => {
   }
 });
 $("reverseToCompose").addEventListener("click", (event) => {
-  if (!reverse.candidate) return;
+  const spec = reverse.candidate ? reverse.candidate.spec : reverse.unnamedSpec;
+  if (!spec) return;
   if (instruments.reverse === "piano") {
-    addToComposeAnimated(event.currentTarget, reverse.candidate.spec, null, "piano",
+    addToComposeAnimated(event.currentTarget, spec, null, "piano",
       [...reverse.pianoMidis].sort((a, b) => a - b));
   } else {
-    addToComposeAnimated(event.currentTarget, reverse.candidate.spec,
-      reverse.frets, "guitar");
+    addToComposeAnimated(event.currentTarget, spec,
+      reverse.frets, "guitar", spec.unnamed ? guitarPitches(reverse.frets) : null);
   }
   // Stay on Reverse lookup; the star motion shows it was added.
 });
@@ -5259,6 +5356,10 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-unnamed-shape", date: "2026-12-22", title: "名前が付かない形もスケッチに入れられるようになりました",
+    body: "逆引きで作った形は、コード名が付かなくても名前なしとしてスケッチに残せます。クリック音のズレも直しました。" },
+  { id: "2026-12-22-playback-settings", date: "2026-12-22", title: "再生の設定が残るようになりました",
+    body: "ブラウザを更新してもループとクリックの設定が残ります。保存した進行を開いて戻すと、BPMも一緒に元に戻ります。" },
   { id: "2026-12-22-bpm-save", date: "2026-12-22", title: "BPMが残るようになりました",
     body: "ブラウザを更新してもBPMが残ります。保存した進行を開くと、そのときのBPMになります。" },
   { id: "2026-12-22-undo-redo", date: "2026-12-22", title: "スケッチの操作を戻せるようになりました",
@@ -5557,7 +5658,7 @@ track("page_view", {});
       tap:"タップで詳細",
       playsTitle:"よく鳴らしてるコード", playsLead:"鳴らしたコードを数えている。今の顔ぶれだ。使い続けていけば顔ぶれが変わるかもな。",
       touchTitle:"コードに触れた時間", touchLead:"鳴らした回数から出した目安だ。どんな触り方をしているか見てみよう。",
-      savesTitle:"保存した進行の傾向", savesLead:"保存してある進行から、最近のものとよく出てくるコードを見る。",
+      unnamedChord:"名前なし", savesTitle:"保存した進行の傾向", savesLead:"保存してある進行から、最近のものとよく出てくるコードを見る。",
       useTitle:"よく開いているタブ", useLead:"タブごとに過ごした時間と開いた回数を見ている。",
       times:"回", minutes:"分", seconds:"秒", items:"件", share:"割合",
       noChord:"まだコード別の記録が集まっていない。コードを何回か鳴らすと、ここに顔ぶれが並ぶぞ。",
@@ -5592,7 +5693,7 @@ track("page_view", {});
       tap:"Tap for details",
       playsTitle:"Chords you keep coming back to", playsLead:"Counting every chord you play. These are the faces for now. Keep playing, and the lineup may change.",
       touchTitle:"Time spent with chords", touchLead:"An estimate from how often you play. Let's see how you tend to explore.",
-      savesTitle:"Your saved progressions", savesLead:"Recent saves and the chords that keep showing up in them.",
+      unnamedChord:"No name", savesTitle:"Your saved progressions", savesLead:"Recent saves and the chords that keep showing up in them.",
       useTitle:"Tabs you open often", useLead:"Time spent in each tab, and how often you open it.",
       times:"plays", minutes:"min", seconds:"sec", items:"saved", share:"share",
       noChord:"No per-chord record yet. Play a few chords and the faces will gather here.",
@@ -5627,7 +5728,7 @@ track("page_view", {});
       tap:"點按看詳細",
       playsTitle:"你常彈的和弦", playsLead:"正在計算你彈過的和弦，這是目前的陣容。繼續使用下去，陣容也可能會改變。",
       touchTitle:"接觸和弦的時間", touchLead:"依彈奏次數估算。來看看你平常怎麼探索。",
-      savesTitle:"已儲存進行的傾向", savesLead:"從已儲存的進行中，看最近的作品和常出現的和弦。",
+      unnamedChord:"無名稱", savesTitle:"已儲存進行的傾向", savesLead:"從已儲存的進行中，看最近的作品和常出現的和弦。",
       useTitle:"你常開啟的分頁", useLead:"正在記錄每個分頁停留的時間和開啟次數。",
       times:"次", minutes:"分鐘", seconds:"秒", items:"件", share:"比例",
       noChord:"還沒有個別和弦的紀錄。彈幾個和弦後，陣容就會出現在這裡。",
@@ -5737,6 +5838,7 @@ track("page_view", {});
           return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
         }).forEach(function (b) {
           if (!b) return;
+          if (b.unnamed) return;
           var name = (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
           if (name) { counts[name] = (counts[name] || 0) + 1; chordTotal++; }
         });
@@ -5745,7 +5847,7 @@ track("page_view", {});
         var flat = (item.bars || []).flatMap(function (bar) {
           return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
         }).filter(Boolean);
-        var chords = flat.map(function (b) { return (b.rootName || "") + (b.suffix || ""); }).join(" → ");
+        var chords = flat.map(function (b) { return b.unnamed ? L.unnamedChord : (b.rootName || "") + (b.suffix || ""); }).join(" → ");
         return { key:String(i), label:item.name || chords, sub:chords, count:flat.length };
       });
       return '<h2 id="gpDetailTitle">' + esc(L.savesTitle) + '</h2><p class="gp-detail-lead">' + esc(L.savesLead) + '</p>' +
@@ -5822,7 +5924,7 @@ track("page_view", {});
       }
       return (Array.isArray(bars) ? bars : []).flatMap(function (bar) {
         return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
-      }).filter(Boolean).map(function (b) {
+      }).filter(Boolean).filter(function (b) { return !b.unnamed; }).map(function (b) {
         return (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
       });
     }
@@ -6030,7 +6132,8 @@ track("page_view", {});
     return (Array.isArray(bars) ? bars : []).flatMap(function (bar) {
       var parts = bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
       return parts.map(function (b) {
-        return b ? (b.rootName || "") + (b.suffix || "") + "/" + (b.bassName || "") : "";
+        return b ? (b.unnamed ? "unnamed:" + (b.frets || []).join(",")
+          : (b.rootName || "") + (b.suffix || "") + "/" + (b.bassName || "")) : "";
       });
     });
   }
