@@ -280,6 +280,30 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .voicing-diagram .vlabel{display:block}
 .voicing-actions{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:6px}
 .voicing-actions .add-compose{padding:7px 11px;font-size:12px;border-radius:999px;white-space:nowrap}
+/* Favorite shapes (test 2026-12-22): star on voicing cards, folder row
+   pinned at the top of the saved list, popup list + detail. */
+.voicing{position:relative}
+.dcard{position:relative}
+.fav-star{position:absolute;top:2px;right:2px;z-index:2;width:34px;height:34px;min-width:34px;max-width:34px;min-height:34px;max-height:34px;flex:none;padding:0;margin:0;
+  display:grid;place-items:center;border-radius:999px;font-size:19px;line-height:1;
+  color:var(--muted);background:rgba(11,14,20,.55);border:1px solid transparent}
+.fav-star:hover{color:var(--accent);border-color:var(--accent)}
+button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,20,.55);border-color:transparent;font-size:19px}
+.saved-list .fav-folder-row{border-color:rgba(240,180,90,.45)}
+.fav-folder-main{display:flex;align-items:center;gap:12px;width:100%;padding:0;
+  background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.fav-folder-main:hover{border-color:transparent}
+.fav-folder-main svg{flex:none;color:var(--accent)}
+.fav-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fav-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}
+.fav-item-main{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:0;
+  background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.fav-item-main:hover{border-color:transparent}
+.fav-item-main .diagram{width:64px;flex:none}
+.fav-key-row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.fav-key-row button{padding:7px 11px;border-radius:999px;font-size:13px}
+.fav-key-row button[aria-pressed="true"]{background:var(--accent);color:#14100a;border-color:var(--accent);font-weight:800}
 /* + Compose: iridescent four-pointed star flies to the Compose tab,
    trailing sparkles, and bursts there. Screen does not switch. */
 .fly-to-compose{position:fixed;z-index:80;pointer-events:none;
@@ -1180,6 +1204,8 @@ h2,h3{letter-spacing:.02em}
 
   <div id="chordDetailBackdrop" class="chord-detail-backdrop" hidden></div>
   <div id="chordDetail" class="chord-detail" role="dialog" aria-modal="true" aria-labelledby="chordDetailTitle" hidden></div>
+  <div id="favBackdrop" class="chord-detail-backdrop" hidden></div>
+  <div id="favModal" class="chord-detail" role="dialog" aria-modal="true" aria-labelledby="favTitle" hidden></div>
   <div id="hintDetailBackdrop" class="chord-detail-backdrop" hidden></div>
   <div id="hintDetail" class="chord-detail" role="dialog" aria-modal="true" aria-labelledby="hintDetailTitle" hidden></div>
 
@@ -2241,7 +2267,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — every guitar voicing, any shape named, save your progressions. By GAR STUDIO.",
     whimsy: "Whimsy", dragHint: "Long-press a bar to drag and reorder", tapToAdd: "+ Tap to add a chord",
     pickChord: "Pick a chord for bar {n}", pickChordPart: "Pick a chord for bar {n}, part {part}/{split}", pickChordHint: "Choose from chords you have used before. Tap one to hear it, then put it in the bar.", recentChords: "Recently used", noRecentChords: "No chord history yet. Add a chord from Search, Scale, or Name a shape first.", splitBar: "Split bar", sendToReverse: "Reverse", collapseSplitConfirm: "Collapse this bar to one chord? Only the first chord will stay.", duplicateNext: "Duplicate to next pad", duplicateNextShort: "Next", duplicateNextConfirm: "Pad {to} already has a chord in it. Replace it with a copy of pad {from}?", confirmReplace: "Replace", confirmKeep: "Keep it", confirmCollapse: "Collapse",
-    diatonic: "In this key",
+    diatonic: "In this key", favorites: "Favorites", favoritesEmpty: "No favorites yet. Tap ☆ on a voicing to keep its shape here.", favoriteAdd: "Add to favorites", favoriteRemove: "Remove from favorites", chooseKey: "Choose a key",
   },
   ja: {
     language: "言語",
@@ -2286,7 +2312,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — 指板表のすべての押さえ方、見つけた形に名前を、進行は保存できる。by GAR STUDIO。",
     whimsy: "気まぐれ", dragHint: "長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
     pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてみてくれ。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてみてくれ。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻すか？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換えるか？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す",
-    diatonic: "このキーのコード",
+    diatonic: "このキーのコード", favorites: "お気に入り", favoritesEmpty: "まだお気に入りがない。指板図の☆を押すと、その形がここに残る。", favoriteAdd: "お気に入りに追加", favoriteRemove: "お気に入りから外す", chooseKey: "キーを選ぶ",
   },
   "zh-Hant": {
     language: "語言",
@@ -2331,7 +2357,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — 指板上的每種按法，任何形狀都有名字，和弦進行可以儲存。由 GAR STUDIO 開發。",
     whimsy: "隨心", dragHint: "長按小節即可拖曳重新排序", tapToAdd: "+ 點按加入和弦",
     pickChord: "選擇放入第 {n} 小節的和弦", pickChordPart: "選擇放入第 {n} 小節 {part}/{split} 的和弦", pickChordHint: "從以前用過的和弦中選擇。點按可以試聽，喜歡就放入小節。", recentChords: "以前用過的和弦", noRecentChords: "還沒有歷史。先從搜尋、音階或反查和弦加入一個和弦。", splitBar: "分割小節", sendToReverse: "反查", collapseSplitConfirm: "把這個小節恢復成一個和弦？只會保留第一個和弦。", duplicateNext: "複製到下一個格子", duplicateNextShort: "複製", duplicateNextConfirm: "第 {to} 格已經有和弦了。用第 {from} 格的複製取代嗎？", confirmReplace: "取代", confirmKeep: "先不要", confirmCollapse: "恢復",
-    diatonic: "這個調的和弦",
+    diatonic: "這個調的和弦", favorites: "收藏", favoritesEmpty: "還沒有收藏。點按指型圖上的☆，形狀就會留在這裡。", favoriteAdd: "加入收藏", favoriteRemove: "取消收藏", chooseKey: "選擇調性",
   },
 };
 
@@ -3440,12 +3466,18 @@ function renderEditor() {
   } else {
     $("editorVoicings").innerHTML = patterns.map((v, i) => `
       <div class="voicing">
+        ${favStarBtn(spec, v.frets)}
         <button type="button" class="voicing-diagram" data-voicing="${i}"
           aria-label="${t("hearIt")} ${chordName(spec)}">${diagramSVG(v.frets, spec.rootPc)}
           <span class="vlabel">${patternLabel(spec, v)}<br>${fretNotation(v.frets)}</span>
         </button>
         ${playBtn(`data-voicing="${i}"`)}
       </div>`).join("");
+    wireFavStars($("editorVoicings"), (btn) => {
+      const card = btn.closest(".voicing");
+      const diagram = card && card.querySelector("[data-voicing]");
+      return diagram ? { spec, frets: patterns[Number(diagram.dataset.voicing)].frets } : null;
+    });
     $("editorVoicings").querySelectorAll("[data-voicing]").forEach((b) =>
       b.addEventListener("click", () => {
         compose.voicingFrets = patterns[Number(b.dataset.voicing)].frets;
@@ -3750,6 +3782,235 @@ $("playToggleBtn").addEventListener("click", () => {
   updatePlayToggle();
 });
 
+
+// ---- Favorite chord shapes (test 2026-12-22) ----
+// Shape-based favorites: quality + relative fret shape, so the same
+// shape can be exported to reverse lookup in any key. Stored inside
+// the existing profile bundle (gar-profile-test-v1) as `favorites`.
+function favProfile() {
+  const v = store.get("gar-profile-test-v1", null);
+  return (v && typeof v === "object") ? v : {};
+}
+function favList() {
+  const list = favProfile().favorites;
+  return Array.isArray(list) ? list : [];
+}
+function favSave(list) {
+  const profile = favProfile();
+  profile.favorites = list;
+  profile.updatedAt = Date.now();
+  store.set("gar-profile-test-v1", profile);
+}
+function favMinFret(frets) {
+  const pos = frets.filter((f) => f > 0);
+  return pos.length ? Math.min(...pos) : 0;
+}
+function favShapeKey(spec, frets) {
+  const base = favMinFret(frets);
+  const rel = frets.map((f) => (f < 0 ? "x" : String(f - base))).join(",");
+  const qid = qualityIdOf(spec) || spec.suffix;
+  const bass = spec.bassPc === undefined ? "" : "/" + mod12(spec.bassPc - spec.rootPc);
+  return qid + "|" + rel + bass;
+}
+function favLabel(spec, frets) {
+  const suffix = ({ maj7: "M7", mMaj7: "mM7", "": "M" })[spec.suffix] ?? spec.suffix;
+  const bass = spec.bassName ? "/" + spec.bassName : "";
+  return "●" + suffix + bass + "(" + favMinFret(frets) + "f)";
+}
+function favIsFavorite(spec, frets) {
+  const key = favShapeKey(spec, frets);
+  return favList().some((f) => f.key === key);
+}
+function favToggle(spec, frets) {
+  const key = favShapeKey(spec, frets);
+  const list = favList();
+  const i = list.findIndex((f) => f.key === key);
+  if (i >= 0) list.splice(i, 1);
+  else list.push({
+    key, qualityId: qualityIdOf(spec), suffix: spec.suffix,
+    intervals: [...spec.intervals], degNums: [...spec.degNums],
+    optional: [...(spec.optional || [])],
+    rootPc: spec.rootPc, rootName: spec.rootName,
+    bassPc: spec.bassPc, bassName: spec.bassName,
+    frets: [...frets], label: favLabel(spec, frets), createdAt: Date.now(),
+  });
+  favSave(list);
+  return i < 0;
+}
+function favStarBtn(spec, frets, idx) {
+  const on = favIsFavorite(spec, frets);
+  const label = on ? t("favoriteRemove") : t("favoriteAdd");
+  return `<button type="button" class="fav-star" data-fav-star="1"${idx === undefined ? "" : ` data-fav-idx="${idx}"`}
+    aria-pressed="${on}" aria-label="${label}: ${escapeHtml(favLabel(spec, frets))}"
+    title="${label}">${on ? "★" : "☆"}</button>`;
+}
+// Wire every star inside a container; getShape(btn) -> {spec, frets}.
+function wireFavStars(container, getShape) {
+  container.querySelectorAll("[data-fav-star]").forEach((btn) => {
+    const shape = getShape(btn);
+    if (!shape) return;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const on = favToggle(shape.spec, shape.frets);
+      btn.textContent = on ? "★" : "☆";
+      btn.setAttribute("aria-pressed", String(on));
+      const label = on ? t("favoriteRemove") : t("favoriteAdd");
+      btn.setAttribute("aria-label", label + ": " + favLabel(shape.spec, shape.frets));
+      btn.title = label;
+      renderSaved();
+    });
+  });
+}
+// Transpose a favorite shape to a new root, keeping it on the board.
+function favTransposed(fav, rootPc) {
+  const delta = mod12(rootPc - fav.rootPc);
+  const candidates = [delta, delta - 12, delta + 12]
+    .map((shift) => fav.frets.map((f) => (f < 0 ? -1 : f + shift)))
+    .filter((frets) => frets.every((f, i) =>
+      fav.frets[i] < 0 ? f === -1 : (f >= 0 && f <= 15)));
+  if (candidates.length)
+    return candidates.sort((a, b) => Math.max(...a) - Math.max(...b))[0];
+  return fav.frets.map((f) => (f < 0 ? -1 : Math.min(15, f + delta)));
+}
+function favSpecFor(fav, rootPc) {
+  const root = ROOTS.find((r) => r.pc === rootPc) || ROOTS[0];
+  const spec = { rootPc, rootName: root.name, suffix: fav.suffix,
+    intervals: [...fav.intervals], degNums: [...fav.degNums],
+    optional: [...(fav.optional || [])] };
+  if (fav.bassPc !== undefined) {
+    spec.bassPc = mod12(fav.bassPc + mod12(rootPc - fav.rootPc));
+    spec.bassName = rootNameOf(spec.bassPc);
+  }
+  return spec;
+}
+let favDetailKey = null;
+let favDetailRootPc = null;
+function setFavOpen(open) {
+  $("favModal").hidden = !open;
+  $("favBackdrop").hidden = !open;
+  if (!open) { favDetailKey = null; favDetailRootPc = null; }
+}
+function renderFavModal() {
+  const box = $("favModal");
+  const list = [...favList()].sort((a, b) =>
+    a.rootPc - b.rootPc || a.label.localeCompare(b.label));
+  const detail = favDetailKey ? list.find((f) => f.key === favDetailKey) : null;
+  let body;
+  if (detail) {
+    // Detail first (no sound on tap): pick a key, then export the
+    // transposed shape to reverse lookup.
+    if (favDetailRootPc === null) favDetailRootPc = detail.rootPc;
+    const spec = favSpecFor(detail, favDetailRootPc);
+    const frets = favTransposed(detail, favDetailRootPc);
+    body = `
+      <button type="button" data-fav-back="1">← ${t("favorites")}</button>
+      <h3 id="favTitle" style="margin-top:10px">${escapeHtml(detail.label)} — ${chordName(spec)}</h3>
+      <div class="voicing" style="max-width:180px">
+        <button type="button" class="voicing-diagram" data-fav-hear="1"
+          aria-label="${t("hearIt")} ${chordName(spec)}">${diagramSVG(frets, spec.rootPc)}
+          <span class="vlabel">${patternLabel(spec, { bassString: Math.max(0, frets.findIndex((f) => f >= 0)) })}<br>${fretNotation(frets)}</span>
+        </button>
+      </div>
+      <p class="picker-label" style="margin-top:14px">${t("chooseKey")}</p>
+      <div class="fav-key-row">
+        ${ROOTS.map((r) => `<button type="button" data-fav-key="${r.pc}"
+          aria-pressed="${r.pc === favDetailRootPc}">${r.name}</button>`).join("")}
+      </div>
+      <div class="voicing-actions" style="justify-content:flex-start">
+        <button type="button" class="primary" data-fav-export="1">${t("sendToReverse")}</button>
+        <button type="button" data-fav-add="1">${t("addToCompose")}</button>
+        <button type="button" data-fav-remove="1">${t("favoriteRemove")}</button>
+      </div>`;
+  } else {
+    body = `
+      <h3 id="favTitle">${t("favorites")}</h3>
+      ${list.length ? `<ul class="fav-list">${list.map((fav) => {
+        const spec = favSpecFor(fav, fav.rootPc);
+        return `<li>
+          <button type="button" class="fav-item-main" data-fav-open="${escapeHtml(fav.key)}">
+            ${diagramSVG(fav.frets, fav.rootPc)}
+            <span><span class="sname">${escapeHtml(fav.label)}</span><br>
+            <span class="smeta">${chordName(spec)} · ${fretNotation(fav.frets)}</span></span>
+          </button>
+          <button type="button" class="fav-star" style="position:static" data-fav-del="${escapeHtml(fav.key)}"
+            aria-pressed="true" aria-label="${t("favoriteRemove")}: ${escapeHtml(fav.label)}"
+            title="${t("favoriteRemove")}">★</button>
+        </li>`;
+      }).join("")}</ul>`
+      : `<p class="note">${t("favoritesEmpty")}</p>`}`;
+  }
+  box.innerHTML = `
+    <button type="button" class="chord-detail-close" data-fav-close="1"
+      aria-label="${t("close")}" title="${t("close")}">✕</button>
+    ${body}`;
+  box.querySelector("[data-fav-close]").addEventListener("click", () => setFavOpen(false));
+  box.querySelectorAll("[data-fav-open]").forEach((b) =>
+    b.addEventListener("click", () => {
+      favDetailKey = b.dataset.favOpen;
+      favDetailRootPc = null;
+      renderFavModal();
+      scrollPopupTop(box);
+    }));
+  box.querySelectorAll("[data-fav-del]").forEach((b) =>
+    b.addEventListener("click", () => {
+      favSave(favList().filter((f) => f.key !== b.dataset.favDel));
+      renderFavModal();
+      renderSaved();
+      renderAll();
+    }));
+  const back = box.querySelector("[data-fav-back]");
+  if (back) back.addEventListener("click", () => {
+    favDetailKey = null; favDetailRootPc = null; renderFavModal(); scrollPopupTop(box);
+  });
+  box.querySelectorAll("[data-fav-key]").forEach((b) =>
+    b.addEventListener("click", () => {
+      favDetailRootPc = Number(b.dataset.favKey);
+      renderFavModal();
+    }));
+  const hear = box.querySelector("[data-fav-hear]");
+  if (hear && detail) hear.addEventListener("click", () => {
+    const spec = favSpecFor(detail, favDetailRootPc);
+    playFrets(favTransposed(detail, favDetailRootPc), "guitar", spec);
+  });
+  const exp = box.querySelector("[data-fav-export]");
+  if (exp && detail) exp.addEventListener("click", () => {
+    const spec = favSpecFor(detail, favDetailRootPc);
+    const frets = favTransposed(detail, favDetailRootPc);
+    setFavOpen(false);
+    sendPadToReverse({ ...spec, frets });
+  });
+  const add = box.querySelector("[data-fav-add]");
+  if (add && detail) add.addEventListener("click", () => {
+    const spec = favSpecFor(detail, favDetailRootPc);
+    const frets = favTransposed(detail, favDetailRootPc);
+    // Same flow as +スケッチ from the chord detail popup: close the
+    // popup, then fly from where the diagram was.
+    const rectEl = box.querySelector(".voicing") || add;
+    const anchor = document.createElement("span");
+    const r = rectEl.getBoundingClientRect();
+    anchor.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;pointer-events:none`;
+    document.body.appendChild(anchor);
+    setFavOpen(false);
+    addToComposeAnimated(anchor, spec, frets, "guitar");
+    setTimeout(() => anchor.remove(), 900);
+  });
+  const rem = box.querySelector("[data-fav-remove]");
+  if (rem && detail) rem.addEventListener("click", () => {
+    favSave(favList().filter((f) => f.key !== detail.key));
+    favDetailKey = null; favDetailRootPc = null;
+    renderFavModal();
+    renderSaved();
+    renderAll();
+  });
+}
+function openFavorites() {
+  favDetailKey = null;
+  favDetailRootPc = null;
+  renderFavModal();
+  setFavOpen(true);
+  scrollPopupTop($("favModal"));
+}
+
 // saved progressions (localStorage only, no account)
 function savedItems() {
   const items = store.get("gar-saved", []);
@@ -3764,7 +4025,18 @@ function savedItems() {
 }
 function renderSaved() {
   const items = savedItems();
-  $("savedList").innerHTML = items.length ? items.map((item, i) => `
+  const favCount = favList().length;
+  const folderRow = `
+    <li class="fav-folder-row">
+      <button type="button" class="fav-folder-main" data-fav-folder="1"
+        aria-haspopup="dialog" aria-label="${t("favorites")}">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
+          stroke-width="1.7" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span><span class="sname">${t("favorites")}</span><br>
+        <span class="smeta">${favCount}</span></span>
+      </button>
+    </li>`;
+  $("savedList").innerHTML = folderRow + (items.length ? items.map((item, i) => `
     <li>
       <button type="button" class="saved-main" data-hear-saved="${i}" aria-label="${t("hearIt")} ${escapeHtml(item.name)}">
         <div class="sname">${escapeHtml(item.name)}</div>
@@ -3776,7 +4048,9 @@ function renderSaved() {
         <button data-del="${i}">${t("delete")}</button>
       </div>
     </li>`).join("")
-    : `<li class="note">${t("savedEmpty")}</li>`;
+    : `<li class="note">${t("savedEmpty")}</li>`);
+  $("savedList").querySelector("[data-fav-folder]")
+    .addEventListener("click", openFavorites);
   $("savedList").querySelectorAll("[data-hear-saved]").forEach((b) =>
     b.addEventListener("click", () => {
       const item = savedItems()[Number(b.dataset.hearSaved)];
@@ -3845,6 +4119,10 @@ $("saveBackdrop").addEventListener("click", () => setSaveOpen(false));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("saveDialog").hidden) setSaveOpen(false);
 });
+$("favBackdrop").addEventListener("click", () => setFavOpen(false));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("favModal").hidden) setFavOpen(false);
+});
 $("saveForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const name = $("saveName").value.trim() || compose.bars.map(barLabel).join(" ");
@@ -3888,6 +4166,7 @@ function renderChords() {
     const best = collectPatterns(c.spec).best;
     const frets = best ? best.frets : [-1, -1, -1, -1, -1, -1];
     return `<div class="dcard">
+      ${instruments.chords === "guitar" ? favStarBtn(c.spec, frets, i) : ""}
       <button type="button" class="dcard-main" data-hear="${i}"
         aria-label="${t("hearIt")} ${chordName(c.spec)}">
         <span class="roman">${c.roman}</span>
@@ -3902,6 +4181,12 @@ function renderChords() {
       </div>
     </div>`;
   }).join("");
+  wireFavStars($("diatonicGrid"), (btn) => {
+    const c = chords[Number(btn.dataset.favIdx)];
+    if (!c) return null;
+    const best = collectPatterns(c.spec).best;
+    return { spec: c.spec, frets: best ? best.frets : [-1, -1, -1, -1, -1, -1] };
+  });
   $("diatonicGrid").querySelectorAll("[data-hear]").forEach((b) =>
     b.addEventListener("click", () => {
       const hearSpec = chords[Number(b.dataset.hear)].spec;
@@ -3978,8 +4263,9 @@ function renderChordDetail() {
   const pVoicings = pianoVoicings(spec);
   // One variation card: tapping the diagram (or ▶) sounds it,
   // + Compose files that exact shape into Compose.
-  const card = (diagram, label, hearAttrs, addAttrs) => `
+  const card = (diagram, label, hearAttrs, addAttrs, favShape = null) => `
     <div class="voicing">
+      ${favShape ? favStarBtn(favShape.spec, favShape.frets) : ""}
       <button type="button" class="voicing-diagram" ${hearAttrs}
         aria-label="${t("hearIt")} ${chordName(spec)}">${diagram}
         <span class="vlabel">${label}</span>
@@ -4006,7 +4292,7 @@ function renderChordDetail() {
             `data-pvhear="${i}"`, `data-pvadd="${i}"`)).join("")
         : patterns.map((v, i) => card(diagramSVG(v.frets, spec.rootPc),
             `${patternLabel(spec, v)}<br>${fretNotation(v.frets)}`,
-            `data-vhear="${i}"`, `data-vadd="${i}"`)).join("")}
+            `data-vhear="${i}"`, `data-vadd="${i}"`, { spec, frets: v.frets })).join("")}
     </div>
     <p class="picker-label" id="detailInversions" style="margin-top:18px">${t("inversions")}</p>
     <div class="voicing-row">
@@ -4020,10 +4306,25 @@ function renderChordDetail() {
         const v = voicingsForBass(spec, inv.bassPc)[0];
         return v ? card(diagramSVG(v.frets, spec.rootPc),
           `${chordName(spec)}/${inv.bassName}<br>${fretNotation(v.frets)}`,
-          `data-ihear="${inv.bassPc}"`, `data-iadd="${inv.bassPc}"`) : "";
+          `data-ihear="${inv.bassPc}"`, `data-iadd="${inv.bassPc}"`,
+          { spec: invSpec, frets: v.frets }) : "";
       }).join("")}
     </div>`;
   box.querySelector("[data-close-detail]").addEventListener("click", closeChordDetail);
+  wireFavStars(box, (btn) => {
+    const cardEl = btn.closest(".voicing");
+    const diagram = cardEl && cardEl.querySelector(".voicing-diagram");
+    if (!diagram) return null;
+    if (diagram.dataset.vhear !== undefined)
+      return { spec, frets: patterns[Number(diagram.dataset.vhear)].frets };
+    if (diagram.dataset.ihear !== undefined) {
+      const bassPc = Number(diagram.dataset.ihear);
+      const inv = orderedInversions.find((x) => x.bassPc === bassPc);
+      const v = voicingsForBass(spec, bassPc)[0];
+      return v && inv ? { spec: { ...spec, bassPc, bassName: inv.bassName }, frets: v.frets } : null;
+    }
+    return null;
+  });
   box.querySelector("[data-hear-detail]").addEventListener("click", () => {
     const best = collectPatterns(spec).best;
     if (best) playFrets(best.frets, mode, spec, piano ? pianoMidisForSpec(spec) : null);
@@ -4140,6 +4441,7 @@ function renderSearchCarousel(spec) {
     </div>
     <div class="search-carousel" aria-label="${chordName(spec)} ${t("inversions")}">
       ${items.map((item, i) => `<div class="dcard">
+        ${mode === "guitar" && item.frets ? favStarBtn(item.spec, item.frets, i) : ""}
         <button type="button" class="dcard-main" data-carousel-hear="${i}"
           aria-label="${t("hearIt")} ${chordName(spec)}">
           ${item.diagram}
@@ -4151,6 +4453,10 @@ function renderSearchCarousel(spec) {
         </div>
       </div>`).join("")}
     </div>`;
+  wireFavStars($("searchResult"), (btn) => {
+    const item = searchCarouselItems[Number(btn.dataset.favIdx)];
+    return item && item.frets ? { spec: item.spec, frets: item.frets } : null;
+  });
   const hear = (i) => {
     const item = searchCarouselItems[i];
     if (item) playFrets(item.frets || [], mode, item.spec, item.midis);
@@ -4875,6 +5181,24 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-favorites", date: "2026-12-22", title: "お気に入りコードを追加しました",
+    body: "指板図の右上の星で形をお気に入りに入れられます。保存リスト一番上のお気に入りフォルダから見られて、キーを選んで逆引きへ出せます。" },
+  { id: "2026-12-22-notation", date: "2026-12-22", title: "文言と表記を整えました",
+    body: "ボタンや説明の言葉を揃えて、読みやすくしました。" },
+  { id: "2026-12-22-pad-split", date: "2026-12-22", title: "スケッチのパッド分割を追加しました",
+    body: "1小節を2つ、4つに分けてコードを入れられます。複製と逆引きへのボタンも付けました。" },
+  { id: "2026-12-22-sticky-bar", date: "2026-12-22", title: "再生と保存がスクロールしても残るようになりました",
+    body: "スケッチを下までスクロールしても、再生と保存が画面の下に残ります。" },
+  { id: "2026-12-22-stat-popups", date: "2026-12-22", title: "自分の記録の詳細が見られるようになりました",
+    body: "プロフィールの数字をタップすると、よく鳴らしてるコードや時間帯などの傾向が見られます。" },
+  { id: "2026-12-22-diatonic-title", date: "2026-12-22", title: "スケールの見出しをダイアトニックコードにしました",
+    body: "中身に合わせて見出しの名前を変えました。" },
+  { id: "2026-12-21-profile", date: "2026-12-21", title: "プロフィールと実績を追加しました",
+    body: "名前や称号を設定できて、鳴らした回数や保存した進行が記録として残ります。" },
+  { id: "2026-12-21-font-animation", date: "2026-12-21", title: "フォントと開幕の星空を整えました",
+    body: "文字の雰囲気を揃えて、開いたときに星空が出るようになりました。" },
+  { id: "2026-12-21-share-link", date: "2026-12-21", title: "スケッチの共有リンクに対応しました",
+    body: "作った進行をリンクで送れるようになりました。" },
   { id: "2026-12-21-share-and-popups", date: "2026-12-21", title: "ポップアップ表示を見やすくしました",
     body: "ポップアップは開いたときに一番上から表示されます。コード選択ではこのキーのコードを下へ移し、スケッチの小節は長押しで入れ替えできることを表示しました。" },
   { id: "2026-12-20-someones-chords", date: "2026-12-20", title: "進行ヒントとだれかのコード進行を追加しました",
@@ -5006,7 +5330,7 @@ track("page_view", {});
     return { schemaVersion:1, localPlayerId:newLocalId(),
              createdAt:now, updatedAt:now, garId:null, linkedAt:null,
              name:"", icon:"🎸", titleId:"", plays:0, lifetimeSaves:0,
-             useSeconds:0, sketchAdds:0, unlocked:{},
+             useSeconds:0, sketchAdds:0, unlocked:{}, favorites:[],
              chordPlays:{}, tabSeconds:{}, tabVisits:{},
              instrumentPlays:{}, hourPlays:{} };
   }
@@ -5021,6 +5345,7 @@ track("page_view", {});
       if (!b.createdAt) b.createdAt = Date.now();
       if (!b.updatedAt) b.updatedAt = b.createdAt;
       b.schemaVersion = 1;
+      if (!Array.isArray(b.favorites)) b.favorites = [];
       ["chordPlays","tabSeconds","tabVisits","instrumentPlays","hourPlays"].forEach(function (k) {
         if (!b[k] || typeof b[k] !== "object" || Array.isArray(b[k])) b[k] = {};
       });
@@ -5029,7 +5354,10 @@ track("page_view", {});
   }
   var st = load();
   save();
-  function save() { st.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function save() { st.updatedAt = Date.now(); try {
+      var cur = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (cur && Array.isArray(cur.favorites)) st.favorites = cur.favorites;
+      localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) {
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
