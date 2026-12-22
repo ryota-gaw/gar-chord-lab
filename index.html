@@ -107,7 +107,31 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
   background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 16px;flex-wrap:wrap}
 .saved-list .sname{font-weight:700}
 .saved-list .smeta{color:var(--muted);font-size:13px}
-.saved-list .sactions{display:flex;gap:8px}
+.saved-list .sactions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.saved-list>*{min-width:0}
+.saved-list li.folder-tree-li{background:transparent;border:0;padding:2px 2px 4px;display:block;min-width:0}
+.folder-tree{min-width:0}
+.ft-row{display:flex;align-items:center;gap:6px;min-width:0}
+.ft-top{margin-top:6px}
+.ft-top:first-child{margin-top:0}
+.ft-main{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:12px;text-align:left;font-size:14.5px}
+.ft-main svg{flex:none;color:var(--accent)}
+.ft-main[aria-pressed="true"] svg{color:#14100a}
+.ft-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.ft-count{flex:none;opacity:.65;font-size:12.5px}
+.ft-children{margin-left:24px;min-width:0}
+.ft-child{position:relative;padding-left:24px;margin-top:6px}
+.ft-child::before{content:"";position:absolute;left:0;top:-6px;bottom:0;
+  border-left:2px solid var(--line)}
+.ft-child:last-child::before{bottom:50%}
+.ft-child::after{content:"";position:absolute;left:0;top:50%;width:16px;
+  border-top:2px solid var(--line)}
+.ft-manage{flex:none;padding:7px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+.ft-create .ft-main{color:var(--muted);border-style:dashed}
+.ft-create .ft-main svg{color:var(--muted)}
+.ft-fav .ft-main{border-color:rgba(240,180,90,.45)}
+.saved-folder-select{max-width:150px;padding:7px 9px;border-radius:9px;font-size:13px}
 .scale-notes{color:var(--muted);margin:0 0 14px}
 .diatonic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px}
 .dcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
@@ -132,6 +156,7 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .candidate .ctones{color:var(--muted);font-size:14px}
 .feedback-form{display:grid;gap:14px;max-width:560px}
 .feedback-form label{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+.feedback-form label[hidden]{display:none}
 .feedback-form .fb-category-field{display:grid;gap:6px;font-size:14px;color:var(--muted)}
 .fb-category-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .fb-category-options button{min-height:48px;padding:10px 8px;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-weight:700;cursor:pointer}
@@ -292,11 +317,6 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .bar-part .fav-star{top:1px;right:1px;width:30px;height:30px;min-width:30px;max-width:30px;min-height:30px;max-height:30px;font-size:17px;z-index:3}
 .bar.is-split .bar-part .fav-star{width:26px;height:26px;min-width:26px;max-width:26px;min-height:26px;max-height:26px;font-size:15px}
 .bar.is-split button.fav-star[aria-pressed="true"]{font-size:15px}
-.saved-list .fav-folder-row{border-color:rgba(240,180,90,.45)}
-.fav-folder-main{display:flex;align-items:center;gap:12px;width:100%;padding:0;
-  background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
-.fav-folder-main:hover{border-color:transparent}
-.fav-folder-main svg{flex:none;color:var(--accent)}
 .fav-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .fav-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;
   border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.02)}
@@ -1212,6 +1232,12 @@ h2,h3{letter-spacing:.02em}
       <label><span data-i18n="nameLabel">Name</span>
         <input id="saveName" type="text" placeholder="Name this progression">
       </label>
+      <label><span data-i18n="folderLabel">Folder</span>
+        <select id="saveFolder"></select>
+      </label>
+      <label id="saveFolderNewWrap" hidden><span data-i18n="folderNewName">New folder name</span>
+        <input id="saveFolderNew" type="text">
+      </label>
       <label><span data-i18n="memoLabel">Memo (optional)</span>
         <input id="saveMemo" type="text" placeholder="Memo (optional)">
       </label>
@@ -1220,6 +1246,18 @@ h2,h3{letter-spacing:.02em}
       </label>
       <button id="saveBtn" type="submit" class="primary" data-i18n="save">Save</button>
       <p id="saveStatus" class="note" role="status"></p>
+    </form>
+  </section>
+
+  <div id="folderBackdrop" class="feedback-backdrop" hidden></div>
+  <section id="folderDialog" class="panel feedback-modal save-modal" role="dialog" aria-modal="true" aria-labelledby="folderHeading" hidden>
+    <button id="folderClose" class="feedback-close" type="button" aria-label="Close">✕</button>
+    <h2 id="folderHeading">Folder</h2>
+    <form id="folderForm" class="feedback-form">
+      <label><span data-i18n="folderLabel">Folder</span>
+        <input id="folderName" type="text">
+      </label>
+      <button type="submit" class="primary" data-i18n="save">Save</button>
     </form>
   </section>
 
@@ -2433,6 +2471,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — every guitar voicing, any shape named, save your progressions. By GAR STUDIO.",
     whimsy: "Whimsy", dragHint: "Long-press a bar to drag and reorder", tapToAdd: "+ Tap to add a chord",
     pickChord: "Pick a chord for bar {n}", pickChordPart: "Pick a chord for bar {n}, part {part}/{split}", pickChordHint: "Choose from chords you have used before. Tap one to hear it, then put it in the bar.", recentChords: "Recently used", noRecentChords: "No chord history yet. Add a chord from Search, Scale, or Name a shape first.", splitBar: "Split bar", sendToReverse: "Reverse", collapseSplitConfirm: "Collapse this bar to one chord? Only the first chord will stay.", duplicateNext: "Duplicate to next pad", duplicateNextShort: "Next", duplicateNextConfirm: "Pad {to} already has a chord in it. Replace it with a copy of pad {from}?", confirmReplace: "Replace", confirmKeep: "Keep it", confirmCollapse: "Collapse",
+    folderAll: "All", folderNew: "+ Folder", folderLabel: "Folder", folderNone: "No folder", folderNewName: "New folder name", folderCreateTitle: "New folder", folderRename: "Rename", folderRenameTitle: "Rename folder", folderDelete: "Delete folder", folderDeleteConfirm: "Delete this folder? The progressions inside will stay, back in All.", folderEmpty: "Nothing in this folder yet.", folderNamePlaceholder: "Folder name",
     diatonic: "In this key", favorites: "Favorites", favoritesEmpty: "No favorites yet. Tap ☆ on a voicing to keep its shape here.", favoriteAdd: "Add to favorites", favoriteRemove: "Remove from favorites", chooseKey: "Choose a key",
   },
   ja: {
@@ -2479,6 +2518,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — 指板表のすべての押さえ方、見つけた形に名前を、進行は保存できる。by GAR STUDIO。",
     whimsy: "気まぐれ", dragHint: "長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
     pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてみてくれ。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてみてくれ。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻すか？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換えるか？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す",
+    folderAll: "すべて", folderNew: "+フォルダ", folderLabel: "フォルダ", folderNone: "フォルダなし", folderNewName: "新しいフォルダの名前", folderCreateTitle: "フォルダを作る", folderRename: "名前変更", folderRenameTitle: "フォルダの名前を変更", folderDelete: "フォルダを削除", folderDeleteConfirm: "このフォルダを削除するか？中の進行は消えず、すべてに戻る。", folderEmpty: "このフォルダにはまだ何もない。", folderNamePlaceholder: "フォルダの名前",
     diatonic: "このキーのコード", favorites: "お気に入り", favoritesEmpty: "まだお気に入りがない。指板図の☆を押すと、その形がここに残る。", favoriteAdd: "お気に入りに追加", favoriteRemove: "お気に入りから外す", chooseKey: "キーを選ぶ",
   },
   "zh-Hant": {
@@ -2525,6 +2565,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — 指板上的每種按法，任何形狀都有名字，和弦進行可以儲存。由 GAR STUDIO 開發。",
     whimsy: "隨心", dragHint: "長按小節即可拖曳重新排序", tapToAdd: "+ 點按加入和弦",
     pickChord: "選擇放入第 {n} 小節的和弦", pickChordPart: "選擇放入第 {n} 小節 {part}/{split} 的和弦", pickChordHint: "從以前用過的和弦中選擇。點按可以試聽，喜歡就放入小節。", recentChords: "以前用過的和弦", noRecentChords: "還沒有歷史。先從搜尋、音階或反查和弦加入一個和弦。", splitBar: "分割小節", sendToReverse: "反查", collapseSplitConfirm: "把這個小節恢復成一個和弦？只會保留第一個和弦。", duplicateNext: "複製到下一個格子", duplicateNextShort: "複製", duplicateNextConfirm: "第 {to} 格已經有和弦了。用第 {from} 格的複製取代嗎？", confirmReplace: "取代", confirmKeep: "先不要", confirmCollapse: "恢復",
+    folderAll: "全部", folderNew: "+資料夾", folderLabel: "資料夾", folderNone: "不放入資料夾", folderNewName: "新資料夾名稱", folderCreateTitle: "新增資料夾", folderRename: "重新命名", folderRenameTitle: "重新命名資料夾", folderDelete: "刪除資料夾", folderDeleteConfirm: "要刪除這個資料夾嗎？裡面的進行不會消失，會回到全部。", folderEmpty: "這個資料夾還沒有內容。", folderNamePlaceholder: "資料夾名稱",
     diatonic: "這個調的和弦", favorites: "收藏", favoritesEmpty: "還沒有收藏。點按指型圖上的☆，形狀就會留在這裡。", favoriteAdd: "加入收藏", favoriteRemove: "取消收藏", chooseKey: "選擇調性",
   },
 };
@@ -4204,8 +4245,11 @@ function renderFavModal() {
   const list = [...favList()].sort((a, b) =>
     a.rootPc - b.rootPc || a.label.localeCompare(b.label));
   const detail = favDetailKey ? list.find((f) => f.key === favDetailKey) : null;
+  // The favorites list itself lives in the Saved tab list (like the
+  // other folders); this popup is only the detail for one shape.
+  if (!detail) { setFavOpen(false); return; }
   let body;
-  if (detail) {
+  {
     // Detail first (no sound on tap): pick a key, then export the
     // transposed shape to reverse lookup.
     if (favDetailRootPc === null) favDetailRootPc = detail.rootPc;
@@ -4230,47 +4274,14 @@ function renderFavModal() {
         <button type="button" data-fav-add="1">${t("addToCompose")}</button>
         <button type="button" data-fav-remove="1">${t("favoriteRemove")}</button>
       </div>`;
-  } else {
-    body = `
-      <h3 id="favTitle">${t("favorites")}</h3>
-      ${list.length ? `<ul class="fav-list">${list.map((fav) => {
-        const spec = favSpecFor(fav, fav.rootPc);
-        return `<li>
-          <button type="button" class="fav-item-main" data-fav-open="${escapeHtml(fav.key)}">
-            ${diagramSVG(fav.frets, fav.rootPc)}
-            <span><span class="sname">${escapeHtml(fav.label)}</span><br>
-            <span class="smeta">${chordName(spec)} · ${fretNotation(fav.frets)}</span></span>
-          </button>
-          <button type="button" class="fav-star" style="position:static" data-fav-del="${escapeHtml(fav.key)}"
-            aria-pressed="true" aria-label="${t("favoriteRemove")}: ${escapeHtml(fav.label)}"
-            title="${t("favoriteRemove")}">★</button>
-        </li>`;
-      }).join("")}</ul>`
-      : `<p class="note">${t("favoritesEmpty")}</p>`}`;
   }
   box.innerHTML = `
     <button type="button" class="chord-detail-close" data-fav-close="1"
       aria-label="${t("close")}" title="${t("close")}">✕</button>
     ${body}`;
   box.querySelector("[data-fav-close]").addEventListener("click", () => setFavOpen(false));
-  box.querySelectorAll("[data-fav-open]").forEach((b) =>
-    b.addEventListener("click", () => {
-      favDetailKey = b.dataset.favOpen;
-      favDetailRootPc = null;
-      renderFavModal();
-      scrollPopupTop(box);
-    }));
-  box.querySelectorAll("[data-fav-del]").forEach((b) =>
-    b.addEventListener("click", () => {
-      favSave(favList().filter((f) => f.key !== b.dataset.favDel));
-      renderFavModal();
-      renderSaved();
-      renderAll();
-    }));
   const back = box.querySelector("[data-fav-back]");
-  if (back) back.addEventListener("click", () => {
-    favDetailKey = null; favDetailRootPc = null; renderFavModal(); scrollPopupTop(box);
-  });
+  if (back) back.addEventListener("click", () => setFavOpen(false));
   box.querySelectorAll("[data-fav-key]").forEach((b) =>
     b.addEventListener("click", () => {
       favDetailRootPc = Number(b.dataset.favKey);
@@ -4306,15 +4317,13 @@ function renderFavModal() {
   const rem = box.querySelector("[data-fav-remove]");
   if (rem && detail) rem.addEventListener("click", () => {
     favSave(favList().filter((f) => f.key !== detail.key));
-    favDetailKey = null; favDetailRootPc = null;
-    renderFavModal();
+    setFavOpen(false);
     renderSaved();
     renderAll();
   });
 }
-function openFavorites() {
-  track("favorites_open", {});
-  favDetailKey = null;
+function openFavDetail(key) {
+  favDetailKey = key;
   favDetailRootPc = null;
   renderFavModal();
   setFavOpen(true);
@@ -4333,34 +4342,213 @@ function savedItems() {
   if (changed) store.set("gar-saved", items);
   return items;
 }
+
+// Saved folders (2026-12-22): one progression belongs to at most one
+// folder. Folder definitions live in gar-saved-folders; each saved item
+// carries folderId (absent/null = no folder, so old saves open as-is).
+// The gar-saved array shape and the profile bundle are untouched.
+let savedFolderFilter = null; // null = all, "__favorites" = favorites list, else folder id
+function savedFolders() {
+  const f = store.get("gar-saved-folders", []);
+  return Array.isArray(f) ? f.filter((x) => x && x.id && x.name) : [];
+}
+function storeFolders(folders) { store.set("gar-saved-folders", folders); }
+function createFolder(name) {
+  const clean = String(name || "").trim();
+  if (!clean) return null;
+  const folders = savedFolders();
+  const existing = folders.find((f) => f.name === clean);
+  if (existing) return existing;
+  const folder = { id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+    : "folder-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
+    name: clean, createdAt: Date.now() };
+  folders.push(folder);
+  storeFolders(folders);
+  return folder;
+}
+let folderDialogDone = null;
+function openFolderNameDialog(title, initial, onOk) {
+  $("folderHeading").textContent = title;
+  $("folderName").value = initial || "";
+  $("folderName").placeholder = t("folderNamePlaceholder");
+  folderDialogDone = onOk;
+  $("folderDialog").hidden = false;
+  $("folderBackdrop").hidden = false;
+  scrollPopupTop($("folderDialog"));
+  $("folderName").focus();
+}
+function closeFolderNameDialog() {
+  $("folderDialog").hidden = true;
+  $("folderBackdrop").hidden = true;
+  folderDialogDone = null;
+}
+$("folderClose").addEventListener("click", closeFolderNameDialog);
+$("folderBackdrop").addEventListener("click", closeFolderNameDialog);
+$("folderForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const name = $("folderName").value.trim();
+  const done = folderDialogDone;
+  closeFolderNameDialog();
+  if (name && done) done(name);
+});
+function folderOptionsHtml(selectedId) {
+  return `<option value="">${t("folderNone")}</option>` +
+    savedFolders().map((f) =>
+      `<option value="${escapeHtml(f.id)}"${f.id === selectedId ? " selected" : ""}>${escapeHtml(f.name)}</option>`).join("") +
+    `<option value="__new">${t("folderNew")}</option>`;
+}
+function populateSaveFolder() {
+  const sel = $("saveFolder");
+  if (!sel) return;
+  sel.innerHTML = folderOptionsHtml(savedFolderFilter);
+  $("saveFolderNewWrap").hidden = sel.value !== "__new";
+  $("saveFolderNew").placeholder = t("folderNamePlaceholder");
+}
+
 function renderSaved() {
   const items = savedItems();
+  const folders = savedFolders();
+  if (savedFolderFilter && savedFolderFilter !== "__favorites" && !folders.some((f) => f.id === savedFolderFilter)) savedFolderFilter = null;
   const favCount = favList().length;
-  const folderRow = `
-    <li class="fav-folder-row">
-      <button type="button" class="fav-folder-main" data-fav-folder="1"
-        aria-haspopup="dialog" aria-label="${t("favorites")}">
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor"
-          stroke-width="1.7" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
-        <span><span class="sname">${t("favorites")}</span><br>
-        <span class="smeta">${favCount}</span></span>
-      </button>
-    </li>`;
-  $("savedList").innerHTML = folderRow + (items.length ? items.map((item, i) => `
+  const folderIcon = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+    stroke-width="1.7" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+  const folderTree = `
+    <li class="folder-tree-li"><div class="folder-tree" role="group" aria-label="${t("folderLabel")}">
+      <div class="ft-row ft-top ft-fav">
+        <button type="button" class="ft-main" data-fav-folder="1"
+          aria-pressed="${savedFolderFilter === "__favorites"}" aria-label="${t("favorites")}">
+          ${folderIcon}<span class="ft-name">${t("favorites")}</span><span class="ft-count">${favCount}</span>
+        </button>
+      </div>
+      <div class="ft-row ft-top">
+        <button type="button" class="ft-main" data-folder-filter="" aria-pressed="${savedFolderFilter === null}">
+          ${folderIcon}<span class="ft-name">${t("folderAll")}</span><span class="ft-count">${items.length}</span>
+        </button>
+      </div>
+      <div class="ft-children">
+        ${folders.map((f) => `
+        <div class="ft-row ft-child">
+          <button type="button" class="ft-main" data-folder-filter="${escapeHtml(f.id)}" aria-pressed="${savedFolderFilter === f.id}">
+            ${folderIcon}<span class="ft-name">${escapeHtml(f.name)}</span><span class="ft-count">${items.filter((it) => it.folderId === f.id).length}</span>
+          </button>
+          ${savedFolderFilter === f.id ? `<button type="button" class="ft-manage" data-folder-rename="1">${t("folderRename")}</button>
+          <button type="button" class="ft-manage" data-folder-delete="1" aria-label="${t("folderDelete")}">✕</button>` : ""}
+        </div>`).join("")}
+        <div class="ft-row ft-child ft-create">
+          <button type="button" class="ft-main" data-folder-create="1">
+            ${folderIcon}<span class="ft-name">${t("folderNew")}</span>
+          </button>
+        </div>
+      </div>
+    </div></li>`;
+  const visible = items.map((item, i) => ({ item, i }))
+    .filter(({ item }) => !savedFolderFilter || item.folderId === savedFolderFilter);
+  const folderNameOf = (item) => {
+    const f = folders.find((x) => x.id === item.folderId);
+    return f ? f.name : "";
+  };
+  const favCards = () => {
+    const list = [...favList()].sort((a, b) =>
+      a.rootPc - b.rootPc || a.label.localeCompare(b.label));
+    return list.length ? list.map((fav) => {
+      const spec = favSpecFor(fav, fav.rootPc);
+      return `<li>
+        <button type="button" class="fav-item-main" data-fav-open="${escapeHtml(fav.key)}">
+          ${diagramSVG(fav.frets, fav.rootPc)}
+          <span><span class="sname">${escapeHtml(fav.label)}</span><br>
+          <span class="smeta">${chordName(spec)} · ${fretNotation(fav.frets)}</span></span>
+        </button>
+        <button type="button" class="fav-star" style="position:static" data-fav-del="${escapeHtml(fav.key)}"
+          aria-pressed="true" aria-label="${t("favoriteRemove")}: ${escapeHtml(fav.label)}"
+          title="${t("favoriteRemove")}">★</button>
+      </li>`;
+    }).join("") : `<li class="note">${t("favoritesEmpty")}</li>`;
+  };
+  $("savedList").innerHTML = folderTree + (savedFolderFilter === "__favorites" ? favCards()
+    : visible.length ? visible.map(({ item, i }) => `
     <li>
       <button type="button" class="saved-main" data-hear-saved="${i}" aria-label="${t("hearIt")} ${escapeHtml(item.name)}">
         <div class="sname">${escapeHtml(item.name)}</div>
-        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => barLabel(normalizeBar(b), accidentalPref(flattenBars(item.bars.map(normalizeBar))))).join(" ")}</div>
+        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => barLabel(normalizeBar(b), accidentalPref(flattenBars(item.bars.map(normalizeBar))))).join(" ")}${!savedFolderFilter && folderNameOf(item) ? ` · ${escapeHtml(folderNameOf(item))}` : ""}</div>
         ${item.memo ? `<div class="smeta">${escapeHtml(item.memo)}</div>` : ""}
       </button>
       <div class="sactions">
+        <select class="saved-folder-select" data-move-folder="${i}" aria-label="${t("folderLabel")}">${folderOptionsHtml(item.folderId || "")}</select>
         <button data-load="${i}">${t("load")}</button>
         <button data-del="${i}">${t("delete")}</button>
       </div>
     </li>`).join("")
-    : `<li class="note">${t("savedEmpty")}</li>`);
+    : `<li class="note">${savedFolderFilter ? t("folderEmpty") : t("savedEmpty")}</li>`);
   $("savedList").querySelector("[data-fav-folder]")
-    .addEventListener("click", openFavorites);
+    .addEventListener("click", () => {
+      if (savedFolderFilter !== "__favorites") track("favorites_open", {});
+      savedFolderFilter = "__favorites";
+      renderSaved();
+    });
+  $("savedList").querySelectorAll("[data-fav-open]").forEach((b) =>
+    b.addEventListener("click", () => openFavDetail(b.dataset.favOpen)));
+  $("savedList").querySelectorAll("[data-fav-del]").forEach((b) =>
+    b.addEventListener("click", () => {
+      favSave(favList().filter((f) => f.key !== b.dataset.favDel));
+      renderSaved();
+      renderAll();
+    }));
+  $("savedList").querySelectorAll("[data-folder-filter]").forEach((b) =>
+    b.addEventListener("click", () => {
+      savedFolderFilter = b.dataset.folderFilter || null;
+      renderSaved();
+    }));
+  const createBtn = $("savedList").querySelector("[data-folder-create]");
+  if (createBtn) createBtn.addEventListener("click", () =>
+    openFolderNameDialog(t("folderCreateTitle"), "", (name) => {
+      const folder = createFolder(name);
+      if (folder) savedFolderFilter = folder.id;
+      renderSaved();
+    }));
+  const renameBtn = $("savedList").querySelector("[data-folder-rename]");
+  if (renameBtn) renameBtn.addEventListener("click", () => {
+    const folder = savedFolders().find((f) => f.id === savedFolderFilter);
+    if (!folder) return;
+    openFolderNameDialog(t("folderRenameTitle"), folder.name, (name) => {
+      const folders2 = savedFolders();
+      const target = folders2.find((f) => f.id === folder.id);
+      if (target) { target.name = name; storeFolders(folders2); }
+      renderSaved();
+    });
+  });
+  const deleteBtn = $("savedList").querySelector("[data-folder-delete]");
+  if (deleteBtn) deleteBtn.addEventListener("click", async () => {
+    const folderId = savedFolderFilter;
+    if (!folderId) return;
+    if (!await garConfirm(t("folderDeleteConfirm"), t("folderDelete"))) return;
+    storeFolders(savedFolders().filter((f) => f.id !== folderId));
+    const items2 = savedItems();
+    items2.forEach((it) => { if (it.folderId === folderId) it.folderId = null; });
+    store.set("gar-saved", items2);
+    savedFolderFilter = null;
+    renderSaved();
+  });
+  $("savedList").querySelectorAll("[data-move-folder]").forEach((sel) =>
+    sel.addEventListener("change", () => {
+      const idx = Number(sel.dataset.moveFolder);
+      const apply = (folderId) => {
+        const items2 = savedItems();
+        if (!items2[idx]) return;
+        items2[idx].folderId = folderId;
+        items2[idx].updatedAt = Date.now();
+        store.set("gar-saved", items2);
+        renderSaved();
+      };
+      if (sel.value === "__new") {
+        openFolderNameDialog(t("folderCreateTitle"), "", (name) => {
+          const folder = createFolder(name);
+          apply(folder ? folder.id : null);
+        });
+        renderSaved();
+      } else {
+        apply(sel.value || null);
+      }
+    }));
   $("savedList").querySelectorAll("[data-hear-saved]").forEach((b) =>
     b.addEventListener("click", () => {
       const item = savedItems()[Number(b.dataset.hearSaved)];
@@ -4402,6 +4590,7 @@ function setSaveOpen(open) {
   $("saveDialog").hidden = !open;
   $("saveBackdrop").hidden = !open;
   if (open) {
+    populateSaveFolder();
     $("saveStatus").textContent = "";
     scrollPopupTop($("saveDialog"));
     $("saveName").focus();
@@ -4419,6 +4608,10 @@ $("quickSaveBtn").addEventListener("click", () => setSaveOpen(true));
   if (stickySave) stickySave.addEventListener("click", () => $("quickSaveBtn").click());
 }
 $("saveClose").addEventListener("click", () => setSaveOpen(false));
+$("saveFolder").addEventListener("change", () => {
+  $("saveFolderNewWrap").hidden = $("saveFolder").value !== "__new";
+  if (!$("saveFolderNewWrap").hidden) $("saveFolderNew").focus();
+});
 $("saveBackdrop").addEventListener("click", () => setSaveOpen(false));
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !$("saveDialog").hidden) setSaveOpen(false);
@@ -4431,15 +4624,21 @@ $("saveForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const savePref = accidentalPref(flattenBars(compose.bars));
   const name = $("saveName").value.trim() || compose.bars.map((bar) => barLabel(bar, savePref)).join(" ");
+  let folderId = $("saveFolder").value || null;
+  if (folderId === "__new") {
+    const folder = createFolder($("saveFolderNew").value);
+    folderId = folder ? folder.id : null;
+  }
   const items = savedItems();
   items.unshift({
     id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
       : "saved-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
     name, memo: $("saveMemo").value.trim(), createdAt: Date.now(), updatedAt: Date.now(),
-    bars: compose.bars.map(cloneBar), tempo: currentTempo(),
+    bars: compose.bars.map(cloneBar), tempo: currentTempo(), folderId,
   });
   store.set("gar-saved", items);
-  $("saveName").value = ""; $("saveMemo").value = "";
+  $("saveName").value = ""; $("saveMemo").value = ""; $("saveFolderNew").value = "";
+  savedFolderFilter = folderId;
   track("progression_save", { saved_count: items.length });
   const barChords = flattenBars(compose.bars).filter((b) => b && !b.unnamed).map((b) => chordName(b));
   analytics.shareStats({ chords: barChords,
@@ -5503,6 +5702,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-saved-folders", date: "2026-12-22", title: "保存にフォルダ分けが付きました",
+    body: "保存した進行を名前付きフォルダに分けられるようになりました。お気に入りも同じ場所で見られます。" },
   { id: "2026-12-22-note-spelling", date: "2026-12-22", title: "音名の表記を揃えました",
     body: "F♯とG♭のような同じ音の表記が、進行の中で混ざらないようになりました。" },
   { id: "2026-12-22-play-from-here", date: "2026-12-22", title: "選択した場所から再生できるようになりました",
