@@ -414,6 +414,9 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .playback-controls{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;font-size:14px;color:var(--muted)}
 .playback-controls label{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .playback-controls button{padding:9px 16px;white-space:nowrap}
+.playback-controls .history-btn{padding:9px 14px;font-size:16px;line-height:1}
+.playback-controls .history-btn svg{width:18px;height:18px;display:block}
+.playback-controls .history-btn:disabled{opacity:.35;cursor:default}
 @media (max-width:760px){
   .pad-actions{gap:8px;flex-wrap:nowrap}
   .playback-controls{gap:6px;font-size:13px;min-width:0}
@@ -1099,6 +1102,8 @@ h2,h3{letter-spacing:.02em}
     <div class="pad-actions">
       <div class="playback-controls">
         <button id="clearBtn" type="button" data-i18n="clear">Clear</button>
+        <button id="undoBtn" class="history-btn" type="button" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button id="redoBtn" class="history-btn" type="button" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       </div>
       <button id="quickSaveBtn" class="primary" type="button" data-i18n="save">Save</button>
     </div>
@@ -2236,7 +2241,7 @@ const I18N = {
     communitySupport: "Cheer it on",
     tabSearch: "Search", tabFretboard: "Fretboard", searchTitle: "Chord search", relatedChords: "Related chords", progressionHints: "Progression hints", score: "Score", degreeLabel: "Degrees", noteLabel: "Notes", tabCompose: "Compose", tabChords: "Scale", tabReverse: "Name a shape", tabSaved: "Saved", tabFeedback: "Feedback",
     composeTitle: "Progression sketchpad", bars: "Bars", tempo: "Tempo", loop: "Loop", click: "Click",
-    play: "Play", stop: "Stop", clear: "Clear",
+    play: "Play", stop: "Stop", clear: "Clear", undo: "Undo", redo: "Redo",
     editBar: "Edit bar", key: "Key", scale: "Scale", root: "Root", quality: "Quality",
     hearIt: "Hear it", putInBar: "Put in bar", emptyBar: "Empty bar", voicings: "Voicings",
     savedTitle: "Saved progressions", savedNote: "Saved in this browser only. No account needed. Clearing browser data deletes your records, and they cannot move to another device yet.",
@@ -2281,7 +2286,7 @@ const I18N = {
     communitySupport: "応援する",
     tabSearch: "検索", tabFretboard: "指板表", searchTitle: "コード検索", relatedChords: "関連コード", progressionHints: "進行ヒント", score: "楽譜", degreeLabel: "度数", noteLabel: "音名", tabCompose: "スケッチ", tabChords: "スケール", tabReverse: "逆引き", tabSaved: "保存", tabFeedback: "意見箱",
     composeTitle: "スケッチ", bars: "小節", tempo: "テンポ", loop: "ループ", click: "クリック",
-    play: "再生", stop: "停止", clear: "クリア",
+    play: "再生", stop: "停止", clear: "クリア", undo: "1つ戻す", redo: "1つ進める",
     editBar: "小節を編集", key: "キー", scale: "スケール", root: "ルート", quality: "構成",
     hearIt: "鳴らす", putInBar: "小節に入れる", emptyBar: "空にする", voicings: "転回形",
     savedTitle: "保存した進行", savedNote: "保存はこのブラウザの中だけ。アカウント不要。ブラウザのデータを消すと記録も消える。端末を変えた場合の引き継ぎはまだできない。",
@@ -2326,7 +2331,7 @@ const I18N = {
     communitySupport: "應援",
     tabSearch: "搜尋", tabFretboard: "指板表", searchTitle: "和弦搜尋", relatedChords: "相關和弦", progressionHints: "進行提示", score: "樂譜", degreeLabel: "級數", noteLabel: "音名", tabCompose: "草稿", tabChords: "音階", tabReverse: "反查和弦", tabSaved: "已儲存", tabFeedback: "意見箱",
     composeTitle: "進行草稿", bars: "小節", tempo: "速度", loop: "循環", click: "節拍器",
-    play: "播放", stop: "停止", clear: "清除",
+    play: "播放", stop: "停止", clear: "清除", undo: "復原", redo: "重做",
     editBar: "編輯小節", key: "調性", scale: "音階", root: "根音", quality: "種類",
     hearIt: "試聽", putInBar: "放入小節", emptyBar: "清空", voicings: "指型",
     savedTitle: "已儲存的進行", savedNote: "只儲存在這個瀏覽器裡。不需要帳號。清除瀏覽器資料會刪除紀錄，目前也無法轉移到其他裝置。",
@@ -3114,7 +3119,56 @@ function editorSpec() {
   const q = QUALITIES.find((x) => x.id === compose.qualityId) || QUALITIES[0];
   return specFromQuality(compose.rootPc, rootNameOf(compose.rootPc), q);
 }
-function persistBars() { store.set("gar-bars", compose.bars); }
+// Undo/redo for sketch edits: every mutation already funnels through
+// persistBars(), so snapshot there. History is session-only.
+const sketchHistory = { undo: [], redo: [], last: null, applying: false };
+function sketchSnapshot() {
+  return JSON.stringify({ bars: compose.bars.map(cloneBar),
+    selected: compose.selected, selectedPart: compose.selectedPart });
+}
+sketchHistory.last = sketchSnapshot();
+function updateHistoryButtons() {
+  const u = $("undoBtn"), r = $("redoBtn");
+  if (!u || !r) return;
+  u.disabled = !sketchHistory.undo.length;
+  r.disabled = !sketchHistory.redo.length;
+  u.setAttribute("aria-label", t("undo")); u.title = t("undo");
+  r.setAttribute("aria-label", t("redo")); r.title = t("redo");
+}
+function persistBars() {
+  store.set("gar-bars", compose.bars);
+  const snap = sketchSnapshot();
+  if (!sketchHistory.applying && snap !== sketchHistory.last) {
+    sketchHistory.undo.push(sketchHistory.last);
+    if (sketchHistory.undo.length > 50) sketchHistory.undo.shift();
+    sketchHistory.redo = [];
+  }
+  sketchHistory.last = snap;
+  updateHistoryButtons();
+}
+function applySketchSnapshot(snap) {
+  const data = JSON.parse(snap);
+  compose.bars = data.bars.map(normalizeBar);
+  compose.selected = Math.min(data.selected || 0, compose.bars.length - 1);
+  compose.selectedPart = Math.min(data.selectedPart || 0,
+    barSplitCount(compose.bars[compose.selected]) - 1);
+  $("barCount").value = String(compose.bars.length);
+  sketchHistory.applying = true;
+  persistBars();
+  sketchHistory.applying = false;
+  renderBars();
+  updateHistoryButtons();
+}
+$("undoBtn").addEventListener("click", () => {
+  if (!sketchHistory.undo.length) return;
+  sketchHistory.redo.push(sketchSnapshot());
+  applySketchSnapshot(sketchHistory.undo.pop());
+});
+$("redoBtn").addEventListener("click", () => {
+  if (!sketchHistory.redo.length) return;
+  sketchHistory.undo.push(sketchSnapshot());
+  applySketchSnapshot(sketchHistory.redo.pop());
+});
 
 // Long-press drag state for reordering bars (touch + mouse via Pointer Events).
 let barDrag = null;
@@ -5191,6 +5245,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-undo-redo", date: "2026-12-22", title: "スケッチの操作を戻せるようになりました",
+    body: "クリアの右の曲線矢印で、操作を1つ戻したり進めたりできます。" },
   { id: "2026-12-22-pad-favorite", date: "2026-12-22", title: "スケッチのパッドからもお気に入りに入れられるようになりました",
     body: "パッド右上の星を押すと、その形がお気に入りフォルダに残ります。" },
   { id: "2026-12-22-favorites", date: "2026-12-22", title: "お気に入りコードを追加しました",
