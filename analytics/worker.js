@@ -15,6 +15,7 @@
 //   and retention counting will restart.
 
 export const ALLOWED_EVENTS = new Set([
+  "favorite_add", "favorites_open",
   "page_view", "session_start", "tab_view", "instrument_switch",
   "chord_add", "progression_play", "progression_save", "progression_load",
   "reverse_lookup", "share", "share_prompt_show", "share_prompt_close",

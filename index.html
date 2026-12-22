@@ -464,6 +464,13 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .playback-controls .play-toggle[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#06231f;
   box-shadow:0 0 0 4px rgba(76,201,192,.16),0 6px 18px rgba(76,201,192,.24)}
 .playback-controls .play-toggle:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+/* Play from the selected bar/part: framed-pad icon beside the main play
+   button (which plays from the start). Outline style so the main play
+   stays the primary action. */
+.play-from-selected{background:transparent;border-color:var(--accent);color:var(--accent);box-shadow:none}
+.play-from-selected:hover{border-color:#ffd27a;color:#ffd27a}
+.play-from-selected svg{width:21px;height:21px;display:block}
+.compose-sticky-bar .play-from-selected{margin-right:auto}
 @media (max-width:760px){
   .bar{min-height:0;padding:10px 9px 42px}
   .bar-diagram{min-height:112px;margin-bottom:5px}
@@ -484,9 +491,14 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .bar-diagram .keyboard{width:min(168px,100%)}
 .bar-diagram-empty{width:min(76px,64%);height:78px}
 .bar-clear{width:30px;height:30px;right:6px;bottom:6px}
-.play-toggle{width:46px;height:38px;padding:0;display:inline-grid;place-items:center;
+.play-toggle{height:38px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;
   border-radius:999px;background:var(--accent);border-color:var(--accent);color:#14100a;
-  font-size:17px;line-height:1;box-shadow:0 6px 18px rgba(245,185,66,.22);cursor:pointer}
+  font-size:12px;font-weight:700;line-height:1;white-space:nowrap;
+  box-shadow:0 6px 18px rgba(245,185,66,.22);cursor:pointer}
+.play-toggle svg{width:20px;height:20px;flex:none}
+.play-toggle .icon-pause{display:none}
+.play-toggle[aria-pressed="true"] .icon-play{display:none}
+.play-toggle[aria-pressed="true"] .icon-pause{display:block}
 .play-toggle:hover{border-color:#ffd27a}
 .play-toggle[aria-pressed="true"]{background:var(--accent2);border-color:var(--accent2);color:#06231f;
   box-shadow:0 0 0 4px rgba(76,201,192,.16),0 6px 18px rgba(76,201,192,.24)}
@@ -498,7 +510,7 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
   .bar-diagram-empty{height:72px}
   .bar .bar-chord{font-size:17px}
   .bar .bar-notation{font-size:12px}
-  .play-toggle{width:44px;height:37px}
+  .play-toggle{height:37px;padding:0 10px}
 }
 
 /* Sketchpad controls in two fixed rows (2026-12-19): bars / tempo /
@@ -530,6 +542,24 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
   .compose-row-play .instrument-toggle button{padding:7px 11px;font-size:13px}
   .compose-row-play .whimsy-btn{padding:7px 13px;font-size:13px}
   .bar-diagram .keyboard{width:min(184px,100%)}
+}
+/* Top play pair is icon-only (|> from start / > from here; labels stay
+   in aria-label/title), so the whole play row fits one line on phones:
+   play pair + instrument toggle + Whimsy, no wrapping. The sticky bar
+   keeps its text labels. */
+.compose-row-play .play-toggle{width:42px;padding:0;justify-content:center;flex:0 0 auto}
+.compose-row-play .whimsy-btn{margin-left:auto}
+@media (max-width:760px){
+  .compose-row-play{flex-wrap:nowrap;gap:6px}
+  .compose-row-play .play-toggle{width:40px;padding:0}
+  .compose-row-play .instrument-toggle button{padding:7px 8px;font-size:12.5px}
+  .compose-row-play .whimsy-btn{padding:7px 10px;font-size:12.5px}
+}
+@media (max-width:420px){
+  .compose-row-play{gap:5px}
+  .compose-row-play .play-toggle{width:38px}
+  .compose-row-play .instrument-toggle button{padding:7px 6px;font-size:12px}
+  .compose-row-play .whimsy-btn{padding:7px 8px;font-size:12px}
 }
 
 /* 6-tab test additions: same design, only tab count / score / fretboard */
@@ -1093,7 +1123,8 @@ h2,h3{letter-spacing:.02em}
           <label class="check"><input id="clickToggle" type="checkbox"> <span data-i18n="click">Click</span></label>
         </div>
         <div class="compose-row compose-row-play">
-          <button id="playToggleBtn" class="play-toggle" type="button" aria-pressed="false" aria-label="Play" title="Play"><span id="playToggleIcon" aria-hidden="true">▶</span></button>
+          <button id="playToggleBtn" class="play-toggle" type="button" aria-pressed="false" aria-label="Play from the start" title="Play from the start"><svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14"/><path d="M19 5.5v13L9.5 12Z" fill="currentColor" stroke="none"/></svg><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+          <button id="playFromSelectedBtn" class="play-toggle play-from-selected" type="button" aria-pressed="false" aria-label="Play from the selected bar" title="Play from the selected bar"><svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13L18.5 12Z" fill="currentColor" stroke="none"/></svg><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
           <div class="instrument-toggle" role="group" aria-label="Instrument" data-instrument-for="compose"></div>
           <button id="whimsyBtn" class="whimsy-btn" type="button">✦ <span data-i18n="whimsy">Whimsy</span></button>
         </div>
@@ -1109,7 +1140,8 @@ h2,h3{letter-spacing:.02em}
     </div>
     <div id="barGrid" class="bar-grid" aria-label="Bars"></div>
     <div class="compose-sticky-bar">
-      <button id="stickyPlayBtn" class="play-toggle" type="button" aria-pressed="false" aria-label="Play" title="Play"><span id="stickyPlayIcon" aria-hidden="true">▶</span></button>
+      <button id="stickyPlayBtn" class="play-toggle" type="button" aria-pressed="false" aria-label="Play from the start" title="Play from the start"><svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5v14"/><path d="M19 5.5v13L9.5 12Z" fill="currentColor" stroke="none"/></svg><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span data-i18n="playFromStartShort">From start</span></button>
+      <button id="stickyPlayFromSelectedBtn" class="play-toggle play-from-selected" type="button" aria-pressed="false" aria-label="Play from the selected bar" title="Play from the selected bar"><svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13L18.5 12Z" fill="currentColor" stroke="none"/></svg><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span data-i18n="playFromSelectedShort">From here</span></button>
       <button id="stickySaveBtn" class="primary sticky-save" type="button" data-i18n="save">Save</button>
     </div>
     <p class="drag-hint"><span class="drag-hint-grip" aria-hidden="true">⠿</span> <span data-i18n="dragHint">Long-press a bar to drag and reorder</span></p>
@@ -1183,7 +1215,7 @@ h2,h3{letter-spacing:.02em}
       <label><span data-i18n="memoLabel">Memo (optional)</span>
         <input id="saveMemo" type="text" placeholder="Memo (optional)">
       </label>
-      <label class="share-stats"><input id="shareStatsOptIn" type="checkbox">
+      <label class="share-stats"><input id="shareStatsOptIn" type="checkbox" checked>
         <span data-i18n="shareStatsLabel">Share this progression anonymously for popularity stats (chord names only, no name or memo)</span>
       </label>
       <button id="saveBtn" type="submit" class="primary" data-i18n="save">Save</button>
@@ -2186,7 +2218,14 @@ function playProgression(bars, opts) {
     }
     const beatSec = 60 / opts.tempo;
     const barSec = beatSec * 4;
-    const cycleSec = barSec * bars.length;
+    // Optional start position (selected bar/part). The cycle runs from
+    // there to the end; looping returns to that same start position.
+    const startBar = Math.min(Math.max(opts.startBar || 0, 0), bars.length - 1);
+    const firstParts = bars[startBar] && Array.isArray(bars[startBar].parts)
+        ? bars[startBar].parts.length : 1;
+    const startPart = Math.min(Math.max(opts.startPart || 0, 0), firstParts - 1);
+    const startOffsetSec = (barSec / firstParts) * startPart;
+    const cycleSec = barSec * (bars.length - startBar) - startOffsetSec;
     // All of this playback's sound goes through one master gain. Stop ramps
     // it to zero and disconnects it, so even oscillators scheduled seconds
     // ahead (the rest of the cycle) go silent at once.
@@ -2241,10 +2280,12 @@ function playProgression(bars, opts) {
             return;
         const clickOn = resolveFlag(opts.clickOn);
         bars.forEach((bar, i) => {
-            const barStart = cycleStartCtxTime + i * barSec;
+            if (i < startBar) return;
+            const barStart = cycleStartCtxTime + (i - startBar) * barSec - startOffsetSec;
             const parts = bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
             const partSec = barSec / parts.length;
             parts.forEach((slot, partIndex) => {
+                if (i === startBar && partIndex < startPart) return;
                 const partStart = barStart + partIndex * partSec;
                 if (slot) {
                     const repeats = parts.length === 1 ? [0, beatSec * 2] : [0];
@@ -2264,6 +2305,7 @@ function playProgression(bars, opts) {
             });
             if (clickOn) {
                 for (let b = 0; b < 4; b++) {
+                    if (barStart + b * beatSec < cycleStartCtxTime - 0.001) continue;
                     click(barStart + b * beatSec, b === 0, master, sources);
                 }
             }
@@ -2299,7 +2341,7 @@ const I18N = {
     communitySupport: "Cheer it on",
     tabSearch: "Search", tabFretboard: "Fretboard", searchTitle: "Chord search", relatedChords: "Related chords", progressionHints: "Progression hints", score: "Score", degreeLabel: "Degrees", noteLabel: "Notes", tabCompose: "Compose", tabChords: "Scale", tabReverse: "Name a shape", tabSaved: "Saved", tabFeedback: "Feedback",
     composeTitle: "Progression sketchpad", bars: "Bars", tempo: "Tempo", loop: "Loop", click: "Click",
-    play: "Play", stop: "Stop", clear: "Clear", undo: "Undo", redo: "Redo",
+    play: "Play", playFromStart: "Play from the start", playFromSelected: "Play from the selected bar", playFromStartShort: "From start", playFromSelectedShort: "From here", stop: "Stop", clear: "Clear", undo: "Undo", redo: "Redo",
     editBar: "Edit bar", key: "Key", scale: "Scale", root: "Root", quality: "Quality",
     hearIt: "Hear it", putInBar: "Put in bar", emptyBar: "Empty bar", voicings: "Voicings",
     savedTitle: "Saved progressions", savedNote: "Saved in this browser only. No account needed. Clearing browser data deletes your records, and they cannot move to another device yet.",
@@ -2344,7 +2386,7 @@ const I18N = {
     communitySupport: "応援する",
     tabSearch: "検索", tabFretboard: "指板表", searchTitle: "コード検索", relatedChords: "関連コード", progressionHints: "進行ヒント", score: "楽譜", degreeLabel: "度数", noteLabel: "音名", tabCompose: "スケッチ", tabChords: "スケール", tabReverse: "逆引き", tabSaved: "保存", tabFeedback: "意見箱",
     composeTitle: "スケッチ", bars: "小節", tempo: "テンポ", loop: "ループ", click: "クリック",
-    play: "再生", stop: "停止", clear: "クリア", undo: "1つ戻す", redo: "1つ進める",
+    play: "再生", playFromStart: "最初から再生", playFromSelected: "選択位置から再生", playFromStartShort: "最初から", playFromSelectedShort: "ここから", stop: "停止", clear: "クリア", undo: "1つ戻す", redo: "1つ進める",
     editBar: "小節を編集", key: "キー", scale: "スケール", root: "ルート", quality: "構成",
     hearIt: "鳴らす", putInBar: "小節に入れる", emptyBar: "空にする", voicings: "転回形",
     savedTitle: "保存した進行", savedNote: "保存はこのブラウザの中だけ。アカウント不要。ブラウザのデータを消すと記録も消える。端末を変えた場合の引き継ぎはまだできない。",
@@ -2389,7 +2431,7 @@ const I18N = {
     communitySupport: "應援",
     tabSearch: "搜尋", tabFretboard: "指板表", searchTitle: "和弦搜尋", relatedChords: "相關和弦", progressionHints: "進行提示", score: "樂譜", degreeLabel: "級數", noteLabel: "音名", tabCompose: "草稿", tabChords: "音階", tabReverse: "反查和弦", tabSaved: "已儲存", tabFeedback: "意見箱",
     composeTitle: "進行草稿", bars: "小節", tempo: "速度", loop: "循環", click: "節拍器",
-    play: "播放", stop: "停止", clear: "清除", undo: "復原", redo: "重做",
+    play: "播放", playFromStart: "從頭播放", playFromSelected: "從選取位置播放", playFromStartShort: "從頭", playFromSelectedShort: "從這裡", stop: "停止", clear: "清除", undo: "復原", redo: "重做",
     editBar: "編輯小節", key: "調性", scale: "音階", root: "根音", quality: "種類",
     hearIt: "試聽", putInBar: "放入小節", emptyBar: "清空", voicings: "指型",
     savedTitle: "已儲存的進行", savedNote: "只儲存在這個瀏覽器裡。不需要帳號。清除瀏覽器資料會刪除紀錄，目前也無法轉移到其他裝置。",
@@ -2469,6 +2511,7 @@ const ANALYTICS_EVENTS = Object.freeze([
   "reverse_lookup", "share", "share_prompt_show", "share_prompt_close",
   "share_prompt_click", "feedback_open", "feedback_send",
   "language_switch", "piano_size_switch", "whimsy",
+  "favorite_add", "favorites_open",
 ]);
 
 const CHORD_NAME_RE = /^[A-G](#|b)?[A-Za-z0-9#+\-()]{0,12}(\/[A-G](#|b)?)?$/;
@@ -2505,6 +2548,9 @@ function sanitizeProps(event, params = {}) {
   }
   if (event === "progression_save" && params.saved_count !== undefined) {
     out.saved_count_bucket = bucketCount(params.saved_count);
+  }
+  if (event === "favorite_add" && params.favorites_count !== undefined) {
+    out.favorites_count_bucket = bucketCount(params.favorites_count);
   }
   return out;
 }
@@ -2760,7 +2806,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-22-unnamed-fix1";
+const APP_VERSION = "2026-12-22-fav-analytics1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -3132,6 +3178,7 @@ const compose = {
   voicingFrets: null,
   pianoMidis: null,
   stop: null,
+  playMode: null,
   playingBar: -1,
   playingPart: -1,
 };
@@ -3291,18 +3338,27 @@ $("redoBtn").addEventListener("click", () => {
 let barDrag = null;
 
 function updatePlayToggle() {
-  const btn = $("playToggleBtn");
-  if (!btn) return;
   const playing = Boolean(compose.stop);
-  btn.setAttribute("aria-pressed", String(playing));
-  btn.setAttribute("aria-label", t(playing ? "stop" : "play"));
-  btn.title = t(playing ? "stop" : "play");
-  $("playToggleIcon").textContent = playing ? "⏸" : "▶";
+  const groups = [
+    [["playToggleBtn", "stickyPlayBtn"], "start", "playFromStart"],
+    [["playFromSelectedBtn", "stickyPlayFromSelectedBtn"], "selected", "playFromSelected"],
+  ];
+  for (const [ids, mode, labelKey] of groups) {
+    const active = playing && compose.playMode === mode;
+    for (const id of ids) {
+      const btn = $(id);
+      if (!btn) continue;
+      btn.setAttribute("aria-pressed", String(active));
+      btn.setAttribute("aria-label", t(active ? "stop" : labelKey));
+      btn.title = t(active ? "stop" : labelKey);
+    }
+  }
 }
 
 function stopComposePlayback() {
   if (compose.stop) compose.stop();
   compose.stop = null;
+  compose.playMode = null;
   compose.playingBar = -1;
   compose.playingPart = -1;
   renderBars();
@@ -3946,22 +4002,27 @@ $("barCount").addEventListener("change", (e) => {
 });
 $("composeScale").addEventListener("change", renderEditor);
 
-$("playToggleBtn").addEventListener("click", () => {
+function startComposePlayback(fromSelected) {
   if (compose.stop) {
     stopComposePlayback();
     return;
   }
   track("progression_play", { bars: compose.bars.length });
+  compose.playMode = fromSelected ? "selected" : "start";
   compose.stop = playProgression(compose.bars, {
     instrument: instruments.compose,
     tempo: Number($("tempo").value) || 120,
+    startBar: fromSelected ? compose.selected : 0,
+    startPart: fromSelected ? compose.selectedPart : 0,
     loop: () => $("loopToggle").checked,
     clickOn: () => $("clickToggle").checked,
     onBar: (i, partIndex = 0) => { compose.playingBar = i; compose.playingPart = partIndex; renderBars(); },
-    onEnd: () => { compose.playingBar = -1; compose.playingPart = -1; compose.stop = null; renderBars(); },
+    onEnd: () => { compose.playingBar = -1; compose.playingPart = -1; compose.stop = null; compose.playMode = null; renderBars(); updatePlayToggle(); },
   });
   updatePlayToggle();
-});
+}
+$("playToggleBtn").addEventListener("click", () => startComposePlayback(false));
+$("playFromSelectedBtn").addEventListener("click", () => startComposePlayback(true));
 
 
 // ---- Favorite chord shapes (test 2026-12-22) ----
@@ -4020,6 +4081,7 @@ function favToggle(spec, frets) {
     frets: [...frets], label: favLabel(spec, frets), createdAt: Date.now(),
   });
   favSave(list);
+  if (i < 0) track("favorite_add", { favorites_count: list.length });
   return i < 0;
 }
 function favStarBtn(spec, frets, idx) {
@@ -4191,6 +4253,7 @@ function renderFavModal() {
   });
 }
 function openFavorites() {
+  track("favorites_open", {});
   favDetailKey = null;
   favDetailRootPc = null;
   renderFavModal();
@@ -4243,6 +4306,7 @@ function renderSaved() {
       const item = savedItems()[Number(b.dataset.hearSaved)];
       if (!item) return;
       if (compose.stop) compose.stop();
+      compose.playMode = null;
       compose.playingBar = -1;
       compose.playingPart = -1;
       compose.stop = playProgression(item.bars.map(normalizeBar), {
@@ -4251,7 +4315,7 @@ function renderSaved() {
         loop: () => false,
         clickOn: () => false,
         onBar: () => {},
-        onEnd: () => { compose.stop = null; updatePlayToggle(); },
+        onEnd: () => { compose.stop = null; compose.playMode = null; updatePlayToggle(); },
       });
       updatePlayToggle();
     }));
@@ -4289,16 +4353,8 @@ $("quickSaveBtn").addEventListener("click", () => setSaveOpen(true));
   const stickyPlay = $("stickyPlayBtn"), stickySave = $("stickySaveBtn");
   if (stickyPlay) {
     stickyPlay.addEventListener("click", () => $("playToggleBtn").click());
-    const syncStickyPlay = () => {
-      $("stickyPlayIcon").textContent = $("playToggleIcon").textContent;
-      stickyPlay.setAttribute("aria-pressed", $("playToggleBtn").getAttribute("aria-pressed") || "false");
-      const label = $("playToggleBtn").getAttribute("aria-label") || "Play";
-      stickyPlay.setAttribute("aria-label", label);
-      stickyPlay.title = label;
-    };
-    new MutationObserver(syncStickyPlay).observe($("playToggleBtn"),
-      { attributes: true, childList: true, subtree: true, characterData: true });
-    syncStickyPlay();
+    const stickySel = $("stickyPlayFromSelectedBtn");
+    if (stickySel) stickySel.addEventListener("click", () => $("playFromSelectedBtn").click());
   }
   if (stickySave) stickySave.addEventListener("click", () => $("quickSaveBtn").click());
 }
@@ -5381,6 +5437,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-play-from-here", date: "2026-12-22", title: "選択した場所から再生できるようになりました",
+    body: "スケッチの再生が、最初からとここからの2つになりました。" },
   { id: "2026-12-22-update-notice", date: "2026-12-22", title: "新しい版が出たらお知らせするようになりました",
     body: "開きっぱなしの画面でも、新しい版が出たらタップで更新できます。" },
   { id: "2026-12-22-unnamed-shape", date: "2026-12-22", title: "名前が付かない形もスケッチに入れられるようになりました",
@@ -5394,7 +5452,7 @@ const NEWS_ITEMS = [
   { id: "2026-12-22-pad-favorite", date: "2026-12-22", title: "スケッチのパッドからもお気に入りに入れられるようになりました",
     body: "パッド右上の星を押すと、その形がお気に入りフォルダに残ります。" },
   { id: "2026-12-22-favorites", date: "2026-12-22", title: "お気に入りコードを追加しました",
-    body: "指板図の右上の星で形をお気に入りに入れられます。保存リスト一番上のお気に入りフォルダから見られて、キーを選んで逆引きへ出せます。" },
+    body: "指板図の右上の星で形をお気に入りに入れられます。保存リスト一番上のお気に入りフォルダから見られて、キーを選んで逆引きや+スケッチへ出せます。" },
   { id: "2026-12-22-notation", date: "2026-12-22", title: "文言と表記を整えました",
     body: "ボタンや説明の言葉を揃えて、読みやすくしました。" },
   { id: "2026-12-22-pad-split", date: "2026-12-22", title: "スケッチのパッド分割を追加しました",
@@ -6223,12 +6281,11 @@ track("page_view", {});
       /hear|play/i.test(b.getAttribute("aria-label") || "") ||
       (b.textContent || "").trim() === "▶";
     var count = 0;
-    if (b.id === "playToggleBtn") {
-      var icon = document.getElementById("playToggleIcon");
-      /* click handler of the app runs on the button itself; at document
-         capture-free stage the icon may already have flipped to ⏸.
-         Count only when it now shows ⏸ (playback just started). */
-      if (icon && icon.textContent.trim() === "⏸") {
+    if (b.id === "playToggleBtn" || b.id === "playFromSelectedBtn" ||
+        b.id === "stickyPlayBtn" || b.id === "stickyPlayFromSelectedBtn") {
+      /* app click handler runs on the button itself; by document stage
+         aria-pressed already reflects playback just started. */
+      if (b.getAttribute("aria-pressed") === "true") {
         var filled = barSigs(readJSON("gar-bars", [])).filter(Boolean).length;
         count = Math.max(1, filled);
       }
