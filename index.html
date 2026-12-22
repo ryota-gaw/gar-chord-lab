@@ -120,18 +120,18 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .ft-main[aria-pressed="true"] svg{color:#14100a}
 .ft-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .ft-count{flex:none;opacity:.65;font-size:12.5px}
-.ft-children{margin-left:24px;min-width:0}
-.ft-child{position:relative;padding-left:24px;margin-top:6px}
-.ft-child::before{content:"";position:absolute;left:0;top:-6px;bottom:0;
+.ft-children{margin-left:14px;min-width:0}
+.ft-node{position:relative;padding-left:18px;margin-top:6px;min-width:0}
+.ft-node::before{content:"";position:absolute;left:0;top:-6px;bottom:0;
   border-left:2px solid var(--line)}
-.ft-child:last-child::before{bottom:50%}
-.ft-child::after{content:"";position:absolute;left:0;top:50%;width:16px;
+.ft-node:last-child::before{bottom:calc(100% - 22px)}
+.ft-node::after{content:"";position:absolute;left:0;top:21px;width:12px;
   border-top:2px solid var(--line)}
-.ft-manage{flex:none;padding:7px 10px;border-radius:999px;font-size:12px;color:var(--muted)}
+.ft-manage{flex:none;padding:7px 9px;border-radius:999px;font-size:12px;color:var(--muted)}
 .ft-create .ft-main{color:var(--muted);border-style:dashed}
 .ft-create .ft-main svg{color:var(--muted)}
 .ft-fav .ft-main{border-color:rgba(240,180,90,.45)}
-.saved-folder-select{max-width:150px;padding:7px 9px;border-radius:9px;font-size:13px}
+.saved-folder-select{max-width:190px;padding:7px 9px;border-radius:9px;font-size:13px}
 .scale-notes{color:var(--muted);margin:0 0 14px}
 .diatonic-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px}
 .dcard{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
@@ -354,8 +354,15 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .candidate-main{display:block;padding:0;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
 .candidate-main:hover{border-color:transparent}
 .candidate-main .ctones{display:block}
-.saved-main{display:block;padding:0;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
-.saved-main:hover{border-color:transparent}
+.saved-main{display:block;min-width:0}
+.saved-hear{display:block;padding:0;background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.saved-hear:hover{border-color:transparent}
+.saved-hear:focus-visible,.sname-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.sname-btn{display:block;padding:2px 0;background:transparent;border:0;cursor:text;color:inherit;font:inherit;text-align:left}
+.sname-btn:hover{border-color:transparent;text-decoration:underline dotted;text-underline-offset:4px}
+.sname-edit{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 4px}
+.sname-edit input{flex:1;min-width:140px;font-weight:700}
+.sname-edit button{padding:6px 12px;font-size:13px}
 #editorVoicings .voicing-diagram{margin:0 auto}
 
 /* Whimsy button + empty-bar chord picker */
@@ -1258,6 +1265,19 @@ h2,h3{letter-spacing:.02em}
         <input id="folderName" type="text">
       </label>
       <button type="submit" class="primary" data-i18n="save">Save</button>
+    </form>
+  </section>
+
+  <div id="folderMoveBackdrop" class="feedback-backdrop" hidden></div>
+  <section id="folderMoveDialog" class="panel feedback-modal save-modal" role="dialog" aria-modal="true" aria-labelledby="folderMoveHeading" hidden>
+    <button id="folderMoveClose" class="feedback-close" type="button" aria-label="Close">✕</button>
+    <h2 id="folderMoveHeading" data-i18n="folderMoveTitle">Move folder</h2>
+    <form id="folderMoveForm" class="feedback-form">
+      <label><span data-i18n="folderMoveTo">Move to</span>
+        <select id="folderMoveSelect"></select>
+      </label>
+      <p id="folderMoveNote" class="note" role="status" hidden></p>
+      <button id="folderMoveBtn" type="submit" class="primary" data-i18n="folderMove">Move</button>
     </form>
   </section>
 
@@ -2471,7 +2491,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — every guitar voicing, any shape named, save your progressions. By GAR STUDIO.",
     whimsy: "Whimsy", dragHint: "Long-press a bar to drag and reorder", tapToAdd: "+ Tap to add a chord",
     pickChord: "Pick a chord for bar {n}", pickChordPart: "Pick a chord for bar {n}, part {part}/{split}", pickChordHint: "Choose from chords you have used before. Tap one to hear it, then put it in the bar.", recentChords: "Recently used", noRecentChords: "No chord history yet. Add a chord from Search, Scale, or Name a shape first.", splitBar: "Split bar", sendToReverse: "Reverse", collapseSplitConfirm: "Collapse this bar to one chord? Only the first chord will stay.", duplicateNext: "Duplicate to next pad", duplicateNextShort: "Next", duplicateNextConfirm: "Pad {to} already has a chord in it. Replace it with a copy of pad {from}?", confirmReplace: "Replace", confirmKeep: "Keep it", confirmCollapse: "Collapse",
-    folderAll: "All", folderNew: "+ Folder", folderLabel: "Folder", folderNone: "No folder", folderNewName: "New folder name", folderCreateTitle: "New folder", folderRename: "Rename", folderRenameTitle: "Rename folder", folderDelete: "Delete folder", folderDeleteConfirm: "Delete this folder? The progressions inside will stay, back in All.", folderEmpty: "Nothing in this folder yet.", folderNamePlaceholder: "Folder name",
+    folderAll: "All", folderNew: "+ Folder", folderLabel: "Folder", folderNone: "No folder", folderNewName: "New folder name", folderCreateTitle: "New folder", folderRename: "Rename", folderRenameTitle: "Rename folder", folderDelete: "Delete folder", folderDeleteConfirm: "Delete this folder? The progressions inside will stay, back in All, and any folders inside will move up one level.", folderMove: "Move", folderMoveTitle: "Move folder", folderMoveTo: "Move to", folderMoveTop: "Top level (in All)", folderMoveNoPlace: "There is nowhere this folder can move to.", folderEmpty: "Nothing in this folder yet.", folderNamePlaceholder: "Folder name", savedRename: "Rename", cancel: "Cancel",
     diatonic: "In this key", favorites: "Favorites", favoritesEmpty: "No favorites yet. Tap ☆ on a voicing to keep its shape here.", favoriteAdd: "Add to favorites", favoriteRemove: "Remove from favorites", chooseKey: "Choose a key",
   },
   ja: {
@@ -2518,7 +2538,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — 指板表のすべての押さえ方、見つけた形に名前を、進行は保存できる。by GAR STUDIO。",
     whimsy: "気まぐれ", dragHint: "長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
     pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてみてくれ。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてみてくれ。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻すか？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換えるか？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す",
-    folderAll: "すべて", folderNew: "+フォルダ", folderLabel: "フォルダ", folderNone: "フォルダなし", folderNewName: "新しいフォルダの名前", folderCreateTitle: "フォルダを作る", folderRename: "名前変更", folderRenameTitle: "フォルダの名前を変更", folderDelete: "フォルダを削除", folderDeleteConfirm: "このフォルダを削除するか？中の進行は消えず、すべてに戻る。", folderEmpty: "このフォルダにはまだ何もない。", folderNamePlaceholder: "フォルダの名前",
+    folderAll: "すべて", folderNew: "+フォルダ", folderLabel: "フォルダ", folderNone: "フォルダなし", folderNewName: "新しいフォルダの名前", folderCreateTitle: "フォルダを作る", folderRename: "名前変更", folderRenameTitle: "フォルダの名前を変更", folderDelete: "フォルダを削除", folderDeleteConfirm: "このフォルダを削除するか？中の進行は消えず、すべてに戻る。中のフォルダは1つ上の階層へ上がる。", folderMove: "移動", folderMoveTitle: "フォルダを移動", folderMoveTo: "移動先", folderMoveTop: "すべて直下", folderMoveNoPlace: "移せる場所がない。", folderEmpty: "このフォルダにはまだ何もない。", folderNamePlaceholder: "フォルダの名前", savedRename: "名前を変更", cancel: "キャンセル",
     diatonic: "このキーのコード", favorites: "お気に入り", favoritesEmpty: "まだお気に入りがない。指板図の☆を押すと、その形がここに残る。", favoriteAdd: "お気に入りに追加", favoriteRemove: "お気に入りから外す", chooseKey: "キーを選ぶ",
   },
   "zh-Hant": {
@@ -2565,7 +2585,7 @@ const I18N = {
     shareText: "GAR CHORD LAB — 指板上的每種按法，任何形狀都有名字，和弦進行可以儲存。由 GAR STUDIO 開發。",
     whimsy: "隨心", dragHint: "長按小節即可拖曳重新排序", tapToAdd: "+ 點按加入和弦",
     pickChord: "選擇放入第 {n} 小節的和弦", pickChordPart: "選擇放入第 {n} 小節 {part}/{split} 的和弦", pickChordHint: "從以前用過的和弦中選擇。點按可以試聽，喜歡就放入小節。", recentChords: "以前用過的和弦", noRecentChords: "還沒有歷史。先從搜尋、音階或反查和弦加入一個和弦。", splitBar: "分割小節", sendToReverse: "反查", collapseSplitConfirm: "把這個小節恢復成一個和弦？只會保留第一個和弦。", duplicateNext: "複製到下一個格子", duplicateNextShort: "複製", duplicateNextConfirm: "第 {to} 格已經有和弦了。用第 {from} 格的複製取代嗎？", confirmReplace: "取代", confirmKeep: "先不要", confirmCollapse: "恢復",
-    folderAll: "全部", folderNew: "+資料夾", folderLabel: "資料夾", folderNone: "不放入資料夾", folderNewName: "新資料夾名稱", folderCreateTitle: "新增資料夾", folderRename: "重新命名", folderRenameTitle: "重新命名資料夾", folderDelete: "刪除資料夾", folderDeleteConfirm: "要刪除這個資料夾嗎？裡面的進行不會消失，會回到全部。", folderEmpty: "這個資料夾還沒有內容。", folderNamePlaceholder: "資料夾名稱",
+    folderAll: "全部", folderNew: "+資料夾", folderLabel: "資料夾", folderNone: "不放入資料夾", folderNewName: "新資料夾名稱", folderCreateTitle: "新增資料夾", folderRename: "重新命名", folderRenameTitle: "重新命名資料夾", folderDelete: "刪除資料夾", folderDeleteConfirm: "要刪除這個資料夾嗎？裡面的進行不會消失，會回到全部，裡面的資料夾會往上一層。", folderMove: "移動", folderMoveTitle: "移動資料夾", folderMoveTo: "移動到", folderMoveTop: "全部底下", folderMoveNoPlace: "沒有可以移動到的地方。", folderEmpty: "這個資料夾還沒有內容。", folderNamePlaceholder: "資料夾名稱", savedRename: "重新命名", cancel: "取消",
     diatonic: "這個調的和弦", favorites: "收藏", favoritesEmpty: "還沒有收藏。點按指型圖上的☆，形狀就會留在這裡。", favoriteAdd: "加入收藏", favoriteRemove: "取消收藏", chooseKey: "選擇調性",
   },
 };
@@ -4346,25 +4366,94 @@ function savedItems() {
 // Saved folders (2026-12-22): one progression belongs to at most one
 // folder. Folder definitions live in gar-saved-folders; each saved item
 // carries folderId (absent/null = no folder, so old saves open as-is).
-// The gar-saved array shape and the profile bundle are untouched.
+// Folders nest up to 3 levels via parentId (absent/null = top level, so
+// folders saved before nesting open as top level). The gar-saved array
+// shape and the profile bundle are untouched.
+const FOLDER_MAX_DEPTH = 3;
 let savedFolderFilter = null; // null = all, "__favorites" = favorites list, else folder id
 function savedFolders() {
   const f = store.get("gar-saved-folders", []);
   return Array.isArray(f) ? f.filter((x) => x && x.id && x.name) : [];
 }
 function storeFolders(folders) { store.set("gar-saved-folders", folders); }
-function createFolder(name) {
+function folderParentId(folders, folder) {
+  const pid = folder && folder.parentId;
+  return pid && pid !== folder.id && folders.some((f) => f.id === pid) ? pid : null;
+}
+function folderDepth(folders, folder) {
+  let depth = 1, cur = folder;
+  const seen = new Set([folder.id]);
+  while (cur) {
+    const pid = folderParentId(folders, cur);
+    if (!pid || seen.has(pid)) break;
+    seen.add(pid);
+    depth += 1;
+    cur = folders.find((f) => f.id === pid);
+  }
+  return depth;
+}
+function folderChildren(folders, parentId) {
+  return folders.filter((f) => folderParentId(folders, f) === parentId);
+}
+function folderDescendantIds(folders, folderId) {
+  const ids = new Set();
+  const walk = (pid) => folderChildren(folders, pid).forEach((f) => {
+    if (!ids.has(f.id)) { ids.add(f.id); walk(f.id); }
+  });
+  walk(folderId);
+  return ids;
+}
+function folderSubtreeHeight(folders, folderId) {
+  const kids = folderChildren(folders, folderId);
+  return kids.length ? 1 + Math.max(...kids.map((f) => folderSubtreeHeight(folders, f.id))) : 1;
+}
+function folderPath(folders, folder) {
+  const names = [folder.name];
+  let cur = folder;
+  const seen = new Set([folder.id]);
+  while (cur) {
+    const pid = folderParentId(folders, cur);
+    if (!pid || seen.has(pid)) break;
+    seen.add(pid);
+    cur = folders.find((f) => f.id === pid);
+    if (cur) names.unshift(cur.name);
+  }
+  return names.join(" / ");
+}
+// Folders in tree order (depth-first), for selects that show the path.
+function foldersInTreeOrder(folders) {
+  const out = [];
+  const walk = (parentId) => folderChildren(folders, parentId).forEach((f) => {
+    out.push(f); walk(f.id);
+  });
+  walk(null);
+  // Anything unreachable through a broken parent chain still shows up.
+  folders.forEach((f) => { if (!out.includes(f)) out.push(f); });
+  return out;
+}
+function createFolder(name, parentId) {
   const clean = String(name || "").trim();
   if (!clean) return null;
   const folders = savedFolders();
-  const existing = folders.find((f) => f.name === clean);
+  const parent = parentId ? folders.find((f) => f.id === parentId) : null;
+  const pid = parent && folderDepth(folders, parent) < FOLDER_MAX_DEPTH ? parent.id : null;
+  const existing = folders.find((f) => f.name === clean && folderParentId(folders, f) === pid);
   if (existing) return existing;
   const folder = { id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
     : "folder-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
-    name: clean, createdAt: Date.now() };
+    name: clean, parentId: pid, createdAt: Date.now() };
   folders.push(folder);
   storeFolders(folders);
   return folder;
+}
+// Where a "+ folder" picked from a select or the tree should be created:
+// inside the folder being viewed, unless it is already at the deepest
+// level (or favorites / all is being viewed), then at the top level.
+function newFolderParentId() {
+  if (!savedFolderFilter || savedFolderFilter === "__favorites") return null;
+  const folders = savedFolders();
+  const cur = folders.find((f) => f.id === savedFolderFilter);
+  return cur && folderDepth(folders, cur) < FOLDER_MAX_DEPTH ? cur.id : null;
 }
 let folderDialogDone = null;
 function openFolderNameDialog(title, initial, onOk) {
@@ -4391,10 +4480,67 @@ $("folderForm").addEventListener("submit", (e) => {
   closeFolderNameDialog();
   if (name && done) done(name);
 });
+let folderMoveId = null;
+function closeFolderMoveDialog() {
+  $("folderMoveDialog").hidden = true;
+  $("folderMoveBackdrop").hidden = true;
+  folderMoveId = null;
+}
+function openFolderMoveDialog(folderId) {
+  const folders = savedFolders();
+  const folder = folders.find((f) => f.id === folderId);
+  if (!folder) return;
+  const banned = folderDescendantIds(folders, folderId);
+  banned.add(folderId);
+  const height = folderSubtreeHeight(folders, folderId);
+  const currentParent = folderParentId(folders, folder);
+  const destinations = foldersInTreeOrder(folders).filter((f) =>
+    !banned.has(f.id) && f.id !== currentParent &&
+    folderDepth(folders, f) + height <= FOLDER_MAX_DEPTH);
+  const options = (currentParent
+    ? [`<option value="">${t("folderMoveTop")}</option>`] : []) +
+    destinations.map((f) =>
+      `<option value="${escapeHtml(f.id)}">${escapeHtml(folderPath(folders, f))}</option>`).join("");
+  folderMoveId = folderId;
+  $("folderMoveHeading").textContent = `${t("folderMoveTitle")}: ${folder.name}`;
+  $("folderMoveSelect").innerHTML = options;
+  $("folderMoveSelect").disabled = !options;
+  $("folderMoveBtn").disabled = !options;
+  $("folderMoveNote").hidden = !!options;
+  $("folderMoveNote").textContent = t("folderMoveNoPlace");
+  $("folderMoveDialog").hidden = false;
+  $("folderMoveBackdrop").hidden = false;
+  scrollPopupTop($("folderMoveDialog"));
+  if (options) $("folderMoveSelect").focus();
+}
+$("folderMoveClose").addEventListener("click", closeFolderMoveDialog);
+$("folderMoveBackdrop").addEventListener("click", closeFolderMoveDialog);
+$("folderMoveForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (!folderMoveId) return;
+  const folders = savedFolders();
+  const folder = folders.find((f) => f.id === folderMoveId);
+  const destId = $("folderMoveSelect").value || null;
+  closeFolderMoveDialog();
+  if (!folder) return;
+  // Re-check the destination before writing: never into its own subtree,
+  // never past the depth limit.
+  if (destId) {
+    const dest = folders.find((f) => f.id === destId);
+    if (!dest || destId === folder.id ||
+        folderDescendantIds(folders, folder.id).has(destId) ||
+        folderDepth(folders, dest) + folderSubtreeHeight(folders, folder.id) > FOLDER_MAX_DEPTH) return;
+  }
+  folder.parentId = destId;
+  storeFolders(folders);
+  savedFolderFilter = folder.id;
+  renderSaved();
+});
 function folderOptionsHtml(selectedId) {
+  const folders = savedFolders();
   return `<option value="">${t("folderNone")}</option>` +
-    savedFolders().map((f) =>
-      `<option value="${escapeHtml(f.id)}"${f.id === selectedId ? " selected" : ""}>${escapeHtml(f.name)}</option>`).join("") +
+    foldersInTreeOrder(folders).map((f) =>
+      `<option value="${escapeHtml(f.id)}"${f.id === selectedId ? " selected" : ""}>${escapeHtml(folderPath(folders, f))}</option>`).join("") +
     `<option value="__new">${t("folderNew")}</option>`;
 }
 function populateSaveFolder() {
@@ -4412,6 +4558,36 @@ function renderSaved() {
   const favCount = favList().length;
   const folderIcon = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
     stroke-width="1.7" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+  // A folder's count and list include its subfolders' progressions;
+  // the meta line shows the full path when an item sits deeper than
+  // the folder being viewed.
+  const folderItemCount = (folderId) => {
+    const ids = folderDescendantIds(folders, folderId);
+    ids.add(folderId);
+    return items.filter((it) => ids.has(it.folderId)).length;
+  };
+  const createParentId = newFolderParentId();
+  const viewingFolder = folders.find((f) => f.id === savedFolderFilter);
+  const canCreateFolder = !viewingFolder || folderDepth(folders, viewingFolder) < FOLDER_MAX_DEPTH;
+  const createNode = `
+        <div class="ft-node ft-create"><div class="ft-row">
+          <button type="button" class="ft-main" data-folder-create="1">
+            ${folderIcon}<span class="ft-name">${t("folderNew")}</span>
+          </button>
+        </div></div>`;
+  const folderNode = (f) => {
+    const kids = folderChildren(folders, f.id);
+    const showCreate = createParentId === f.id;
+    return `
+        <div class="ft-node"><div class="ft-row">
+          <button type="button" class="ft-main" data-folder-filter="${escapeHtml(f.id)}" aria-pressed="${savedFolderFilter === f.id}">
+            ${folderIcon}<span class="ft-name">${escapeHtml(f.name)}</span><span class="ft-count">${folderItemCount(f.id)}</span>
+          </button>
+          ${savedFolderFilter === f.id ? `<button type="button" class="ft-manage" data-folder-rename="1">${t("folderRename")}</button>
+          <button type="button" class="ft-manage" data-folder-move="1">${t("folderMove")}</button>
+          <button type="button" class="ft-manage" data-folder-delete="1" aria-label="${t("folderDelete")}">✕</button>` : ""}
+        </div>${kids.length || showCreate ? `<div class="ft-children">${kids.map(folderNode).join("")}${showCreate ? createNode : ""}</div>` : ""}</div>`;
+  };
   const folderTree = `
     <li class="folder-tree-li"><div class="folder-tree" role="group" aria-label="${t("folderLabel")}">
       <div class="ft-row ft-top ft-fav">
@@ -4426,26 +4602,17 @@ function renderSaved() {
         </button>
       </div>
       <div class="ft-children">
-        ${folders.map((f) => `
-        <div class="ft-row ft-child">
-          <button type="button" class="ft-main" data-folder-filter="${escapeHtml(f.id)}" aria-pressed="${savedFolderFilter === f.id}">
-            ${folderIcon}<span class="ft-name">${escapeHtml(f.name)}</span><span class="ft-count">${items.filter((it) => it.folderId === f.id).length}</span>
-          </button>
-          ${savedFolderFilter === f.id ? `<button type="button" class="ft-manage" data-folder-rename="1">${t("folderRename")}</button>
-          <button type="button" class="ft-manage" data-folder-delete="1" aria-label="${t("folderDelete")}">✕</button>` : ""}
-        </div>`).join("")}
-        <div class="ft-row ft-child ft-create">
-          <button type="button" class="ft-main" data-folder-create="1">
-            ${folderIcon}<span class="ft-name">${t("folderNew")}</span>
-          </button>
-        </div>
+        ${folderChildren(folders, null).map(folderNode).join("")}
+        ${canCreateFolder && createParentId === null ? createNode : ""}
       </div>
     </div></li>`;
+  const visibleIds = savedFolderFilter && savedFolderFilter !== "__favorites"
+    ? folderDescendantIds(folders, savedFolderFilter).add(savedFolderFilter) : null;
   const visible = items.map((item, i) => ({ item, i }))
-    .filter(({ item }) => !savedFolderFilter || item.folderId === savedFolderFilter);
+    .filter(({ item }) => !visibleIds || visibleIds.has(item.folderId));
   const folderNameOf = (item) => {
     const f = folders.find((x) => x.id === item.folderId);
-    return f ? f.name : "";
+    return f ? folderPath(folders, f) : "";
   };
   const favCards = () => {
     const list = [...favList()].sort((a, b) =>
@@ -4467,11 +4634,14 @@ function renderSaved() {
   $("savedList").innerHTML = folderTree + (savedFolderFilter === "__favorites" ? favCards()
     : visible.length ? visible.map(({ item, i }) => `
     <li>
-      <button type="button" class="saved-main" data-hear-saved="${i}" aria-label="${t("hearIt")} ${escapeHtml(item.name)}">
-        <div class="sname">${escapeHtml(item.name)}</div>
-        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => barLabel(normalizeBar(b), accidentalPref(flattenBars(item.bars.map(normalizeBar))))).join(" ")}${!savedFolderFilter && folderNameOf(item) ? ` · ${escapeHtml(folderNameOf(item))}` : ""}</div>
-        ${item.memo ? `<div class="smeta">${escapeHtml(item.memo)}</div>` : ""}
-      </button>
+      <div class="saved-main">
+        <button type="button" class="sname-btn" data-rename-saved="${i}" title="${t("savedRename")}"
+          aria-label="${t("savedRename")}: ${escapeHtml(item.name)}"><span class="sname">${escapeHtml(item.name)}</span></button>
+        <button type="button" class="saved-hear" data-hear-saved="${i}" aria-label="${t("hearIt")} ${escapeHtml(item.name)}">
+          <span class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => barLabel(normalizeBar(b), accidentalPref(flattenBars(item.bars.map(normalizeBar))))).join(" ")}${item.folderId && item.folderId !== savedFolderFilter && folderNameOf(item) ? ` · ${escapeHtml(folderNameOf(item))}` : ""}</span>
+          ${item.memo ? `<br><span class="smeta">${escapeHtml(item.memo)}</span>` : ""}
+        </button>
+      </div>
       <div class="sactions">
         <select class="saved-folder-select" data-move-folder="${i}" aria-label="${t("folderLabel")}">${folderOptionsHtml(item.folderId || "")}</select>
         <button data-load="${i}">${t("load")}</button>
@@ -4499,12 +4669,16 @@ function renderSaved() {
       renderSaved();
     }));
   const createBtn = $("savedList").querySelector("[data-folder-create]");
-  if (createBtn) createBtn.addEventListener("click", () =>
+  if (createBtn) createBtn.addEventListener("click", () => {
+    const parentId = newFolderParentId();
     openFolderNameDialog(t("folderCreateTitle"), "", (name) => {
-      const folder = createFolder(name);
+      const folder = createFolder(name, parentId);
       if (folder) savedFolderFilter = folder.id;
       renderSaved();
-    }));
+    });
+  });
+  const moveBtn = $("savedList").querySelector("[data-folder-move]");
+  if (moveBtn) moveBtn.addEventListener("click", () => openFolderMoveDialog(savedFolderFilter));
   const renameBtn = $("savedList").querySelector("[data-folder-rename]");
   if (renameBtn) renameBtn.addEventListener("click", () => {
     const folder = savedFolders().find((f) => f.id === savedFolderFilter);
@@ -4521,11 +4695,15 @@ function renderSaved() {
     const folderId = savedFolderFilter;
     if (!folderId) return;
     if (!await garConfirm(t("folderDeleteConfirm"), t("folderDelete"))) return;
-    storeFolders(savedFolders().filter((f) => f.id !== folderId));
+    const folders2 = savedFolders();
+    const target = folders2.find((f) => f.id === folderId);
+    const riseTo = target ? folderParentId(folders2, target) : null;
+    folders2.forEach((f) => { if (folderParentId(folders2, f) === folderId) f.parentId = riseTo; });
+    storeFolders(folders2.filter((f) => f.id !== folderId));
     const items2 = savedItems();
     items2.forEach((it) => { if (it.folderId === folderId) it.folderId = null; });
     store.set("gar-saved", items2);
-    savedFolderFilter = null;
+    savedFolderFilter = riseTo;
     renderSaved();
   });
   $("savedList").querySelectorAll("[data-move-folder]").forEach((sel) =>
@@ -4540,14 +4718,55 @@ function renderSaved() {
         renderSaved();
       };
       if (sel.value === "__new") {
+        const parentId = newFolderParentId();
         openFolderNameDialog(t("folderCreateTitle"), "", (name) => {
-          const folder = createFolder(name);
+          const folder = createFolder(name, parentId);
           apply(folder ? folder.id : null);
         });
         renderSaved();
       } else {
         apply(sel.value || null);
       }
+    }));
+  $("savedList").querySelectorAll("[data-rename-saved]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const idx = Number(b.dataset.renameSaved);
+      const item = savedItems()[idx];
+      if (!item) return;
+      const form = document.createElement("form");
+      form.className = "sname-edit";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.value = item.name;
+      input.placeholder = t("namePlaceholder");
+      input.setAttribute("aria-label", t("savedRename"));
+      const ok = document.createElement("button");
+      ok.type = "submit";
+      ok.textContent = t("save");
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.textContent = t("cancel");
+      form.append(input, ok, cancel);
+      b.replaceWith(form);
+      input.focus();
+      input.select();
+      cancel.addEventListener("click", () => renderSaved());
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") { e.preventDefault(); renderSaved(); }
+      });
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = input.value.trim();
+        if (name && name !== item.name) {
+          const items2 = savedItems();
+          if (items2[idx]) {
+            items2[idx].name = name;
+            items2[idx].updatedAt = Date.now();
+            store.set("gar-saved", items2);
+          }
+        }
+        renderSaved();
+      });
     }));
   $("savedList").querySelectorAll("[data-hear-saved]").forEach((b) =>
     b.addEventListener("click", () => {
@@ -4626,7 +4845,7 @@ $("saveForm").addEventListener("submit", (e) => {
   const name = $("saveName").value.trim() || compose.bars.map((bar) => barLabel(bar, savePref)).join(" ");
   let folderId = $("saveFolder").value || null;
   if (folderId === "__new") {
-    const folder = createFolder($("saveFolderNew").value);
+    const folder = createFolder($("saveFolderNew").value, newFolderParentId());
     folderId = folder ? folder.id : null;
   }
   const items = savedItems();
@@ -5702,6 +5921,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-folder-nesting", date: "2026-12-22", title: "フォルダの中にフォルダを作れるようになりました",
+    body: "保存フォルダは3階層まで作れて、別のフォルダへ移動もできます。保存した進行の名前はタップで変更できます。" },
   { id: "2026-12-22-saved-folders", date: "2026-12-22", title: "保存にフォルダ分けが付きました",
     body: "保存した進行を名前付きフォルダに分けられるようになりました。お気に入りも同じ場所で見られます。" },
   { id: "2026-12-22-note-spelling", date: "2026-12-22", title: "音名の表記を揃えました",
