@@ -3090,6 +3090,19 @@ function barLabel(bar) {
 }
 compose.bars = compose.bars.map(normalizeBar);
 $("barCount").value = String(compose.bars.length);
+// Tempo persists across reloads, and rides along with Saved items.
+const clampTempo = (v) => Math.min(220, Math.max(40, Math.round(Number(v)) || 120));
+const currentTempo = () => clampTempo($("tempo").value);
+function setTempo(value) {
+  $("tempo").value = String(clampTempo(value));
+  store.set("gar-tempo", clampTempo(value));
+}
+$("tempo").value = String(clampTempo(store.get("gar-tempo", 120)));
+$("tempo").addEventListener("input", () => {
+  const v = Number($("tempo").value);
+  if (v >= 40 && v <= 220) store.set("gar-tempo", Math.round(v));
+});
+$("tempo").addEventListener("change", () => setTempo($("tempo").value));
 
 // Chord history for the empty-pad picker: every chord put into the
 // sketchpad, from any tab, newest first. Existing bars and Saved items
@@ -4124,7 +4137,7 @@ function renderSaved() {
       compose.playingPart = -1;
       compose.stop = playProgression(item.bars.map(normalizeBar), {
         instrument: instruments.compose,
-        tempo: Number($("tempo").value) || 120,
+        tempo: item.tempo ? clampTempo(item.tempo) : currentTempo(),
         loop: () => false,
         clickOn: () => false,
         onBar: () => {},
@@ -4139,6 +4152,7 @@ function renderSaved() {
       compose.bars = item.bars.map(normalizeBar);
       flattenBars(compose.bars).forEach((slot) => recordChordHistory(slot));
       $("barCount").value = String(compose.bars.length);
+      if (item.tempo) setTempo(item.tempo);
       compose.selected = 0; compose.selectedPart = 0; persistBars(); renderBars(); showTab("compose");
       track("progression_load", {});
     }));
@@ -4195,7 +4209,7 @@ $("saveForm").addEventListener("submit", (e) => {
     id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
       : "saved-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
     name, memo: $("saveMemo").value.trim(), createdAt: Date.now(), updatedAt: Date.now(),
-    bars: compose.bars.map(cloneBar),
+    bars: compose.bars.map(cloneBar), tempo: currentTempo(),
   });
   store.set("gar-saved", items);
   $("saveName").value = ""; $("saveMemo").value = "";
@@ -5245,6 +5259,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-bpm-save", date: "2026-12-22", title: "BPMが残るようになりました",
+    body: "ブラウザを更新してもBPMが残ります。保存した進行を開くと、そのときのBPMになります。" },
   { id: "2026-12-22-undo-redo", date: "2026-12-22", title: "スケッチの操作を戻せるようになりました",
     body: "クリアの右の曲線矢印で、操作を1つ戻したり進めたりできます。" },
   { id: "2026-12-22-pad-favorite", date: "2026-12-22", title: "スケッチのパッドからもお気に入りに入れられるようになりました",
