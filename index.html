@@ -1853,6 +1853,51 @@ function stringPc(stringIndex, fret) {
 const PC_NAMES_FLAT = [
     "C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B",
 ];
+const PC_NAMES_SHARP = [
+    "C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B",
+];
+// Enharmonic display rule: one accidental system per context, never mixed.
+// A chord's tones are spelled from its root letter (F#sus4 -> F# B C#,
+// Gbsus4 -> Gb Cb Db). In a progression (sketch pads, a saved item) the
+// majority accidental among the roots decides: sharp-side progressions
+// (key B etc.) show F#, flat-side ones show Gb. Display only; the stored
+// spec (rootPc/rootName) is never rewritten.
+function respellPcName(pc, pref) {
+    return (pref === "sharp" ? PC_NAMES_SHARP : PC_NAMES_FLAT)[mod12(pc)] ?? "C";
+}
+function accidentalPref(specs) {
+    let sharp = 0, flat = 0;
+    for (const spec of specs || []) {
+        if (!spec || spec.unnamed) continue;
+        const name = spec.rootName || "";
+        if (name.includes("♯") || name.includes("#")) sharp += 2;
+        else if (name.includes("♭")) flat += 2;
+        else if ([2, 4, 7, 9, 11].includes(spec.rootPc)) sharp += 0.5; // D E G A B: sharp keys
+        else if (spec.rootPc === 5) flat += 0.5; // F: flat key
+    }
+    if (sharp === flat) return null;
+    return sharp > flat ? "sharp" : "flat";
+}
+function displayRootName(spec, pref) {
+    if (!pref || !spec.rootName) return spec.rootName;
+    if (!/[♯♭#]/.test(spec.rootName)) return spec.rootName;
+    return respellPcName(spec.rootPc, pref);
+}
+function displayToneNames(spec, pref) {
+    const rootName = displayRootName(spec, pref) || "";
+    return spellChord(spec.rootPc, spec.intervals, spec.degNums, rootName.charAt(0)).toneNames;
+}
+function displayBassName(spec, pref) {
+    if (spec.bassPc === undefined || spec.bassPc === spec.rootPc) return null;
+    const toneIdx = spec.intervals.findIndex((iv) => mod12(spec.rootPc + iv) === spec.bassPc);
+    if (toneIdx >= 0) return displayToneNames(spec, pref)[toneIdx];
+    return pref ? respellPcName(spec.bassPc, pref) : (spec.bassName || respellPcName(spec.bassPc, "flat"));
+}
+function displayChordName(spec, pref) {
+    if (spec.unnamed) return t("unnamedChord");
+    const bass = displayBassName(spec, pref);
+    return displayRootName(spec, pref) + spec.suffix + (bass ? "/" + bass : "");
+}
 // Extra shapes only the reverse lookup needs to recognise.
 const REVERSE_EXTRA = [
     { id: "5", label: "5", suffix: "5", intervals: [0, 7], degNums: [1, 5], optional: [] },
@@ -1888,7 +1933,7 @@ function degreeLabel(interval, degNum) {
     return `${acc}${degNum}`;
 }
 // Spell a chord's root + tones with the least accidental clutter.
-function spellChord(rootPc, intervals, degNums) {
+function spellChord(rootPc, intervals, degNums, preferredLetter) {
     let best = null;
     for (const letter of LETTERS) {
         const rootAcc = signedDiff(rootPc, NATURAL_PC[letter] ?? 0);
@@ -1903,7 +1948,8 @@ function spellChord(rootPc, intervals, degNums) {
         });
         const clutter = toneNames.reduce((sum, n) => sum + (n.includes("𝄪") || n.includes("𝄫") ? 4 : n.length - 1), 0);
         // prefer flat roots on ties (Bb, Eb...), matching how the user writes
-        const score = clutter * 10 + (rootAcc === 1 ? 1 : 0);
+        const score = clutter * 10 + (rootAcc === 1 ? 1 : 0)
+            + (preferredLetter && letter !== preferredLetter ? 100 : 0);
         if (!best || score < best.score) {
             best = { rootName: letter + accSymbol(rootAcc), toneNames, score };
         }
@@ -1990,7 +2036,7 @@ function lookupPcs(soundedPcsInOrder) {
                 continue;
             const { rootName, toneNames } = spellChord(rootPc, q.intervals, q.degNums);
             const bassToneIdx = tonePcs.indexOf(bassPc);
-            const bassName = bassToneIdx >= 0 ? (toneNames[bassToneIdx] ?? "?") : (PC_NAMES_FLAT[bassPc] ?? "?");
+            const bassName = bassToneIdx >= 0 ? (toneNames[bassToneIdx] ?? "?") : respellPcName(bassPc, rootName.includes("♯") ? "sharp" : "flat");
             const spec = {
                 rootPc,
                 rootName,
@@ -2030,10 +2076,21 @@ function lookupPcs(soundedPcsInOrder) {
     // drop speculative readings that omit characteristic tones — a plain
     // C triad is C, not "C7 with the ♭7 omitted".
     const clean = deduped.filter((c) => c.exact || c.missingLabels.every((label) => label === "5"));
+    const finalCandidates = (clean.length ? clean : deduped).slice(0, 6);
+    // Constituent-note line uses the top candidate's spelling, so the
+    // notes and the chord name never mix F# with Gb on one screen.
+    let displayNoteNames = noteNames;
+    if (finalCandidates.length) {
+        const top = finalCandidates[0];
+        const byPc = new Map(top.spec.intervals.map((iv, i) =>
+            [mod12(top.spec.rootPc + iv), top.tones[i]?.name]));
+        displayNoteNames = pcs.map((pc) => byPc.get(pc) ?? respellPcName(pc,
+            top.spec.rootName.includes("♯") ? "sharp" : "flat"));
+    }
     return {
         soundedPcs: pcs,
-        noteNames,
-        candidates: (clean.length ? clean : deduped).slice(0, 6),
+        noteNames: displayNoteNames,
+        candidates: finalCandidates,
     };
 }
 
@@ -3062,20 +3119,19 @@ function pianoVoicings(spec) {
     patterns.push({
       ...pattern,
       label: `${name}<br>${pattern.degrees.join("-")}`,
-      bassName: PC_NAMES_FLAT[spec.rootPc],
+      bassName: displayRootName(spec),
     });
   }
   return patterns;
 }
-const toneNamesOf = (spec) =>
-  spec.intervals.map((interval) => PC_NAMES_FLAT[mod12(spec.rootPc + interval)]).join(" ");
+const toneNamesOf = (spec, pref) => displayToneNames(spec, pref).join(" ");
 
 // Staff (score) display: the chord tones are stacked vertically as whole
 // notes at one x position, the way a chord is written in sheet music.
 // Spelling follows the chord's own tone names (degNums), accidentals sit
 // left of the stack, and a second-interval notehead is displaced sideways.
 function staffSVG(spec, midis = null) {
-  const toneNames = spellChord(spec.rootPc, spec.intervals, spec.degNums).toneNames;
+  const toneNames = displayToneNames(spec);
   const rootMidiBase = 60 + spec.rootPc - (spec.rootPc > 7 ? 12 : 0);
   let notes = (midis && midis.length
     ? [...midis].sort((a, b) => a - b).slice(-spec.intervals.length)
@@ -3218,11 +3274,11 @@ function normalizeBar(bar) {
 function flattenBars(bars) {
   return (Array.isArray(bars) ? bars : []).flatMap((bar) => barParts(bar));
 }
-function slotDisplayName(slot) {
-  return slot ? chordName(slot) + (slot.bassName && slot.bassPc !== slot.rootPc ? "/" + slot.bassName : "") : "—";
+function slotDisplayName(slot, pref) {
+  return slot ? displayChordName(slot, pref) : "—";
 }
-function barLabel(bar) {
-  return barParts(bar).map(slotDisplayName).join(isSplitBar(bar) ? " / " : "");
+function barLabel(bar, pref) {
+  return barParts(bar).map((slot) => slotDisplayName(slot, pref)).join(isSplitBar(bar) ? " / " : "");
 }
 compose.bars = compose.bars.map(normalizeBar);
 $("barCount").value = String(compose.bars.length);
@@ -3460,6 +3516,7 @@ function renderBars() {
   if (barDrag && barDrag.active) return; // don't rebuild the DOM mid-drag
   $("editBarNum").textContent = String(compose.selected + 1);
   updatePlayToggle();
+  const pref = accidentalPref(flattenBars(compose.bars));
   $("barGrid").innerHTML = compose.bars.map((bar, i) => {
     const split = barSplitCount(bar);
     const parts = barParts(bar);
@@ -3471,14 +3528,14 @@ function renderBars() {
       <div class="bar-part ${slot ? "" : "empty"} ${i === compose.selected && partIndex === compose.selectedPart ? "selected" : ""}
            ${i === compose.playingBar && partIndex === compose.playingPart ? "playing" : ""}"
            data-part="${partIndex}" role="button" tabindex="0"
-           aria-label="${i + 1}${split > 1 ? `-${partIndex + 1}` : ""}: ${slot ? slotDisplayName(slot) : t("empty")}">
+           aria-label="${i + 1}${split > 1 ? `-${partIndex + 1}` : ""}: ${slot ? slotDisplayName(slot, pref) : t("empty")}">
         ${slot && slot.frets ? favStarBtn(slot, slot.frets, `${i}:${partIndex}`) : ""}
         <span class="bar-diagram">${diagram}</span>
-        <span class="bar-chord">${slot ? slotDisplayName(slot) : t("empty")}</span>
-        <span class="bar-notation">${slot ? toneNamesOf(slot) : split > 1 ? "+" : t("tapToAdd")}</span>
+        <span class="bar-chord">${slot ? slotDisplayName(slot, pref) : t("empty")}</span>
+        <span class="bar-notation">${slot ? toneNamesOf(slot, pref) : split > 1 ? "+" : t("tapToAdd")}</span>
         ${slot ? `<span class="bar-part-actions ${split === 1 ? "bar-unsplit-actions" : ""}">
           <button class="bar-reverse-btn" type="button" data-to-reverse="${i}:${partIndex}"
-            aria-label="${t("sendToReverse")}: ${slotDisplayName(slot)}" title="${t("sendToReverse")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M7.3 3v13M11.6 3v13M3 7.3h13M3 11.6h13"/><circle cx="7.3" cy="9.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="11.6" cy="5.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16.5" r="4"/><path d="M19.5 19.5 22 22"/></svg></button>
+            aria-label="${t("sendToReverse")}: ${slotDisplayName(slot, pref)}" title="${t("sendToReverse")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M7.3 3v13M11.6 3v13M3 7.3h13M3 11.6h13"/><circle cx="7.3" cy="9.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="11.6" cy="5.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16.5" r="4"/><path d="M19.5 19.5 22 22"/></svg></button>
           <button class="bar-part-clear" type="button" data-clear="${i}:${partIndex}"
             aria-label="${t("emptyBar")}" title="${t("emptyBar")}">✕</button>
         </span>` : ""}
@@ -3487,7 +3544,7 @@ function renderBars() {
     return `
     <div class="bar ${parts.some(Boolean) ? "" : "empty"} ${split === 1 ? "unsplit" : "is-split"}
          ${i === compose.selected ? "selected" : ""} ${i === compose.playingBar ? "playing" : ""}"
-         data-bar="${i}" aria-label="${i + 1}: ${barLabel(bar)}">
+         data-bar="${i}" aria-label="${i + 1}: ${barLabel(bar, pref)}">
       <span class="bar-head">
         <span class="bar-num">${i + 1}</span>
         <span class="bar-split-toggle" role="group" aria-label="${t("splitBar")}">
@@ -4293,7 +4350,7 @@ function renderSaved() {
     <li>
       <button type="button" class="saved-main" data-hear-saved="${i}" aria-label="${t("hearIt")} ${escapeHtml(item.name)}">
         <div class="sname">${escapeHtml(item.name)}</div>
-        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => barLabel(normalizeBar(b))).join(" ")}</div>
+        <div class="smeta">${new Date(item.createdAt).toLocaleDateString()} · ${item.bars.map((b) => barLabel(normalizeBar(b), accidentalPref(flattenBars(item.bars.map(normalizeBar))))).join(" ")}</div>
         ${item.memo ? `<div class="smeta">${escapeHtml(item.memo)}</div>` : ""}
       </button>
       <div class="sactions">
@@ -4372,7 +4429,8 @@ document.addEventListener("keydown", (e) => {
 });
 $("saveForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const name = $("saveName").value.trim() || compose.bars.map(barLabel).join(" ");
+  const savePref = accidentalPref(flattenBars(compose.bars));
+  const name = $("saveName").value.trim() || compose.bars.map((bar) => barLabel(bar, savePref)).join(" ");
   const items = savedItems();
   items.unshift({
     id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
@@ -4460,7 +4518,7 @@ function inversionSpecs(spec) {
     return {
       ...spec,
       bassPc,
-      bassName: PC_NAMES_FLAT[bassPc],
+      bassName: displayToneNames(spec)[i],
       degNum: spec.degNums[i],
     };
   }).filter((x) => x.degNum !== 1);
@@ -4616,7 +4674,7 @@ function renderChordDetail() {
   box.querySelectorAll("[data-iadd]").forEach((b) =>
     b.addEventListener("click", () => {
       const bassPc = Number(b.dataset.iadd);
-      const invSpec = { ...spec, bassPc, bassName: PC_NAMES_FLAT[bassPc] };
+      const invSpec = { ...spec, bassPc, bassName: displayBassName({ ...spec, bassPc }) };
       if (piano) {
         const rotation = Math.max(0, spec.intervals.findIndex(
           (interval) => mod12(spec.rootPc + interval) === bassPc));
@@ -5445,6 +5503,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-note-spelling", date: "2026-12-22", title: "音名の表記を揃えました",
+    body: "F♯とG♭のような同じ音の表記が、進行の中で混ざらないようになりました。" },
   { id: "2026-12-22-play-from-here", date: "2026-12-22", title: "選択した場所から再生できるようになりました",
     body: "スケッチの再生が、最初からとここからの2つになりました。" },
   { id: "2026-12-22-update-notice", date: "2026-12-22", title: "新しい版が出たらお知らせするようになりました",
@@ -5932,7 +5992,9 @@ track("page_view", {});
         }).forEach(function (b) {
           if (!b) return;
           if (b.unnamed) return;
-          var name = (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
+          var name = (typeof displayChordName === "function" && b.rootPc !== undefined && b.intervals)
+            ? displayChordName(b, "flat")
+            : (b.rootName || "") + (b.suffix || "") + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
           if (name) { counts[name] = (counts[name] || 0) + 1; chordTotal++; }
         });
       });
@@ -5940,7 +6002,12 @@ track("page_view", {});
         var flat = (item.bars || []).flatMap(function (bar) {
           return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
         }).filter(Boolean);
-        var chords = flat.map(function (b) { return b.unnamed ? L.unnamedChord : (b.rootName || "") + (b.suffix || ""); }).join(" → ");
+        var pref = (typeof accidentalPref === "function") ? accidentalPref(flat) : null;
+        var chords = flat.map(function (b) {
+          if (b.unnamed) return L.unnamedChord;
+          return (typeof displayChordName === "function" && b.rootPc !== undefined && b.intervals)
+            ? displayChordName(b, pref) : (b.rootName || "") + (b.suffix || "");
+        }).join(" → ");
         return { key:String(i), label:item.name || chords, sub:chords, count:flat.length };
       });
       return '<h2 id="gpDetailTitle">' + esc(L.savesTitle) + '</h2><p class="gp-detail-lead">' + esc(L.savesLead) + '</p>' +
@@ -6430,10 +6497,17 @@ track("page_view", {});
   }
 
   function labelOf(bars) {
+    var flat = bars.flatMap(function (bar) {
+      return bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
+    }).filter(Boolean);
+    var pref = (typeof accidentalPref === "function") ? accidentalPref(flat) : null;
     return bars.map(function (bar) {
       var parts = bar && Array.isArray(bar.parts) ? bar.parts : [bar || null];
       return parts.map(function (b) {
-        return b ? chordName(b) + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "") : "—";
+        if (!b) return "—";
+        return (typeof displayChordName === "function" && b.rootPc !== undefined && b.intervals)
+          ? displayChordName(b, pref)
+          : chordName(b) + (b.bassName && b.bassPc !== b.rootPc ? "/" + b.bassName : "");
       }).join(" / ");
     }).join(" ");
   }
