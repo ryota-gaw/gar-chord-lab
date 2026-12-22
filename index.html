@@ -289,6 +289,9 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
   color:var(--muted);background:rgba(11,14,20,.55);border:1px solid transparent}
 .fav-star:hover{color:var(--accent);border-color:var(--accent)}
 button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,20,.55);border-color:transparent;font-size:19px}
+.bar-part .fav-star{top:1px;right:1px;width:30px;height:30px;min-width:30px;max-width:30px;min-height:30px;max-height:30px;font-size:17px;z-index:3}
+.bar.is-split .bar-part .fav-star{width:26px;height:26px;min-width:26px;max-width:26px;min-height:26px;max-height:26px;font-size:15px}
+.bar.is-split button.fav-star[aria-pressed="true"]{font-size:15px}
 .saved-list .fav-folder-row{border-color:rgba(240,180,90,.45)}
 .fav-folder-main{display:flex;align-items:center;gap:12px;width:100%;padding:0;
   background:transparent;border:0;cursor:pointer;color:inherit;font:inherit;text-align:left}
@@ -3239,6 +3242,7 @@ function renderBars() {
            ${i === compose.playingBar && partIndex === compose.playingPart ? "playing" : ""}"
            data-part="${partIndex}" role="button" tabindex="0"
            aria-label="${i + 1}${split > 1 ? `-${partIndex + 1}` : ""}: ${slot ? slotDisplayName(slot) : t("empty")}">
+        ${slot && slot.frets ? favStarBtn(slot, slot.frets, `${i}:${partIndex}`) : ""}
         <span class="bar-diagram">${diagram}</span>
         <span class="bar-chord">${slot ? slotDisplayName(slot) : t("empty")}</span>
         <span class="bar-notation">${slot ? toneNamesOf(slot) : split > 1 ? "+" : t("tapToAdd")}</span>
@@ -3296,6 +3300,11 @@ function renderBars() {
   });
   $("barGrid").querySelectorAll("[data-duplicate]").forEach((b) => {
     stopPadButton(b, () => duplicateBarToNext(Number(b.dataset.duplicate)));
+  });
+  wireFavStars($("barGrid"), (btn) => {
+    const [index, partIndex] = String(btn.dataset.favIdx || "").split(":").map(Number);
+    const slot = barParts(compose.bars[index])[partIndex];
+    return slot && slot.frets ? { spec: slot, frets: slot.frets } : null;
   });
   // Keep the selected / playing part of a split-4 pad in view after the
   // rebuild, without scrolling the page itself.
@@ -3849,6 +3858,7 @@ function wireFavStars(container, getShape) {
   container.querySelectorAll("[data-fav-star]").forEach((btn) => {
     const shape = getShape(btn);
     if (!shape) return;
+    btn.addEventListener("pointerdown", (e) => e.stopPropagation());
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const on = favToggle(shape.spec, shape.frets);
@@ -5181,6 +5191,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-22-pad-favorite", date: "2026-12-22", title: "スケッチのパッドからもお気に入りに入れられるようになりました",
+    body: "パッド右上の星を押すと、その形がお気に入りフォルダに残ります。" },
   { id: "2026-12-22-favorites", date: "2026-12-22", title: "お気に入りコードを追加しました",
     body: "指板図の右上の星で形をお気に入りに入れられます。保存リスト一番上のお気に入りフォルダから見られて、キーを選んで逆引きへ出せます。" },
   { id: "2026-12-22-notation", date: "2026-12-22", title: "文言と表記を整えました",
