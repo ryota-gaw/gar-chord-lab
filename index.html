@@ -935,7 +935,7 @@ h2,h3{letter-spacing:.02em}
       <div class="controls compose-controls">
         <div class="compose-row compose-row-top">
           <label><span data-i18n="bars">Bars</span>
-            <select id="barCount"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option></select>
+            <select id="barCount"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option></select>
           </label>
           <label><span data-i18n="tempo">Tempo</span>
             <input id="tempo" type="number" min="40" max="220" value="120">
@@ -950,14 +950,14 @@ h2,h3{letter-spacing:.02em}
         </div>
       </div>
     </div>
-    <div id="barGrid" class="bar-grid" aria-label="Bars"></div>
-    <p class="drag-hint"><span class="drag-hint-grip" aria-hidden="true">⠿</span> <span data-i18n="dragHint">Long-press a bar to drag and reorder</span></p>
     <div class="pad-actions">
       <div class="playback-controls">
         <button id="clearBtn" type="button" data-i18n="clear">Clear</button>
       </div>
       <button id="quickSaveBtn" class="primary" type="button" data-i18n="save">Save</button>
     </div>
+    <div id="barGrid" class="bar-grid" aria-label="Bars"></div>
+    <p class="drag-hint"><span class="drag-hint-grip" aria-hidden="true">⠿</span> <span data-i18n="dragHint">Long-press a bar to drag and reorder</span></p>
     <div id="barPickerBackdrop" class="chord-detail-backdrop" hidden></div>
     <div id="barPicker" class="chord-detail bar-picker" role="dialog" aria-modal="true" aria-labelledby="barPickerTitle" hidden></div>
 
@@ -5317,7 +5317,7 @@ track("page_view", {});
      #p=F,G,Em,Am&n=王道進行&s=<signature>
    Signature: ECDSA P-256 + SHA-256 (WebCrypto), raw r||s, base64url,
    over "gar-sketch-link-v1\np=<p>\nn=<n or empty>".
-   2-8 chords, comma separated. "-" or "_" is an empty bar.
+   2-16 chords, comma separated. "-" or "_" is an empty bar.
    Slash chords work: C/E, F/G. Sharps/flats: F#m7, Bb, Ebmaj7.
    If the sketchpad already holds chords, replacing them asks first.
    Nothing is auto-saved to Saved. */
@@ -5422,30 +5422,41 @@ track("page_view", {});
     } catch (e) {}
   }
 
-  try {
-    var params = readParams();
-    var raw = params.get("p");
-    if (!raw) return;
-    var signedName = (params.get("n") || params.get("name") || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60);
-    verifySignature(raw, signedName, params.get("s")).then(function (valid) {
-      if (!valid) { stripParams(); return; } // unsigned/tampered: open as usual
-      importProgression(raw, signedName);
-    });
-  } catch (e) {
-    /* A broken link must never break the page. */
+  var importing = false;
+  function tryImport() {
+    if (importing) return;
+    try {
+      var params = readParams();
+      var raw = params.get("p");
+      if (!raw) return;
+      importing = true;
+      var signedName = (params.get("n") || params.get("name") || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60);
+      verifySignature(raw, signedName, params.get("s")).then(function (valid) {
+        importing = false;
+        if (!valid) { stripParams(); return; } // unsigned/tampered: open as usual
+        importProgression(raw, signedName);
+      });
+    } catch (e) {
+      importing = false;
+      /* A broken link must never break the page. */
+    }
   }
+  tryImport();
+  // Tapping a sketch link while this page is already open only changes
+  // the hash; no reload happens, so listen for it and import then too.
+  window.addEventListener("hashchange", tryImport);
 
   function importProgression(raw, name) {
   try {
     var tokens = raw.split(/[,|\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-    if (tokens.length < 2 || tokens.length > 8) return;
+    if (tokens.length < 2 || tokens.length > 16) { stripParams(); return; }
     var bars = [];
     for (var i = 0; i < tokens.length; i++) {
       var slot = parseChord(tokens[i]);
-      if (slot === undefined) return; // unreadable link: open as usual
+      if (slot === undefined) { stripParams(); return; } // unreadable link: open as usual
       bars.push(slot);
     }
-    if (!bars.some(Boolean)) return;
+    if (!bars.some(Boolean)) { stripParams(); return; }
 
     var current = compose.bars;
     var same = current.length === bars.length && labelOf(current) === labelOf(bars);
