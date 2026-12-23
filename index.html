@@ -3530,7 +3530,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-23-split1";
+const APP_VERSION = "2026-12-23-link1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -7666,9 +7666,15 @@ track("page_view", {});
    links change nothing and the page opens as usual.
      #p=C,Am,F,G&s=<signature>
      #p=F,G,Em,Am&n=王道進行&s=<signature>
+     #p=Em9,Em9,A13,Aaug7;Dm9,Dm9,G13,Gaug7&s=<signature>
    Signature: ECDSA P-256 + SHA-256 (WebCrypto), raw r||s, base64url,
    over "gar-sketch-link-v1\np=<p>\nn=<n or empty>".
-   2-16 chords, comma separated. "-" or "_" is an empty bar.
+   Legacy form: 2-16 chords, comma separated, one chord per bar.
+   Bar form: ";" separates bars and "," separates split parts inside
+   a bar (1 part = unsplit, 2 = split 2, 4 = split 4), 1-16 bars,
+   2-64 slots total. The signed payload is unchanged: the whole p
+   string, semicolons included, is what gets signed and verified.
+   "-" or "_" is an empty bar/part.
    Slash chords work: C/E, F/G. Sharps/flats: F#m7, Bb, Ebmaj7.
    If the sketchpad already holds chords, replacing them asks first.
    Nothing is auto-saved to Saved. */
@@ -7685,7 +7691,16 @@ track("page_view", {});
     "sus4": "sus4", "sus": "sus4", "7sus4": "7sus4",
     "6": "6", "m6": "m6", "add9": "add9", "madd9": "madd9",
     "9": "9", "maj9": "maj9", "m9": "m9", "m9(11)": "m911",
-    "add11": "add11", "sus2": "sus2", "m7(11)": "m711"
+    "add11": "add11", "sus2": "sus2", "m7(11)": "m711",
+    "5": "5", "aug7": "aug7", "augmaj7": "augmaj7", "augM7": "augmaj7",
+    "7b5": "7b5", "7♭5": "7b5",
+    "11": "11", "13": "13",
+    "madd11": "madd11", "maj7(11)": "maj711", "maj9(11)": "maj911",
+    "7(11)": "711", "mMaj7(11)": "mMaj711", "mmaj7(11)": "mMaj711",
+    "maj7(#11)": "maj7s11", "maj7(♯11)": "maj7s11",
+    "maj9(#11)": "maj9s11", "maj9(♯11)": "maj9s11",
+    "7(#11)": "7s11", "7(♯11)": "7s11",
+    "9(#11)": "9s11", "9(♯11)": "9s11"
   };
   var NATURAL = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
@@ -7814,15 +7829,36 @@ track("page_view", {});
 
   function importProgression(raw, name) {
   try {
-    var tokens = raw.split(/[,|\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
-    if (tokens.length < 2 || tokens.length > 16) { stripParams(); return; }
     var bars = [];
-    for (var i = 0; i < tokens.length; i++) {
-      var slot = parseChord(tokens[i]);
-      if (slot === undefined) { stripParams(); return; } // unreadable link: open as usual
-      bars.push(slot);
+    if (raw.indexOf(";") >= 0) {
+      // Bar form: ";" = bar, "," = split part (1, 2, or 4 parts).
+      var barTexts = raw.split(";");
+      if (barTexts.length < 1 || barTexts.length > 16) { stripParams(); return; }
+      var slotCount = 0;
+      for (var bi = 0; bi < barTexts.length; bi++) {
+        var partTexts = barTexts[bi].split(",").map(function (x) { return x.trim(); });
+        if ([1, 2, 4].indexOf(partTexts.length) < 0) { stripParams(); return; }
+        var parts = [];
+        for (var pi = 0; pi < partTexts.length; pi++) {
+          if (!partTexts[pi]) { stripParams(); return; }
+          var partSlot = parseChord(partTexts[pi]);
+          if (partSlot === undefined) { stripParams(); return; }
+          parts.push(partSlot);
+        }
+        slotCount += parts.length;
+        bars.push(parts.length === 1 ? parts[0] : { split: parts.length, parts: parts });
+      }
+      if (slotCount < 2 || slotCount > 64) { stripParams(); return; }
+    } else {
+      var tokens = raw.split(/[,|\s]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (tokens.length < 2 || tokens.length > 16) { stripParams(); return; }
+      for (var i = 0; i < tokens.length; i++) {
+        var slot = parseChord(tokens[i]);
+        if (slot === undefined) { stripParams(); return; } // unreadable link: open as usual
+        bars.push(slot);
+      }
     }
-    if (!bars.some(Boolean)) { stripParams(); return; }
+    if (!hasChord(bars)) { stripParams(); return; }
 
     var current = compose.bars;
     var same = current.length === bars.length && labelOf(current) === labelOf(bars);
@@ -7837,7 +7873,9 @@ track("page_view", {});
     compose.selected = 0;
     compose.selectedPart = 0;
     if (typeof recordChordHistory === "function")
-      bars.filter(Boolean).forEach(function (slot) { recordChordHistory(slot); });
+      bars.flatMap(function (bar) {
+        return bar && Array.isArray(bar.parts) ? bar.parts : [bar];
+      }).filter(Boolean).forEach(function (slot) { recordChordHistory(slot); });
     $("barCount").value = String(bars.length);
     persistBars(); // same as loading from Saved; Saved itself waits for the Save button
     renderBars();
