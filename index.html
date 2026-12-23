@@ -392,6 +392,7 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
   border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65);
   animation:chord-detail-in .22s ease}
 .gar-confirm[hidden]{display:none}
+.gar-confirm-actions button[hidden]{display:none}
 .gar-confirm p{margin:0 0 18px;font-size:16px;line-height:1.65}
 .gar-confirm-actions{display:flex;justify-content:flex-end;gap:10px}
 .gar-confirm-actions button{border-radius:999px;padding:10px 20px;font-size:14.5px}
@@ -414,10 +415,11 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .bar-part .bar-chord{font-size:16px;padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-part .bar-notation{font-size:11px;padding-right:0;overflow-wrap:anywhere}
 .bar-part-actions{position:absolute;left:4px;right:4px;bottom:4px;display:flex;justify-content:flex-start;gap:5px}
-.bar-reverse-btn,.bar-part-clear{width:31px;height:29px;padding:0;display:grid;place-items:center;border-radius:9px;font-size:14px;line-height:1;color:var(--muted);background:rgba(255,255,255,.025)}
+.bar-reverse-btn,.bar-part-clear,.bar-part-duplicate-btn{width:31px;height:29px;padding:0;display:grid;place-items:center;border-radius:9px;font-size:14px;line-height:1;color:var(--muted);background:rgba(255,255,255,.025)}
 .bar-reverse-btn svg{width:18px;height:18px;display:block}
 .bar-reverse-btn:hover{color:var(--text);border-color:var(--accent2)}
 .bar-part-clear:hover{color:var(--text);border-color:#e0655a}
+.bar-part-duplicate-btn:hover{color:var(--text);border-color:var(--accent)}
 .bar.unsplit .bar-part{padding-bottom:36px}
 .bar.unsplit .bar-part .bar-diagram{min-height:78px}
 .history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:12px}
@@ -433,7 +435,7 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
   .bar-part{padding:3px 3px 33px}
   .bar-part .bar-diagram{min-height:54px}
   .bar-part .bar-chord{font-size:14.5px}
-  .bar-reverse-btn,.bar-part-clear{width:30px;height:28px}
+  .bar-reverse-btn,.bar-part-clear,.bar-part-duplicate-btn{width:30px;height:28px}
   .history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
@@ -911,9 +913,11 @@ button.gp-avatar:hover{border-color:#ff7ba3}
 .bar.is-split .bar-part.empty .bar-diagram{display:none}
 .bar.is-split .bar-part.empty .bar-chord{font-size:15px;color:var(--muted)}
 .bar.is-split .bar-part.empty .bar-notation{display:block;font-size:17px;color:var(--accent2);text-align:center;line-height:1.2}
-.bar-parts.split-4{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;touch-action:pan-x pan-y}
+.bar-parts.split-4{position:relative;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;touch-action:pan-x pan-y;overscroll-behavior-x:contain}
+.bar.is-split-4{touch-action:pan-x pan-y}
+.bar-parts.split-4 .bar-part{touch-action:pan-x pan-y}
 .bar-parts.split-4::-webkit-scrollbar{display:none}
-.bar-parts.split-4 .bar-part{flex:0 0 calc(50% - 3px);scroll-snap-align:start}
+.bar-parts.split-4 .bar-part{flex:0 0 calc(50% - 14px);scroll-snap-align:start}
 .bar-duplicate-btn{position:absolute;right:7px;bottom:6px;z-index:3;width:34px;height:30px;padding:0;display:grid;place-items:center;border-radius:999px;
   font-size:16px;line-height:1;color:var(--muted);background:rgba(255,255,255,.05)}
 .bar-duplicate-btn:hover{color:var(--text);border-color:var(--accent)}
@@ -944,9 +948,49 @@ button.gp-avatar:hover{border-color:#ff7ba3}
   .bar.unsplit .bar-part .bar-chord{font-size:15.5px}
 }
 .bar-unsplit-actions{right:48px}
-.bar.is-split .bar-part-actions{left:3px;right:3px;bottom:3px}
-.bar.is-split .bar-reverse-btn,.bar.is-split .bar-part-clear{width:27px;height:25px;font-size:12px}
+/* Split pads reserve a bottom strip for the duplicate button, so it
+   never overlaps the last part's reverse / clear buttons. The parts
+   row is capped at the space above that strip (minmax(0,1fr) +
+   min-height:0 + overflow:hidden): a part whose content is taller
+   than its box must not spill into the strip and put its clear
+   button under the duplicate button. The actions row itself must
+   not intercept taps meant for buttons under it, and its two
+   buttons share the part width so neither sticks out of a narrow
+   part. */
+.bar.is-split{padding-bottom:42px}
+.bar.is-split .bar-duplicate-btn{z-index:6;bottom:6px}
+.bar-parts.split-2{grid-template-rows:minmax(0,1fr)}
+.bar.is-split .bar-part{min-height:0;overflow:hidden}
+.bar-part-actions{pointer-events:none}
+.bar-part-actions button{pointer-events:auto}
+.bar.is-split .bar-part-actions{left:2px;right:2px;bottom:3px;gap:4px}
+.bar.is-split .bar-reverse-btn,.bar.is-split .bar-part-duplicate-btn{
+  flex:1 1 0;min-width:0;width:auto;height:25px;font-size:12px}
 .bar.is-split .bar-reverse-btn svg{width:15px;height:15px}
+/* Split-part clear (2026-12-23): top-left of each filled part,
+   mirroring the favourite star at top-right. The part duplicate sits
+   in the bottom action row beside reverse (swapped at Ryota's word). */
+.bar-part-clear-top{position:absolute;top:1px;left:1px;z-index:3;width:26px;height:26px;
+  min-width:26px;max-width:26px;min-height:26px;max-height:26px;padding:0;margin:0;
+  display:grid;place-items:center;border-radius:999px;font-size:13px;line-height:1;
+  color:var(--muted);background:rgba(11,14,20,.55);border:1px solid transparent}
+.bar-part-clear-top:hover{color:var(--text);border-color:#e0655a}
+/* Narrow screens: a split part can be ~52px wide, where the 26px
+   clear (top-left) and 26px star (top-right) would touch.
+   Shrink both so their tap areas stay separate. */
+@media (max-width:400px){
+  .bar-part-clear-top{width:23px;height:23px;min-width:23px;max-width:23px;
+    min-height:23px;max-height:23px;font-size:12px}
+  .bar.is-split .bar-part .fav-star{width:23px;height:23px;min-width:23px;max-width:23px;
+    min-height:23px;max-height:23px;font-size:13px}
+}
+/* Split-part long-press drag: the part itself is grabbed and swapped
+   with the part it is dropped on. */
+.bar-part.drag-source{opacity:.35}
+.bar-part.drop-target{box-shadow:0 0 0 2px var(--accent2) inset;background:#1d2b33}
+.bar-part-drag-clone{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 3px 30px;border:1px solid var(--accent)}
+.bar-part-drag-clone .bar-part-actions,.bar-part-drag-clone .fav-star,
+.bar-part-drag-clone .bar-part-clear-top{display:none}
 @media (max-width:760px){
   .bar{height:194px;min-height:194px}
   .bar.is-split .bar-part .bar-diagram{min-height:48px}
@@ -3042,8 +3086,8 @@ const I18N = {
     copyLink: "Copy link", linkCopied: "Link copied.",
     sharePrompt: "Love it? Share it — it makes the developer's day.",
     shareText: "GAR CHORD LAB — every guitar voicing, any shape named, save your progressions. By GAR STUDIO.",
-    whimsy: "Whimsy", dragHint: "Long-press a bar to drag and reorder", tapToAdd: "+ Tap to add a chord",
-    pickChord: "Pick a chord for bar {n}", pickChordPart: "Pick a chord for bar {n}, part {part}/{split}", pickChordHint: "Choose from chords you have used before. Tap one to hear it, then put it in the bar.", recentChords: "Recently used", noRecentChords: "No chord history yet. Add a chord from Search, Scale, or Name a shape first.", splitBar: "Split bar", sendToReverse: "Reverse", collapseSplitConfirm: "Collapse this bar to one chord? Only the first chord will stay.", duplicateNext: "Duplicate to next pad", duplicateNextShort: "Next", duplicateNextConfirm: "Pad {to} already has a chord in it. Replace it with a copy of pad {from}?", confirmReplace: "Replace", confirmKeep: "Keep it", confirmCollapse: "Collapse",
+    whimsy: "Whimsy", dragHint: "Long-press to reorder — split parts swap within their bar", tapToAdd: "+ Tap to add a chord",
+    pickChord: "Pick a chord for bar {n}", pickChordPart: "Pick a chord for bar {n}, part {part}/{split}", pickChordHint: "Choose from chords you have used before. Tap one to hear it, then put it in the bar.", recentChords: "Recently used", noRecentChords: "No chord history yet. Add a chord from Search, Scale, or Name a shape first.", splitBar: "Split bar", sendToReverse: "Reverse", collapseSplitConfirm: "Collapse this bar to one chord? Only the first chord will stay.", duplicateNext: "Duplicate to next pad", duplicateNextShort: "Next", duplicateNextConfirm: "Pad {to} already has a chord in it. Replace it with a copy of pad {from}?", confirmReplace: "Replace", confirmKeep: "Keep it", confirmCollapse: "Collapse", duplicatePart: "Duplicate to next part", duplicatePartConfirm: "{to} already has a chord in it. Replace it with a copy of {from}?", duplicateFull: "16 bars is the limit and every bar after this one is filled, so there is nowhere to push them. Nothing was changed.",
     folderAll: "All", folderNew: "+ Folder", folderLabel: "Folder", folderNone: "No folder", folderNewName: "New folder name", folderCreateTitle: "New folder", folderRename: "Rename", folderRenameTitle: "Rename folder", folderDelete: "Delete folder", folderDeleteConfirm: "Delete this folder? The progressions inside will stay, back in All, and any folders inside will move up one level.", folderMove: "Move", folderMoveTitle: "Move folder", folderMoveTo: "Move to", folderMoveTop: "Top level (in All)", folderMoveNoPlace: "There is nowhere this folder can move to.", folderEmpty: "Nothing in this folder yet.", folderNamePlaceholder: "Folder name", savedRename: "Rename", cancel: "Cancel",
     diatonic: "In this key", favorites: "Favorites", favoritesEmpty: "No favorites yet. Tap ☆ on a voicing to keep its shape here.", favoriteAdd: "Add to favorites", favoriteRemove: "Remove from favorites", chooseKey: "Choose a key",
   },
@@ -3092,8 +3136,8 @@ const I18N = {
     copyLink: "リンクをコピー", linkCopied: "リンクをコピーした。",
     sharePrompt: "気に入ったらシェアしてやってくれ！開発者が喜ぶぞ",
     shareText: "GAR CHORD LAB — 指板表のすべての押さえ方、見つけた形に名前を、進行は保存できる。by GAR STUDIO。",
-    whimsy: "気まぐれ", dragHint: "長押しすると、つかんで入れ替えできる", tapToAdd: "+ タップしてコードを追加",
-    pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてみてくれ。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてみてくれ。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻すか？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換えるか？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す",
+    whimsy: "気まぐれ", dragHint: "長押しで入れ替え。分割の枠は同じ小節の中で入れ替え", tapToAdd: "+ タップしてコードを追加",
+    pickChord: "{n}小節目に入れるコードを選ぶ", pickChordPart: "{n}小節目 {part}/{split} に入れるコードを選ぶ", pickChordHint: "過去に使ったコードから選ぶ。タップすると音が鳴る。気に入ったら小節に入れてみてくれ。", recentChords: "過去に使ったコード", noRecentChords: "まだ履歴がない。先に検索・スケール・逆引きからコードを入れてみてくれ。", splitBar: "パッド分割", sendToReverse: "逆引きへ", collapseSplitConfirm: "1分割に戻すと、最初のコードだけ残る。戻すか？", duplicateNext: "次のパッドへ複製", duplicateNextShort: "次へ複製", duplicateNextConfirm: "{to}のパッドには、もうコードが入ってる。{from}の複製で置き換えるか？", confirmReplace: "置き換える", confirmKeep: "やめておく", confirmCollapse: "戻す", duplicatePart: "次の枠へ複製", duplicatePartConfirm: "{to}には、もうコードが入ってる。{from}の複製で置き換えるか？", duplicateFull: "16小節が上限で、この先の小節がすべて埋まってるから押し出せない。何も変えてない。",
     folderAll: "すべて", folderNew: "+フォルダ", folderLabel: "フォルダ", folderNone: "フォルダなし", folderNewName: "新しいフォルダの名前", folderCreateTitle: "フォルダを作る", folderRename: "名前変更", folderRenameTitle: "フォルダの名前を変更", folderDelete: "フォルダを削除", folderDeleteConfirm: "このフォルダを削除するか？中の進行は消えず、すべてに戻る。中のフォルダは1つ上の階層へ上がる。", folderMove: "移動", folderMoveTitle: "フォルダを移動", folderMoveTo: "移動先", folderMoveTop: "すべて直下", folderMoveNoPlace: "移せる場所がない。", folderEmpty: "このフォルダにはまだ何もない。", folderNamePlaceholder: "フォルダの名前", savedRename: "名前を変更", cancel: "キャンセル",
     diatonic: "このキーのコード", favorites: "お気に入り", favoritesEmpty: "まだお気に入りがない。指板図の☆を押すと、その形がここに残る。", favoriteAdd: "お気に入りに追加", favoriteRemove: "お気に入りから外す", chooseKey: "キーを選ぶ",
   },
@@ -3142,8 +3186,8 @@ const I18N = {
     copyLink: "複製連結", linkCopied: "連結已複製。",
     sharePrompt: "喜歡的話分享一下吧！開發者會很開心",
     shareText: "GAR CHORD LAB — 指板上的每種按法，任何形狀都有名字，和弦進行可以儲存。由 GAR STUDIO 開發。",
-    whimsy: "隨心", dragHint: "長按小節即可拖曳重新排序", tapToAdd: "+ 點按加入和弦",
-    pickChord: "選擇放入第 {n} 小節的和弦", pickChordPart: "選擇放入第 {n} 小節 {part}/{split} 的和弦", pickChordHint: "從以前用過的和弦中選擇。點按可以試聽，喜歡就放入小節。", recentChords: "以前用過的和弦", noRecentChords: "還沒有歷史。先從搜尋、音階或反查和弦加入一個和弦。", splitBar: "分割小節", sendToReverse: "反查", collapseSplitConfirm: "把這個小節恢復成一個和弦？只會保留第一個和弦。", duplicateNext: "複製到下一個格子", duplicateNextShort: "複製", duplicateNextConfirm: "第 {to} 格已經有和弦了。用第 {from} 格的複製取代嗎？", confirmReplace: "取代", confirmKeep: "先不要", confirmCollapse: "恢復",
+    whimsy: "隨心", dragHint: "長按即可重新排序，分割格只能在同一小節內交換", tapToAdd: "+ 點按加入和弦",
+    pickChord: "選擇放入第 {n} 小節的和弦", pickChordPart: "選擇放入第 {n} 小節 {part}/{split} 的和弦", pickChordHint: "從以前用過的和弦中選擇。點按可以試聽，喜歡就放入小節。", recentChords: "以前用過的和弦", noRecentChords: "還沒有歷史。先從搜尋、音階或反查和弦加入一個和弦。", splitBar: "分割小節", sendToReverse: "反查", collapseSplitConfirm: "把這個小節恢復成一個和弦？只會保留第一個和弦。", duplicateNext: "複製到下一個格子", duplicateNextShort: "複製", duplicateNextConfirm: "第 {to} 格已經有和弦了。用第 {from} 格的複製取代嗎？", confirmReplace: "取代", confirmKeep: "先不要", confirmCollapse: "恢復", duplicatePart: "複製到下一格", duplicatePartConfirm: "{to} 已經有和弦了。用 {from} 的複製取代嗎？", duplicateFull: "上限是 16 小節，後面的小節都填滿了，無法往後推。沒有做任何變更。",
     folderAll: "全部", folderNew: "+資料夾", folderLabel: "資料夾", folderNone: "不放入資料夾", folderNewName: "新資料夾名稱", folderCreateTitle: "新增資料夾", folderRename: "重新命名", folderRenameTitle: "重新命名資料夾", folderDelete: "刪除資料夾", folderDeleteConfirm: "要刪除這個資料夾嗎？裡面的進行不會消失，會回到全部，裡面的資料夾會往上一層。", folderMove: "移動", folderMoveTitle: "移動資料夾", folderMoveTo: "移動到", folderMoveTop: "全部底下", folderMoveNoPlace: "沒有可以移動到的地方。", folderEmpty: "這個資料夾還沒有內容。", folderNamePlaceholder: "資料夾名稱", savedRename: "重新命名", cancel: "取消",
     diatonic: "這個調的和弦", favorites: "收藏", favoritesEmpty: "還沒有收藏。點按指型圖上的☆，形狀就會留在這裡。", favoriteAdd: "加入收藏", favoriteRemove: "取消收藏", chooseKey: "選擇調性",
   },
@@ -3486,7 +3530,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-23-rights1";
+const APP_VERSION = "2026-12-23-split1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -3516,11 +3560,50 @@ document.querySelectorAll(".tabs [data-tab]").forEach((btn) => {
 function showTab(name) {
   soundTab = name;
   const leavingCompose = !$("panel-compose").hidden && name !== "compose";
+  const enteringCompose = $("panel-compose").hidden && name === "compose";
   document.querySelectorAll(".tabs [data-tab]").forEach((b) =>
     b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   ["search", "chords", "reverse", "fretboard", "compose", "saved"].forEach((n) => {
     $("panel-" + n).hidden = n !== name;
   });
+  // Switching panels keeps the window scroll position, so coming from
+  // deep in a long panel (e.g. a split pad far down the sketchpad sent
+  // to reverse lookup) landed mid-panel with its head off-screen. If
+  // the new panel's top is hidden above / under the sticky tabs, pull
+  // it back into view just below them. When the head is already
+  // visible (switching near the top of the page), don't move at all.
+  const panelTop = $("panel-" + name).getBoundingClientRect().top;
+  const tabsBar = document.querySelector(".tabs");
+  const tabsBottom = tabsBar ? tabsBar.getBoundingClientRect().bottom : 0;
+  if (panelTop < tabsBottom)
+    window.scrollBy(0, panelTop - tabsBottom - 12);
+  // Returning to the sketchpad (e.g. from reverse lookup after sending
+  // a deep bar there and adding back with +スケッチ) used to land at
+  // the top of the sketchpad, around bar 1, because the scroll
+  // position matched the other panel's head. Land on the selected
+  // bar instead: if it is not fully visible between the sticky tabs
+  // and the sticky play/save bar, scroll so its top sits just below
+  // the tabs. Selection at bar 1 (loading from Saved / a link) keeps
+  // the panel-head landing above.
+  if (enteringCompose) {
+    try {
+      const barEl = compose.selected > 0
+        ? $("barGrid").querySelector(`[data-bar="${compose.selected}"]`)
+        : null;
+      if (barEl) {
+        const r = barEl.getBoundingClientRect();
+        const sticky = document.querySelector(".compose-sticky-bar");
+        const bottomLimit = window.innerHeight
+          - (sticky ? sticky.getBoundingClientRect().height + 20 : 0);
+        // Once stuck, the tabs sit at top:0, so their height is the
+        // offset the bar must clear even if they were not stuck yet
+        // when measured above.
+        const tabsClear = tabsBar ? tabsBar.offsetHeight : tabsBottom;
+        if (r.top < tabsClear + 12 || r.bottom > bottomLimit)
+          window.scrollBy(0, r.top - tabsClear - 12);
+      }
+    } catch (e) { /* compose not ready yet: keep the panel-head landing */ }
+  }
   // Leaving the sketchpad stops its playback and returns the button to ▶.
   if (leavingCompose) stopComposePlayback();
   track("tab_view", { tab: name });
@@ -4060,12 +4143,13 @@ function stopComposePlayback() {
   updatePlayToggle();
 }
 
-function garConfirm(message, okLabel) {
+function garConfirm(message, okLabel, hideCancel = false) {
   return new Promise((resolve) => {
     const box = $("garConfirm"), backdrop = $("garConfirmBackdrop");
     $("garConfirmText").textContent = message;
     $("garConfirmOk").textContent = okLabel;
     $("garConfirmCancel").textContent = t("confirmKeep");
+    $("garConfirmCancel").hidden = hideCancel;
     box.hidden = false;
     backdrop.hidden = false;
     const done = (value) => {
@@ -4082,7 +4166,7 @@ function garConfirm(message, okLabel) {
     $("garConfirmCancel").onclick = () => done(false);
     backdrop.onclick = () => done(false);
     document.addEventListener("keydown", onKey, true);
-    $("garConfirmCancel").focus();
+    (hideCancel ? $("garConfirmOk") : $("garConfirmCancel")).focus();
   });
 }
 
@@ -4106,8 +4190,16 @@ async function setBarSplit(index, count) {
   renderBars();
 }
 
-function sendPadToReverse(slot) {
+function sendPadToReverse(slot, index = null, partIndex = null) {
   if (!slot) return;
+  // Remember which split part this came from: +スケッチ in reverse
+  // lookup puts the chord back into that same part (putSlot already
+  // writes to compose.selected / compose.selectedPart), instead of
+  // whichever part happened to be selected before.
+  if (index !== null && partIndex !== null) {
+    compose.selected = index;
+    compose.selectedPart = partIndex;
+  }
   if (instruments.compose === "piano") {
     reverse.pianoMidis = [...(slot.pianoMidis && slot.pianoMidis.length
       ? slot.pianoMidis : pianoMidisForSpec(slot))].sort((a, b) => a - b);
@@ -4126,24 +4218,85 @@ function sendPadToReverse(slot) {
   track("reverse_lookup", { chord: slotDisplayName(slot), instrument: instruments.reverse });
 }
 
-async function duplicateBarToNext(index) {
+function duplicateBarToNext(index) {
   if (index >= 15) return;
   const target = index + 1;
+  const copy = cloneBar(compose.bars[index]);
   if (target >= compose.bars.length) {
-    compose.bars.push(null);
-    $("barCount").value = String(compose.bars.length);
-  } else if (barParts(compose.bars[target]).some(Boolean)
-      && !await garConfirm(t("duplicateNextConfirm")
-        .replace("{from}", String(index + 1)).replace("{to}", String(target + 1)),
-        t("confirmReplace"))) {
-    return;
+    compose.bars.push(copy);
+  } else if (!barParts(compose.bars[target]).some(Boolean)) {
+    compose.bars[target] = copy;
+  } else if (compose.bars.length < 16) {
+    // Occupied next bar: insert the copy and push that bar and
+    // everything after it one bar later. Nothing is overwritten.
+    compose.bars.splice(target, 0, copy);
+  } else {
+    // At the 16-bar cap the push needs a plain empty bar after the
+    // target to absorb the shift. Without one, change nothing and
+    // say so rather than silently dropping the last bar.
+    const emptyIndex = compose.bars.findIndex((bar, i) => i > target && bar === null);
+    if (emptyIndex === -1) {
+      garConfirm(t("duplicateFull"), t("confirmKeep"), true);
+      return;
+    }
+    compose.bars.splice(emptyIndex, 1);
+    compose.bars.splice(target, 0, copy);
   }
-  compose.bars[target] = cloneBar(compose.bars[index]);
+  $("barCount").value = String(compose.bars.length);
   barParts(compose.bars[target]).forEach((slot) => recordChordHistory(slot, false));
   if (chordHistory.length) store.set("gar-chord-history", chordHistory);
   compose.selected = target;
   compose.selectedPart = Math.min(compose.selectedPart,
     barSplitCount(compose.bars[target]) - 1);
+  persistBars();
+  renderBars();
+}
+
+function partPositionLabel(index, partIndex) {
+  return barSplitCount(compose.bars[index]) > 1
+    ? `${index + 1}-${partIndex + 1}` : String(index + 1);
+}
+function setPartSlot(index, partIndex, slot) {
+  const bar = compose.bars[index];
+  if (isSplitBar(bar)) bar.parts[partIndex] = slot;
+  else compose.bars[index] = slot;
+}
+// Swap the contents of two parts of the same split bar (either may be
+// empty). Split-part drag never crosses into another bar.
+function swapParts(index, partIndex, targetIndex, targetPartIndex) {
+  if (index !== targetIndex) return;
+  const from = cloneSlot(barParts(compose.bars[index])[partIndex]);
+  const to = cloneSlot(barParts(compose.bars[targetIndex])[targetPartIndex]);
+  setPartSlot(index, partIndex, to);
+  setPartSlot(targetIndex, targetPartIndex, from);
+}
+// Duplicate one split part into the next slot in the progression: the
+// next part of the same bar, else the first part of the next bar, else
+// a new bar at the end. An occupied target asks first, like the
+// whole-pad duplicate; it never overwrites silently.
+async function duplicatePartToNext(index, partIndex) {
+  const slot = barParts(compose.bars[index])[partIndex];
+  if (!slot) return;
+  let targetIndex = index, targetPartIndex = partIndex + 1;
+  if (targetPartIndex >= barSplitCount(compose.bars[index])) {
+    targetIndex = index + 1;
+    targetPartIndex = 0;
+  }
+  if (targetIndex >= compose.bars.length) {
+    if (targetIndex >= 16) return;
+    compose.bars.push(null);
+    $("barCount").value = String(compose.bars.length);
+  } else if (barParts(compose.bars[targetIndex])[targetPartIndex]
+      && !await garConfirm(t("duplicatePartConfirm")
+        .replace("{from}", partPositionLabel(index, partIndex))
+        .replace("{to}", partPositionLabel(targetIndex, targetPartIndex)),
+        t("confirmReplace"))) {
+    return;
+  }
+  setPartSlot(targetIndex, targetPartIndex, cloneSlot(slot));
+  recordChordHistory(slot);
+  compose.selected = targetIndex;
+  compose.selectedPart = targetPartIndex;
   persistBars();
   renderBars();
 }
@@ -4163,8 +4316,11 @@ function renderBars() {
       return `
       <div class="bar-part ${slot ? "" : "empty"} ${i === compose.selected && partIndex === compose.selectedPart ? "selected" : ""}
            ${i === compose.playingBar && partIndex === compose.playingPart ? "playing" : ""}"
-           data-part="${partIndex}" role="button" tabindex="0"
+           data-part="${partIndex}" data-part-bar="${i}" role="button" tabindex="0"
            aria-label="${i + 1}${split > 1 ? `-${partIndex + 1}` : ""}: ${slot ? slotDisplayName(slot, pref) : t("empty")}">
+        ${split > 1 && slot ? `<button class="bar-part-clear-top" type="button" data-clear="${i}:${partIndex}"
+          aria-label="${t("emptyBar")}: ${i + 1}-${partIndex + 1}"
+          title="${t("emptyBar")}">✕</button>` : ""}
         ${slot && slot.frets ? favStarBtn(slot, slot.frets, `${i}:${partIndex}`) : ""}
         <span class="bar-diagram">${diagram}</span>
         <span class="bar-chord">${slot ? slotDisplayName(slot, pref) : t("empty")}</span>
@@ -4172,13 +4328,15 @@ function renderBars() {
         ${slot ? `<span class="bar-part-actions ${split === 1 ? "bar-unsplit-actions" : ""}">
           <button class="bar-reverse-btn" type="button" data-to-reverse="${i}:${partIndex}"
             aria-label="${t("sendToReverse")}: ${slotDisplayName(slot, pref)}" title="${t("sendToReverse")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="13" height="13" rx="2"/><path d="M7.3 3v13M11.6 3v13M3 7.3h13M3 11.6h13"/><circle cx="7.3" cy="9.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="11.6" cy="5.2" r="1.6" fill="currentColor" stroke="none"/><circle cx="16.5" cy="16.5" r="4"/><path d="M19.5 19.5 22 22"/></svg></button>
-          <button class="bar-part-clear" type="button" data-clear="${i}:${partIndex}"
-            aria-label="${t("emptyBar")}" title="${t("emptyBar")}">✕</button>
+          ${split > 1 ? `<button class="bar-part-duplicate-btn" type="button" data-duplicate-part="${i}:${partIndex}"
+            aria-label="${t("duplicatePart")}: ${i + 1}-${partIndex + 1}"
+            title="${t("duplicatePart")}">⧉</button>` : `<button class="bar-part-clear" type="button" data-clear="${i}:${partIndex}"
+            aria-label="${t("emptyBar")}" title="${t("emptyBar")}">✕</button>`}
         </span>` : ""}
       </div>`;
     }).join("");
     return `
-    <div class="bar ${parts.some(Boolean) ? "" : "empty"} ${split === 1 ? "unsplit" : "is-split"}
+    <div class="bar ${parts.some(Boolean) ? "" : "empty"} ${split === 1 ? "unsplit" : "is-split"} ${split === 4 ? "is-split-4" : ""}
          ${i === compose.selected ? "selected" : ""} ${i === compose.playingBar ? "playing" : ""}"
          data-bar="${i}" aria-label="${i + 1}: ${barLabel(bar, pref)}">
       <span class="bar-head">
@@ -4199,6 +4357,9 @@ function renderBars() {
 
   const stopPadButton = (button, action) => {
     button.addEventListener("pointerdown", (e) => e.stopPropagation());
+    // pointerup must not reach the pad either, or the pad's tap/drag
+    // finish handler can run on top of the button's own action.
+    button.addEventListener("pointerup", (e) => e.stopPropagation());
     button.addEventListener("click", (e) => { e.stopPropagation(); action(); });
   };
   $("barGrid").querySelectorAll("[data-split]").forEach((b) => {
@@ -4219,10 +4380,14 @@ function renderBars() {
   });
   $("barGrid").querySelectorAll("[data-to-reverse]").forEach((b) => {
     const [index, partIndex] = b.dataset.toReverse.split(":").map(Number);
-    stopPadButton(b, () => sendPadToReverse(barParts(compose.bars[index])[partIndex]));
+    stopPadButton(b, () => sendPadToReverse(barParts(compose.bars[index])[partIndex], index, partIndex));
   });
   $("barGrid").querySelectorAll("[data-duplicate]").forEach((b) => {
     stopPadButton(b, () => duplicateBarToNext(Number(b.dataset.duplicate)));
+  });
+  $("barGrid").querySelectorAll("[data-duplicate-part]").forEach((b) => {
+    const [index, partIndex] = b.dataset.duplicatePart.split(":").map(Number);
+    stopPadButton(b, () => duplicatePartToNext(index, partIndex));
   });
   wireFavStars($("barGrid"), (btn) => {
     const [index, partIndex] = String(btn.dataset.favIdx || "").split(":").map(Number);
@@ -4266,27 +4431,35 @@ function renderBars() {
     el.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
       const partEl = e.target.closest ? e.target.closest("[data-part]") : null;
+      const partIndex = partEl ? Number(partEl.dataset.part) : 0;
+      // Long-pressing a split part grabs that part alone; long-pressing
+      // the bar head, the bottom strip, or an unsplit pad grabs the
+      // whole bar, as before.
+      const kind = partEl && barSplitCount(compose.bars[index]) > 1 ? "part" : "bar";
       const drag = {
-        index, target: index, active: false, pointerId: e.pointerId,
-        partIndex: partEl ? Number(partEl.dataset.part) : 0,
-        startX: e.clientX, startY: e.clientY, el, clone: null, timer: null,
+        index, target: index, targetPart: partIndex, kind, active: false,
+        pointerId: e.pointerId, partIndex,
+        startX: e.clientX, startY: e.clientY, el,
+        partEl: kind === "part" ? partEl : null, clone: null, timer: null,
       };
       barDrag = drag;
       drag.timer = setTimeout(() => {
         if (barDrag !== drag) return;
         drag.active = true;
-        const rect = el.getBoundingClientRect();
+        const sourceEl = drag.kind === "part" ? drag.partEl : el;
+        const rect = sourceEl.getBoundingClientRect();
         drag.offsetX = drag.startX - rect.left;
         drag.offsetY = drag.startY - rect.top;
-        const clone = el.cloneNode(true);
+        const clone = sourceEl.cloneNode(true);
         clone.classList.add("bar-drag-clone");
+        if (drag.kind === "part") clone.classList.add("bar-part-drag-clone");
         clone.style.width = rect.width + "px";
         clone.style.height = rect.height + "px";
         clone.style.left = rect.left + "px";
         clone.style.top = rect.top + "px";
         document.body.appendChild(clone);
         drag.clone = clone;
-        el.classList.add("drag-source");
+        sourceEl.classList.add("drag-source");
         try { el.setPointerCapture(drag.pointerId); } catch {}
         if (navigator.vibrate) navigator.vibrate(15);
       }, 380);
@@ -4295,7 +4468,14 @@ function renderBars() {
       const drag = barDrag;
       if (!drag || drag.el !== el || e.pointerId !== drag.pointerId) return;
       if (!drag.active) {
-        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 12) {
+        const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+        // A sideways swipe on a split-4 pad is a slide to the hidden
+        // parts, not a long-press: drop the pending drag early so the
+        // strip can scroll instead of grabbing the part.
+        const sliding = drag.kind === "part"
+          && barSplitCount(compose.bars[drag.index]) === 4
+          && Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy);
+        if (sliding || Math.hypot(dx, dy) > 12) {
           clearTimeout(drag.timer);
           barDrag = null;
         }
@@ -4304,6 +4484,34 @@ function renderBars() {
       e.preventDefault();
       drag.clone.style.left = (e.clientX - drag.offsetX) + "px";
       drag.clone.style.top = (e.clientY - drag.offsetY) + "px";
+      if (drag.kind === "part") {
+        let best = drag.index, bestPart = drag.partIndex, bestDist = Infinity;
+        $("barGrid").querySelectorAll("[data-part]").forEach((other) => {
+          // Split parts only swap within their own bar.
+          if (Number(other.dataset.partBar) !== drag.index) return;
+          const r = other.getBoundingClientRect();
+          const barEl = other.closest("[data-bar]");
+          const br = barEl ? barEl.getBoundingClientRect() : r;
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          // Only parts actually visible inside their pad can be targets
+          // (split-4 parts scrolled out of the strip are skipped).
+          if (cx < br.left || cx > br.right || cy < br.top || cy > br.bottom) return;
+          const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+          if (d < bestDist) {
+            bestDist = d;
+            best = Number(other.dataset.partBar);
+            bestPart = Number(other.dataset.part);
+          }
+        });
+        $("barGrid").querySelectorAll("[data-part]").forEach((other) =>
+          other.classList.toggle("drop-target",
+            Number(other.dataset.partBar) === best
+            && Number(other.dataset.part) === bestPart
+            && !(best === drag.index && bestPart === drag.partIndex)));
+        drag.target = best;
+        drag.targetPart = bestPart;
+        return;
+      }
       let best = drag.index, bestDist = Infinity;
       $("barGrid").querySelectorAll("[data-bar]").forEach((other) => {
         const r = other.getBoundingClientRect();
@@ -4322,7 +4530,13 @@ function renderBars() {
       barDrag = null;
       if (drag.active) {
         if (drag.clone) drag.clone.remove();
-        if (!cancelled && drag.target !== drag.index) {
+        if (!cancelled && drag.kind === "part" && drag.target === drag.index
+            && drag.targetPart !== drag.partIndex) {
+          swapParts(drag.index, drag.partIndex, drag.target, drag.targetPart);
+          compose.selected = drag.target;
+          compose.selectedPart = drag.targetPart;
+          persistBars();
+        } else if (!cancelled && drag.kind === "bar" && drag.target !== drag.index) {
           const [moved] = compose.bars.splice(drag.index, 1);
           compose.bars.splice(drag.target, 0, moved);
           compose.selected = drag.target;
@@ -6540,6 +6754,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-23-split-duplicate", date: "2026-12-23", title: "分割の中でも複製と入れ替えができるようになりました",
+    body: "2分割・4分割の枠を複製したり、長押しで入れ替えたりできます。小節ごとの複製は、次の小節を上書きせず押し出します。" },
   { id: "2026-12-23-player-count", date: "2026-12-23", title: "使ってる人の数が見られるようになりました",
     body: "だれかのコード進行を開くと、がるこーどを使ってる人の数が見られます。" },
   { id: "2026-12-23-new-sounds", date: "2026-12-23", title: "ギターとピアノの音が新しくなりました",
