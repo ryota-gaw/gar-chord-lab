@@ -3474,7 +3474,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-23-sounds1";
+const APP_VERSION = "2026-12-23-news1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -6551,8 +6551,6 @@ const NEWS_ITEMS = [
     body: "名前や称号を設定できて、鳴らした回数や保存した進行が記録として残ります。" },
   { id: "2026-12-21-font-animation", date: "2026-12-21", title: "フォントと開幕の星空を整えました",
     body: "文字の雰囲気を揃えて、開いたときに星空が出るようになりました。" },
-  { id: "2026-12-21-share-link", date: "2026-12-21", title: "スケッチの共有リンクに対応しました",
-    body: "作った進行をリンクで送れるようになりました。" },
   { id: "2026-12-21-share-and-popups", date: "2026-12-21", title: "ポップアップ表示を見やすくしました",
     body: "ポップアップは開いたときに一番上から表示されます。コード選択ではこのキーのコードを下へ移し、スケッチの小節は長押しで入れ替えできることを表示しました。" },
   { id: "2026-12-20-someones-chords", date: "2026-12-20", title: "進行ヒントとだれかのコード進行を追加しました",
