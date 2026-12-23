@@ -94,7 +94,7 @@ function corsHeaders(origin, allowedOrigins) {
   if (!allowedOrigins.includes(origin)) return {};
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
@@ -140,6 +140,15 @@ export async function handleRequest(request, env) {
   const origin = request.headers.get("Origin") || "";
   const cors = corsHeaders(origin, allowedOrigins);
   const url = new URL(request.url);
+  if (url.pathname === "/players") {
+    // Public headcount only: distinct anonymous visitor hashes ever
+    // counted. No IDs, names or records leave the server.
+    const pub = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json", "Cache-Control": "public, max-age=300" };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: pub });
+    if (request.method !== "GET") return new Response("method not allowed", { status: 405, headers: pub });
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT visitor_hash FROM events UNION SELECT visitor_hash FROM players)").first();
+    return new Response(JSON.stringify({ players: row ? row.n : 0 }), { headers: pub });
+  }
   if (url.pathname !== "/events" && url.pathname !== "/stats") return new Response("not found", { status: 404, headers: cors });
   if (request.method === "OPTIONS") {
     return allowedOrigins.includes(origin)
@@ -201,6 +210,10 @@ export async function handleRequest(request, env) {
     event.props.size || null, event.props.bars_bucket || null,
     event.props.saved_count_bucket || null
   ).run();
+
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO players (visitor_hash, first_seen_at) VALUES (?, ?)"
+  ).bind(visitorHash, now).run();
 
   return new Response(null, { status: 204, headers: cors });
 }
