@@ -578,15 +578,15 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .compose-row-play .whimsy-btn{margin-left:auto}
 @media (max-width:760px){
   .compose-row-play{flex-wrap:nowrap;gap:6px}
-  .compose-row-play .play-toggle{width:40px;padding:0}
-  .compose-row-play .instrument-toggle button{padding:7px 8px;font-size:12.5px}
-  .compose-row-play .whimsy-btn{padding:7px 10px;font-size:12.5px}
+  .compose-row-play .play-toggle{width:38px;padding:0}
+  .compose-row-play .instrument-toggle button{padding:7px 6px;font-size:11.5px}
+  .compose-row-play .whimsy-btn{padding:7px 9px;font-size:12px}
 }
 @media (max-width:420px){
-  .compose-row-play{gap:5px}
-  .compose-row-play .play-toggle{width:38px}
-  .compose-row-play .instrument-toggle button{padding:7px 6px;font-size:12px}
-  .compose-row-play .whimsy-btn{padding:7px 8px;font-size:12px}
+  .compose-row-play{gap:4px}
+  .compose-row-play .play-toggle{width:34px}
+  .compose-row-play .instrument-toggle button{padding:7px 4px;font-size:10.5px}
+  .compose-row-play .whimsy-btn{padding:7px 6px;font-size:11px}
 }
 
 /* 6-tab test additions: same design, only tab count / score / fretboard */
@@ -2166,84 +2166,614 @@ function ensureAudio() {
         void audioCtx.resume();
     return audioCtx;
 }
-function playTone(midi, startAt, dur, peak, dest, sources) {
-    const ctx = audioCtx;
-    if (!ctx)
-        return;
-    const freq = 440 * Math.pow(2, (midi - 69) / 12);
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, startAt);
-    gain.gain.linearRampToValueAtTime(peak, startAt + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 2600;
-    const osc1 = ctx.createOscillator();
-    osc1.type = "triangle";
-    osc1.frequency.value = freq;
-    const osc2 = ctx.createOscillator();
-    osc2.type = "sine";
-    osc2.frequency.value = freq * 2;
-    const gain2 = ctx.createGain();
-    gain2.gain.value = 0.35;
-    osc1.connect(filter);
-    osc2.connect(gain2);
-    gain2.connect(filter);
-    filter.connect(gain);
-    gain.connect(dest ?? ctx.destination);
-    osc1.start(startAt);
-    osc2.start(startAt);
-    osc1.stop(startAt + dur + 0.05);
-    osc2.stop(startAt + dur + 0.05);
-    if (sources) {
-        sources.add(osc1);
-        sources.add(osc2);
-        osc1.onended = () => sources.delete(osc1);
-        osc2.onended = () => sources.delete(osc2);
+// One-shot previews (pad taps, search, scale, reverse, favorites) all
+// route through this bus. Cutting it silences every preview voice at
+// once, including release tails and reverb, so a fresh trigger never
+// sounds on top of the previous chord.
+let previewBus = null;
+function previewDest() {
+    if (!previewBus) {
+        previewBus = audioCtx.createGain();
+        previewBus.connect(audioCtx.destination);
     }
+    return previewBus;
 }
-function strum(frets, startAt, dur, peak, dest, sources, spread = 0.045) {
-    guitarPitches(frets).forEach((midi, i) => {
-        playTone(midi, startAt + i * spread, dur, peak, dest, sources);
-    });
+function silencePreview() {
+    if (!previewBus) return;
+    try { previewBus.disconnect(); } catch { /* already gone */ }
+    previewBus = null;
 }
-// Piano-ish tone: bright attack, stacked harmonics, long natural decay.
-function playPianoTone(midi, startAt, dur, peak, dest, sources) {
+// Electric guitar: Karplus-Strong string synthesis into one shared amp
+// with only a whisper of saturation (tanh x2.1, normalized -- weakened
+// x14 -> x6 -> x2.1 on 2026-12-23). The bar here is not reel-video
+// tone, it is a sound that never stresses the ear while sketching:
+// near-clean, so chords stay defined instead of growling (gamiri),
+// and single notes carry their own sustain. No samples.
+//
+// Acoustic guitar follows the v3 audition sample
+// (2026-12-23-gar-epiano-samples/make_guitar_samples3.py): the string is
+// plucked near the bridge, so the initial triangular displacement makes
+// the harmonics fall away the way a real string's do; each string decays
+// at its own rate (low strings ring longer); a second, slightly detuned
+// polarization beats against the main vibration; pick noise and body
+// resonance (in guitarAmp) finish it. Loudness comes from the string's
+// own sustain plus makeup gain, with only a peak limiter on top -- the
+// earlier compressor squashed the whole strum and made it sound small.
+const ksBuffers = new Map();
+function seededRandom(seed) {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+// One extended Karplus-Strong string added into data: triangular initial
+// displacement peaking at the pluck position plus smoothed noise, decay
+// set by t60 (seconds to -60dB), blend controlling how fast the top
+// harmonics fall away.
+function addKsString(data, sr, freq, t60, blend, pluckPos, noiseAmt, rng, detuneCents) {
+    const f = freq * Math.pow(2, detuneCents / 1200);
+    const n = Math.max(8, Math.round(sr / f - blend));
+    const exc = new Float32Array(n);
+    let mean = 0;
+    for (let i = 0; i < n; i++) {
+        const x = i / n;
+        exc[i] = x < pluckPos ? x / pluckPos : (1 - x) / (1 - pluckPos);
+        mean += exc[i];
+    }
+    mean /= n;
+    // Excitation noise, circularly smoothed so the loop seam cannot click.
+    const noise = new Float32Array(n);
+    for (let i = 0; i < n; i++)
+        noise[i] = rng() * 2 - 1;
+    const k = Math.max(1, Math.floor(n / 24));
+    const prefix = new Float64Array(3 * n + 1);
+    for (let i = 0; i < 3 * n; i++)
+        prefix[i + 1] = prefix[i] + noise[i % n];
+    let peak = 0;
+    for (let i = 0; i < n; i++) {
+        const smoothed = (prefix[i + n + k] - prefix[i + n]) / k;
+        exc[i] = exc[i] - mean + noiseAmt * smoothed;
+        peak = Math.max(peak, Math.abs(exc[i]));
+    }
+    if (peak > 0)
+        for (let i = 0; i < n; i++)
+            exc[i] /= peak;
+    const decay = Math.exp(-6.908 / (f * t60));
+    const start = Math.min(n, data.length);
+    for (let i = 0; i < start; i++)
+        data[i] += exc[i];
+    for (let i = n; i < data.length; i++)
+        data[i] += decay * ((1 - blend) * data[i - n] + blend * data[i - n + 1]);
+}
+function acousticKsBuffer(midi, stringIndex, fret) {
+    const ctx = audioCtx;
+    const si = Math.min(5, Math.max(0, stringIndex ?? 2));
+    const fr = Math.min(24, Math.max(0, fret ?? 0));
+    // Three cached variants per string/fret so repeated strums of the
+    // same shape do not sound mechanically identical.
+    const variant = Math.floor(Math.random() * 3);
+    const cacheKey = `acoustic:${si}:${midi}:${fr}:${variant}`;
+    const cached = ksBuffers.get(cacheKey);
+    if (cached && cached.sampleRate === ctx.sampleRate)
+        return cached;
+    const sr = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, Math.floor(sr * 6), sr);
+    const data = buffer.getChannelData(0);
+    const rng = seededRandom(20261223 + si * 1000003 + midi * 1009 + fr * 37 + variant * 7919);
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    // Per-string decay from the v3 sample: low strings ring longest,
+    // high strings die sooner and lose their top harmonics faster.
+    const t60ByString = [11.0, 10.0, 8.5, 7.0, 6.0, 5.0];
+    const blendByString = [0.10, 0.11, 0.12, 0.13, 0.15, 0.17];
+    // Higher frets shorten the vibrating string: a little less sustain,
+    // and the fixed pick position sits relatively further from the bridge.
+    const t60 = t60ByString[si] * Math.max(0.55, Math.exp(-fr * 0.03));
+    const blend = Math.min(0.3, blendByString[si] + fr * 0.002);
+    const pluck = Math.min(0.28, (0.11 + (rng() * 2 - 1) * 0.03) * Math.pow(2, fr / 12));
+    // Main polarization, then the detuned second one at 35% that makes
+    // the string beat and breathe instead of decaying like a machine.
+    const main = new Float32Array(data.length);
+    addKsString(main, sr, freq, t60, blend, pluck, 0.30, rng, 0);
+    const second = new Float32Array(data.length);
+    addKsString(second, sr, freq, t60 * 0.55, Math.min(0.6, blend + 0.04),
+        pluck, 0.21, rng, 1.5 + rng() * 2.5);
+    for (let i = 0; i < data.length; i++)
+        data[i] = main[i] + 0.35 * second[i];
+    if (ksBuffers.size > 96)
+        ksBuffers.delete(ksBuffers.keys().next().value);
+    ksBuffers.set(cacheKey, buffer);
+    return buffer;
+}
+function ksBuffer(midi, timbre = "electric", stringIndex, fret) {
+    if (timbre === "acoustic")
+        return acousticKsBuffer(midi, stringIndex, fret);
+    const ctx = audioCtx;
+    const cacheKey = timbre + ":" + midi;
+    const cached = ksBuffers.get(cacheKey);
+    if (cached && cached.sampleRate === ctx.sampleRate)
+        return cached;
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const sr = ctx.sampleRate;
+    const dur = 3;
+    const buffer = ctx.createBuffer(1, Math.floor(sr * dur), sr);
+    const data = buffer.getChannelData(0);
+    const n = Math.max(2, Math.round(sr / freq));
+    const delay = new Float32Array(n);
+    for (let i = 0; i < n; i++)
+        delay[i] = Math.random() * 2 - 1;
+    // Smooth the excitation a little: raw white noise reads as a harsh,
+    // thin buzz on a single note, which is exactly how the reverse-
+    // lookup board tap sounded. A short moving average keeps the pick
+    // attack but gives the note a body.
+    const smoothK = Math.max(1, Math.floor(n / 16));
+    const raw = Float32Array.from(delay);
+    for (let i = 0; i < n; i++) {
+        let sum = 0;
+        for (let j = 0; j < smoothK; j++) sum += raw[(i + j) % n];
+        delay[i] = sum / smoothK;
+    }
+    // Longer ring and slower top-harmonic loss than the first version
+    // (0.996 / 0.5): a single clean note has to sustain on its own now
+    // that the distortion no longer props it up.
+    const decay = 0.9972;
+    const blend = 0.32;
+    let idx = 0;
+    for (let i = 0; i < data.length; i++) {
+        const cur = delay[idx];
+        const next = delay[(idx + 1) % n];
+        delay[idx] = decay * ((1 - blend) * cur + blend * next);
+        data[i] = cur;
+        idx = (idx + 1) % n;
+    }
+    // Normalize so every pitch speaks at a similar level; without this
+    // high strings came out noticeably weaker than low ones.
+    let peak = 0;
+    for (let i = 0; i < Math.min(data.length, sr); i++)
+        peak = Math.max(peak, Math.abs(data[i]));
+    if (peak > 0) {
+        const scale = 0.9 / peak;
+        for (let i = 0; i < data.length; i++) data[i] *= scale;
+    }
+    ksBuffers.set(cacheKey, buffer);
+    return buffer;
+}
+let distCurve = null;
+let acousticLimitCurve = null;
+function guitarAmp(dest, startAt, dur, timbre = "electric") {
+    const ctx = audioCtx;
+    if (!distCurve) {
+        const n = 2048;
+        distCurve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+            const x = (i / (n - 1)) * 2 - 1;
+            distCurve[i] = Math.tanh(2.1 * x) / Math.tanh(2.1);
+        }
+    }
+    const input = ctx.createGain();
+    input.gain.value = 1;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = "lowpass";
+    lowpass.Q.value = 0.4;
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    const output = ctx.createGain();
+    if (timbre === "acoustic") {
+        // No distortion and no compressor: body resonance from the v3
+        // sample (air resonance ~98Hz, top-plate ~185Hz, pick brightness
+        // ~2.6kHz), then makeup gain so switching from the electric does
+        // not feel like the volume dropped. Only the loudest instants
+        // meet the limiter; everything under it passes untouched.
+        const body = [
+            [98, 2.5, 5.0], [185, 3.0, 3.5], [380, 4.0, 2.0], [2600, 1.2, 1.5],
+        ].map(([frequency, q, gainDb]) => {
+            const filter = ctx.createBiquadFilter();
+            filter.type = "peaking";
+            filter.frequency.value = frequency;
+            filter.Q.value = q;
+            filter.gain.value = gainDb;
+            return filter;
+        });
+        lowpass.frequency.value = 11000;
+        highpass.frequency.value = 65;
+        // Makeup 2.0 split around the limiter (1.0 in, 2.0 out) so the
+        // shaper curve can see peaks above 1.0.
+        const makeup = ctx.createGain();
+        makeup.gain.value = 1.0;
+        output.gain.value = 2.0;
+        // Peak-only soft limiter: identity below 0.7, so the sustain is
+        // never touched and nothing pumps; only the strum's loudest
+        // instants bend toward a 0.98 ceiling.
+        if (!acousticLimitCurve) {
+            const n = 2048;
+            acousticLimitCurve = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+                const x = (i / (n - 1)) * 2 - 1;
+                const ax = Math.abs(x) * 2;
+                acousticLimitCurve[i] = Math.sign(x)
+                    * (ax <= 0.7 ? ax : 0.7 + 0.28 * Math.tanh((ax - 0.7) / 0.28)) / 2;
+            }
+        }
+        const limiter = ctx.createWaveShaper();
+        limiter.curve = acousticLimitCurve;
+        limiter.oversample = "2x";
+        let node = input;
+        for (const filter of body) {
+            node.connect(filter);
+            node = filter;
+        }
+        node.connect(lowpass);
+        lowpass.connect(highpass);
+        highpass.connect(makeup);
+        makeup.connect(limiter);
+        limiter.connect(output);
+    } else {
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = distCurve;
+        shaper.oversample = "4x";
+        // Tighten the low end before the distortion (the reel-video
+        // low-drive direction): mud below ~110Hz never reaches the
+        // shaper, so low strings growl instead of booming. Low strings
+        // also drive the amp less (see playGuitarTone).
+        const preHighpass = ctx.createBiquadFilter();
+        preHighpass.type = "highpass";
+        preHighpass.frequency.value = 140;
+        preHighpass.Q.value = 0.5;
+        lowpass.frequency.value = 4800;
+        highpass.frequency.value = 65;
+        // Limiter after the amp: only the loudest strum peaks are
+        // caught, the sustain passes untouched.
+        const limiter = ctx.createDynamicsCompressor();
+        limiter.threshold.value = -16;
+        limiter.knee.value = 6;
+        limiter.ratio.value = 8;
+        limiter.attack.value = 0.002;
+        limiter.release.value = 0.12;
+        output.gain.value = 0.42;
+        input.connect(preHighpass);
+        preHighpass.connect(shaper);
+        shaper.connect(lowpass);
+        lowpass.connect(highpass);
+        highpass.connect(limiter);
+        limiter.connect(output);
+    }
+    output.connect(dest ?? previewDest());
+    const cleanupMs = Math.max(0, (startAt + dur + 0.3 - ctx.currentTime) * 1000);
+    setTimeout(() => { try { output.disconnect(); } catch { /* already gone */ } }, cleanupMs);
+    return input;
+}
+function playGuitarTone(midi, startAt, dur, peak, ampInput, sources, timbre = "electric", opts = {}) {
     const ctx = audioCtx;
     if (!ctx)
         return;
-    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const src = ctx.createBufferSource();
+    src.buffer = ksBuffer(midi, timbre, opts.stringIndex, opts.fret);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0, startAt);
-    gain.gain.linearRampToValueAtTime(peak, startAt + 0.008);
-    gain.gain.exponentialRampToValueAtTime(peak * 0.35, startAt + 0.35);
-    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + dur);
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(Math.min(6500, freq * 9), startAt);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(900, freq * 2.5), startAt + dur * 0.7);
-    filter.connect(gain);
-    gain.connect(dest ?? ctx.destination);
-    const partials = [[1, 1], [2, 0.55], [3, 0.28], [4, 0.14], [5, 0.07]];
-    for (const [mult, amp] of partials) {
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = freq * mult * (1 + (mult - 1) * 0.0004);
-        const og = ctx.createGain();
-        og.gain.value = amp;
-        osc.connect(og);
-        og.connect(filter);
-        osc.start(startAt);
-        osc.stop(startAt + dur + 0.05);
+    // Electric only: low strings hit the amp softer, so they distort
+    // less and stay defined instead of turning to mud.
+    if (timbre === "electric") {
+        const si = opts.stringIndex ?? (midi < 45 ? 0 : midi < 50 ? 1 : 3);
+        const drive = [0.32, 0.48, 0.68, 0.9, 1, 1][Math.min(5, Math.max(0, si))];
+        // A lone note has no chord to muddy, so it keeps most of its
+        // level; the reduction is for chords, where low strings growl.
+        peak *= opts.single ? Math.sqrt(drive) : drive;
+    }
+    gain.gain.setValueAtTime(peak, startAt);
+    gain.gain.setValueAtTime(peak, startAt + Math.max(0, dur - 0.04));
+    gain.gain.linearRampToValueAtTime(0, startAt + dur);
+    src.connect(gain);
+    let tail = gain;
+    if (timbre === "acoustic" && ctx.createStereoPanner) {
+        // Low strings sit a little left, high strings a little right,
+        // the way the v3 sample spreads the strum.
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = opts.pan ?? 0;
+        gain.connect(pan);
+        tail = pan;
+    }
+    tail.connect(ampInput);
+    src.start(startAt);
+    src.stop(startAt + dur + 0.05);
+    if (sources) {
+        sources.add(src);
+        src.onended = () => sources.delete(src);
+    }
+    if (timbre === "electric" && opts.single) {
+        // Fundamental core under the string: a quiet sine at the pitch
+        // (plus a touch of octave) decaying over ~1.2s. This is what
+        // stops a single clean note from sounding shabby next to a
+        // full chord -- body and sustain without more distortion.
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+        [[freq, 0.34], [freq * 2, 0.10]].forEach(([f, level]) => {
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.value = f;
+            const og = ctx.createGain();
+            og.gain.setValueAtTime(peak * level, startAt);
+            og.gain.exponentialRampToValueAtTime(0.0001, startAt + Math.min(dur, 1.4));
+            osc.connect(og);
+            og.connect(ampInput);
+            osc.start(startAt);
+            osc.stop(startAt + Math.min(dur, 1.4) + 0.05);
+            if (sources) {
+                sources.add(osc);
+                osc.onended = () => sources.delete(osc);
+            }
+        });
+    }
+    if (timbre === "acoustic") {
+        // Pick scrape: hard noise at 2-7kHz, gone in about 25ms. This is
+        // the attack the ear reads as "a pick hit a steel string".
+        const noiseLen = Math.floor(ctx.sampleRate * 0.06);
+        const noiseBuffer = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const noiseData = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < noiseLen; i++)
+            noiseData[i] = Math.random() * 2 - 1;
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+        const noiseHigh = ctx.createBiquadFilter();
+        noiseHigh.type = "highpass";
+        noiseHigh.frequency.value = 2000;
+        const noiseLow = ctx.createBiquadFilter();
+        noiseLow.type = "lowpass";
+        noiseLow.frequency.value = 7000;
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(peak * 0.18, startAt);
+        noiseGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.035);
+        noise.connect(noiseHigh);
+        noiseHigh.connect(noiseLow);
+        noiseLow.connect(noiseGain);
+        noiseGain.connect(ampInput);
+        noise.start(startAt);
+        noise.stop(startAt + 0.07);
         if (sources) {
-            sources.add(osc);
-            osc.onended = () => sources.delete(osc);
+            sources.add(noise);
+            noise.onended = () => sources.delete(noise);
         }
     }
 }
-function pianoChord(midis, startAt, dur, peak, dest, sources) {
+function strum(frets, startAt, dur, peak, dest, sources, spread = 0.022, timbre = "electric") {
+    const strings = [];
+    for (let s = 0; s < 6; s++) {
+        const fret = frets[s] ?? -1;
+        if (fret >= 0)
+            strings.push({ stringIndex: s, fret, midi: (OPEN_MIDI[s] ?? 0) + fret });
+    }
+    if (!strings.length)
+        return;
+    const amp = guitarAmp(dest, startAt, dur + strings.length * spread, timbre);
+    if (timbre !== "acoustic") {
+        strings.forEach(({ stringIndex, fret, midi }, i) => {
+            playGuitarTone(midi, startAt + i * spread, dur, peak, amp, sources, timbre,
+                { stringIndex, fret });
+        });
+        return;
+    }
+    // Acoustic strum, v3 style: the actual fingering's strings in order,
+    // each with its own timing, strength, and place in the stereo field,
+    // so no two strums land exactly alike. Interval jitter averages to
+    // the sample's 11-24ms at the usual preview spread.
+    const ctx = audioCtx;
+    // Sound-hole thump: the body answering the chord's first hit.
+    const thump = ctx.createOscillator();
+    thump.type = "sine";
+    thump.frequency.value = 98;
+    const thumpGain = ctx.createGain();
+    thumpGain.gain.setValueAtTime(peak * 0.055, startAt);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.35);
+    thump.connect(thumpGain);
+    thumpGain.connect(amp);
+    thump.start(startAt);
+    thump.stop(startAt + 0.4);
+    if (sources) {
+        sources.add(thump);
+        thump.onended = () => sources.delete(thump);
+    }
+    let cursor = startAt + Math.random() * 0.004;
+    strings.forEach(({ stringIndex, fret, midi }, i) => {
+        if (i > 0)
+            cursor += spread * (0.5 + Math.random() * 0.59);
+        const velocity = (0.95 - 0.05 * stringIndex + (stringIndex === 5 ? 0.10 : 0))
+            * (0.82 + Math.random() * 0.36) / 0.9;
+        playGuitarTone(midi, cursor, dur, peak * velocity, amp, sources, timbre, {
+            stringIndex,
+            fret,
+            pan: -0.16 + 0.064 * stringIndex,
+        });
+    });
+}
+// No tone selection for now (2026-12-23): guitar always sounds as the
+// electric, piano always as the e-piano. The acoustic / grand voices
+// stay in the code for later, but every request -- including a tone
+// choice saved by the short-lived tone switch -- resolves to these.
+let soundTab = "search";
+function parseSound(instrument) {
+    const raw = String(instrument || "guitar");
+    const side = raw.startsWith("piano") ? "piano" : "guitar";
+    return { side, timbre: side === "piano" ? "epiano" : "electric" };
+}
+const isGuitarMode = (mode) => mode === "guitar";
+// Piano side, two tones ported from the audition samples
+// (2026-12-23-gar-epiano-samples): Wurlitzer-style e-piano and a straight
+// grand. Both are additive synthesis; envelopes are value curves so the
+// two-stage decays match the samples.
+function envCurve(dur, fn) {
+    const n = 72;
+    const curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+        const t = (i / (n - 1)) * dur;
+        let v = fn(t);
+        const fade = Math.min(1, Math.max(0, (dur - t) / 0.06));
+        curve[i] = Math.max(0.0001, v * fade);
+    }
+    return curve;
+}
+function addPartial(freq, startAt, dur, curve, dest, sources, detuneCents = 0) {
+    const ctx = audioCtx;
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    if (detuneCents) osc.detune.value = detuneCents;
+    const gain = ctx.createGain();
+    gain.gain.setValueCurveAtTime(curve, startAt, dur);
+    osc.connect(gain);
+    gain.connect(dest);
+    osc.start(startAt);
+    osc.stop(startAt + dur + 0.05);
+    if (sources) {
+        sources.add(osc);
+        osc.onended = () => sources.delete(osc);
+    }
+}
+// Grand: harmonics to the 14th with string inharmonicity, paired detuned
+// strings, fast-then-slow decay (lower notes ring longer), hammer noise.
+function playGrandTone(midi, startAt, dur, peak, dest, sources) {
+    const ctx = audioCtx;
+    if (!ctx) return;
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const B = Math.min(0.004, Math.max(0.0002, 0.6 / freq));
+    const tauFast = Math.min(1.1, Math.max(0.25, 90 / freq));
+    const tauSlow = Math.min(5.5, Math.max(1.6, 520 / freq));
+    const out = ctx.createGain();
+    out.gain.value = peak * 0.72;
+    let head = out;
+    if (ctx.createStereoPanner) {
+        const pan = ctx.createStereoPanner();
+        pan.pan.value = Math.min(0.35, Math.max(-0.35, (midi - 60) / 48));
+        out.connect(pan);
+        head = pan;
+    }
+    head.connect(dest ?? previewDest());
+    for (let k = 1; k <= 14; k++) {
+        const fk = k * freq * Math.sqrt(1 + B * k * k);
+        if (fk > 14000) break;
+        const amp = 1 / Math.pow(k, 0.95);
+        const tf = tauFast / (1 + 0.45 * (k - 1));
+        const ts = tauSlow / (1 + 0.30 * (k - 1));
+        const curve = envCurve(dur, (t) =>
+            Math.min(1, t / 0.002) * amp * (0.65 * Math.exp(-t / tf) + 0.35 * Math.exp(-t / ts)));
+        const detCents = 0.00035 * (1 + 0.3 * k) * 1731;
+        addPartial(fk, startAt, dur, curve, out, sources, -detCents);
+        addPartial(fk, startAt, dur, curve, out, sources, detCents);
+    }
+    // Hammer noise: short band-limited burst at the attack.
+    const nlen = Math.floor(ctx.sampleRate * 0.05);
+    const noiseBuf = ctx.createBuffer(1, nlen, ctx.sampleRate);
+    const nd = noiseBuf.getChannelData(0);
+    for (let i = 0; i < nlen; i++)
+        nd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (0.012 * ctx.sampleRate));
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuf;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 2600;
+    bp.Q.value = 0.6;
+    const ng = ctx.createGain();
+    ng.gain.value = 0.22;
+    noise.connect(bp); bp.connect(ng); ng.connect(out);
+    noise.start(startAt);
+    if (sources) {
+        sources.add(noise);
+        noise.onended = () => sources.delete(noise);
+    }
+}
+// E-piano (Wurlitzer-style, the adopted sample): reed harmonic series
+// 1-8, higher harmonics decaying faster, a little bark from the amp.
+function playEpianoTone(midi, startAt, dur, peak, dest, sources) {
+    const ctx = audioCtx;
+    if (!ctx) return;
+    const freq = 440 * Math.pow(2, (midi - 69) / 12);
+    const out = ctx.createGain();
+    out.gain.value = peak;
+    out.connect(dest ?? previewDest());
+    for (let k = 1; k <= 8; k++) {
+        const amp = 1 / Math.pow(k, 1.35);
+        const tau = 1.5 / (1 + 0.55 * (k - 1));
+        const sustain = k === 1 ? 0.05 : 0;
+        const curve = envCurve(dur, (t) =>
+            Math.min(1, t / 0.003) * amp * (sustain + (1 - sustain) * Math.exp(-t / tau)));
+        addPartial(freq * k, startAt, dur, curve, out, sources);
+    }
+}
+// Shared bus per chord: grand gets a pedal-ish reverb + light compression,
+// e-piano gets the Wurlitzer amp drive, a 5.2kHz top and its tremolo.
+let grandIR = null;
+function pianoBus(timbre, dest, startAt, dur) {
+    const ctx = audioCtx;
+    const input = ctx.createGain();
+    const target = dest ?? previewDest();
+    if (timbre === "epiano") {
+        const shaper = ctx.createWaveShaper();
+        const n = 1024;
+        const curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+            const x = (i / (n - 1)) * 2 - 1;
+            curve[i] = Math.tanh(1.8 * x) / Math.tanh(1.8);
+        }
+        shaper.curve = curve;
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.value = 5200;
+        const hp = ctx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 70;
+        // Makeup after the drive: the shaper used to divide by 2.4
+        // again, which buried the e-piano far under the guitar.
+        const makeup = ctx.createGain();
+        makeup.gain.value = 0.5;
+        const trem = ctx.createGain();
+        trem.gain.value = 0.92;
+        const lfo = ctx.createOscillator();
+        lfo.frequency.value = 5.5;
+        const lfoGain = ctx.createGain();
+        lfoGain.gain.value = 0.08;
+        lfo.connect(lfoGain);
+        lfoGain.connect(trem.gain);
+        input.connect(shaper); shaper.connect(lp); lp.connect(hp); hp.connect(makeup); makeup.connect(trem);
+        const tail = trem;
+        tail.connect(target);
+        lfo.start(startAt);
+        lfo.stop(startAt + dur + 0.4);
+    } else {
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -20;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.24;
+        input.connect(comp);
+        comp.connect(target);
+        if (!grandIR || grandIR.sampleRate !== ctx.sampleRate) {
+            const len = Math.floor(ctx.sampleRate * 1.8);
+            grandIR = ctx.createBuffer(2, len, ctx.sampleRate);
+            for (let ch = 0; ch < 2; ch++) {
+                const d = grandIR.getChannelData(ch);
+                let lpState = 0;
+                for (let i = 0; i < len; i++) {
+                    const t = i / ctx.sampleRate;
+                    const white = (Math.random() * 2 - 1) * Math.exp(-t / 0.55);
+                    lpState += 0.32 * (white - lpState);
+                    d[i] = lpState * 0.9;
+                }
+            }
+        }
+        const verb = ctx.createConvolver();
+        verb.buffer = grandIR;
+        const wet = ctx.createGain();
+        wet.gain.value = 0.2;
+        input.connect(verb);
+        verb.connect(wet);
+        wet.connect(target);
+    }
+    return input;
+}
+function pianoChord(midis, startAt, dur, peak, dest, sources, timbre = "grand") {
+    const bus = pianoBus(timbre, dest, startAt, dur);
+    const play = timbre === "epiano" ? playEpianoTone : playGrandTone;
     [...midis].sort((a, b) => a - b).forEach((midi, i) => {
-        playPianoTone(midi, startAt + i * 0.012, dur, peak, dest, sources);
+        play(midi, startAt + i * 0.008, dur, peak, bus, sources);
     });
 }
 // Root-position piano voicing for a chord spec, with a low root underneath.
@@ -2269,12 +2799,12 @@ function click(startAt, accent, dest, sources) {
         return;
     const osc = ctx.createOscillator();
     osc.type = "sine";
-    osc.frequency.value = accent ? 1560 : 1040;
+    osc.frequency.value = accent ? 1320 : 880;
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(accent ? 0.12 : 0.07, startAt);
-    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.07);
+    gain.gain.setValueAtTime(accent ? 0.07 : 0.045, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.0008, startAt + 0.05);
     osc.connect(gain);
-    gain.connect(dest ?? ctx.destination);
+    gain.connect(dest ?? previewDest());
     osc.start(startAt);
     osc.stop(startAt + 0.09);
     if (sources) {
@@ -2283,36 +2813,45 @@ function click(startAt, accent, dest, sources) {
     }
 }
 // Hear a single string/fret right now (reverse-lookup board tap).
-function playNoteAt(stringIndex, fret) {
+function playNoteAt(stringIndex, fret, instrument = "guitar") {
     const ctx = ensureAudio();
+    silencePreview();
     if (!ctx)
         return;
     const open = OPEN_MIDI[stringIndex];
     if (open === undefined)
         return;
-    playTone(open + fret, ctx.currentTime + 0.02, 1.6, 0.2);
+    const { timbre } = parseSound(instrument);
+    const amp = guitarAmp(null, ctx.currentTime + 0.02, 2.4, timbre);
+    playGuitarTone(open + fret, ctx.currentTime + 0.02, 2.4, 0.3, amp, null, timbre, {
+        stringIndex, fret, single: true, pan: -0.16 + 0.064 * stringIndex,
+    });
 }
 // Hear a single piano key right now.
 function playMidi(midi) {
     const ctx = ensureAudio();
+    silencePreview();
     if (!ctx)
         return;
-    playPianoTone(midi, ctx.currentTime + 0.02, 2.2, 0.22);
+    const { timbre } = parseSound("piano");
+    pianoChord([midi], ctx.currentTime + 0.02, 2.6, 0.2, null, null, timbre);
 }
 // Hear one chord right now. Guitar strums the shape; piano plays the
 // spec's tones (or explicit midis when a piano voicing was chosen).
 function playFrets(frets, instrument = "guitar", spec = null, midis = null) {
     const ctx = ensureAudio();
+    silencePreview();
     if (!ctx)
         return;
-    if (instrument === "piano") {
+    const sound = parseSound(instrument);
+    if (sound.side === "piano") {
         const notes = midis && midis.length ? midis
             : spec ? pianoMidisForSpec(spec)
             : guitarPitches(frets);
-        pianoChord(notes, ctx.currentTime + 0.02, 2.4, 0.17);
+        pianoChord(notes, ctx.currentTime + 0.02, 3.0, 0.17, null, null, sound.timbre);
     }
     else {
-        strum(frets, ctx.currentTime + 0.02, 1.9, 0.16);
+        strum(frets, ctx.currentTime + 0.02, 1.9, 0.15, null, null, 0.022, sound.timbre);
     }
 }
 const resolveFlag = (flag) => typeof flag === "function" ? flag() : flag;
@@ -2326,6 +2865,7 @@ let activeStop = null;
 function playProgression(bars, opts) {
     activeStop?.();
     activeStop = null;
+    silencePreview();
     const ctx = ensureAudio();
     if (!ctx || bars.length === 0) {
         opts.onEnd();
@@ -2363,19 +2903,22 @@ function playProgression(bars, opts) {
         timers.forEach(clearTimeout);
         timers.clear();
         if (silenceNow) {
+            // Cut now, not over a fade: no release tail may survive a
+            // stop or a re-trigger. The master disconnect silences
+            // everything downstream (amp, reverb, tremolo LFO) at once.
             const now = ctx.currentTime;
             master.gain.cancelScheduledValues(now);
-            master.gain.setValueAtTime(master.gain.value, now);
-            master.gain.linearRampToValueAtTime(0, now + 0.03);
+            master.gain.setValueAtTime(0, now);
+            master.disconnect();
+            silencePreview();
             sources.forEach((source) => {
                 try {
-                    source.stop(now + 0.05);
+                    source.stop(now);
                 }
                 catch {
                     // Already stopped; the disconnected master keeps it silent.
                 }
             });
-            setTimeout(() => master.disconnect(), 100);
         }
         else {
             master.disconnect();
@@ -2406,13 +2949,14 @@ function playProgression(bars, opts) {
                     const repeats = parts.length === 1 ? [0, beatSec * 2] : [0];
                     repeats.forEach((offset, repeatIndex) => {
                         const duration = repeatIndex === 0 ? partSec * 0.95 : partSec * 0.45;
-                        const gain = repeatIndex === 0 ? 0.16 : 0.1;
-                        if (opts.instrument === "piano") {
+                        const gain = repeatIndex === 0 ? 0.14 : 0.09;
+                        const sound = parseSound(opts.instrument);
+                        if (sound.side === "piano") {
                             const notes = slot.pianoMidis && slot.pianoMidis.length
                                 ? slot.pianoMidis : pianoMidisForSpec(slot);
-                            pianoChord(notes, partStart + offset, duration, gain + 0.01, master, sources);
+                            pianoChord(notes, partStart + offset, duration, gain + 0.02, master, sources, sound.timbre);
                         } else {
-                            strum(slot.frets, partStart + offset - 0.05, duration, gain, master, sources, 0.02);
+                            strum(slot.frets, partStart + offset - 0.03, duration, gain, master, sources, 0.014, sound.timbre);
                         }
                     });
                 }
@@ -2482,6 +3026,7 @@ const I18N = {
     fbLimit: "Looks like you already sent a few today. Try again tomorrow.",
     namePlaceholder: "Name this progression", memoPlaceholder: "Memo (optional)",
     guitar: "Guitar", piano: "Piano", instrument: "Instrument",
+    acoustic: "Acoustic", electric: "Electric", epiano: "E-piano", grand: "Grand",
     reverseNotePiano: "Tap the keyboard to pick the notes. Each key sounds as you tap it.",
     pianoSize: "Keyboard size", sizeMedium: "Medium", sizeLarge: "Large", sizeFull: "Full",
     rootPosition: "Root position", inversionN: "inversion", close: "Close",
@@ -2529,6 +3074,7 @@ const I18N = {
     fbLimit: "今日はもう送ったみたいだ。また明日頼む。",
     namePlaceholder: "進行の名前", memoPlaceholder: "メモ（任意）",
     guitar: "ギター", piano: "ピアノ", instrument: "楽器",
+    acoustic: "アコギ", electric: "エレキ", epiano: "エレピ", grand: "グランド",
     reverseNotePiano: "鍵盤をタップして構成音を選ぶ。押した鍵盤の音がその場で鳴る。",
     pianoSize: "鍵盤サイズ", sizeMedium: "中", sizeLarge: "大", sizeFull: "全体",
     rootPosition: "基本形", inversionN: "転回形", close: "閉じる",
@@ -2576,6 +3122,7 @@ const I18N = {
     fbLimit: "今天好像已經送過了，明天再來吧。",
     namePlaceholder: "進行名稱", memoPlaceholder: "備註（可選）",
     guitar: "吉他", piano: "鋼琴", instrument: "樂器",
+    acoustic: "木吉他", electric: "電吉他", epiano: "電鋼琴", grand: "平台鋼琴",
     reverseNotePiano: "點按鍵盤選擇構成音，每個鍵都會即時發聲。",
     pianoSize: "鍵盤大小", sizeMedium: "中", sizeLarge: "大", sizeFull: "すべて",
     rootPosition: "原位", inversionN: "轉位", close: "關閉",
@@ -2927,7 +3474,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-22-fav-analytics1";
+const APP_VERSION = "2026-12-23-sounds1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -2955,6 +3502,7 @@ document.querySelectorAll(".tabs [data-tab]").forEach((btn) => {
   btn.addEventListener("click", () => showTab(btn.dataset.tab));
 });
 function showTab(name) {
+  soundTab = name;
   const leavingCompose = !$("panel-compose").hidden && name !== "compose";
   document.querySelectorAll(".tabs [data-tab]").forEach((b) =>
     b.setAttribute("aria-selected", String(b.dataset.tab === name)));
@@ -3045,12 +3593,24 @@ function addToComposeAnimated(sourceEl, spec, frets, instrument, midis = null) {
   requestAnimationFrame(step);
 }
 
-// ---- instrument per tab (guitar / piano), kept in this browser ----
+// ---- instrument per tab (guitar / piano / score), kept in this browser ----
+// No tone selection for now: guitar = electric, piano = e-piano, score
+// sounds as guitar. A tone choice saved earlier is ignored.
 const instruments = { search: "guitar", chords: "guitar", reverse: "guitar", compose: "guitar",
   ...store.get("gar-instruments", {}) };
 for (const k of Object.keys(instruments))
-  if (instruments[k] !== "piano" && instruments[k] !== "score") instruments[k] = "guitar";
+  if (!["guitar", "piano", "score"].includes(instruments[k])) instruments[k] = "guitar";
 if (instruments.reverse === "score") instruments.reverse = "guitar";
+const timbres = {};
+for (const tab of ["search", "chords", "reverse", "compose"])
+  timbres[tab] = { guitar: "electric", piano: "epiano" };
+// The sound string for a tab's current instrument + tone, for playback
+// that starts outside that tab (saved list preview, favorites detail).
+function soundFor(tab) {
+  const inst = instruments[tab] || "guitar";
+  const side = inst === "piano" ? "piano" : "guitar";
+  return side + ":" + timbres[tab][side];
+}
 function renderInstrumentToggles() {
   document.querySelectorAll("[data-instrument-for]").forEach((box) => {
     const tab = box.dataset.instrumentFor;
@@ -3064,6 +3624,9 @@ function renderInstrumentToggles() {
         track("instrument_switch", { tab, instrument: instruments[tab] });
         renderAll();
       }));
+    // Drop any tone sub-switch left in the DOM by the removed UI.
+    const row = box.nextElementSibling;
+    if (row && row.classList.contains("timbre-row")) row.remove();
   });
 }
 
@@ -3804,8 +4367,8 @@ function renderEditor() {
     $(id).title = t(key);
   }
   $("editorChordName").textContent = chordName(spec);
-  $("editorNotation").textContent = instruments.compose === "guitar" ? fretNotation(frets) : toneNamesOf(spec);
-  if (instruments.compose !== "guitar") {
+  $("editorNotation").textContent = isGuitarMode(instruments.compose) ? fretNotation(frets) : toneNamesOf(spec);
+  if (!isGuitarMode(instruments.compose)) {
     $("editorVoicings").innerHTML = pVoicings.map((v, i) => `
       <div class="voicing">
         <button type="button" class="voicing-diagram" data-pvoicing="${i}"
@@ -3838,7 +4401,7 @@ function renderEditor() {
     $("editorVoicings").querySelectorAll("[data-voicing]").forEach((b) =>
       b.addEventListener("click", () => {
         compose.voicingFrets = patterns[Number(b.dataset.voicing)].frets;
-        playFrets(compose.voicingFrets);
+        playFrets(compose.voicingFrets, instruments.compose);
         renderEditor();
       }));
   }
@@ -3902,7 +4465,7 @@ function renderBarPicker() {
         .replace("{part}", String(barPickerPart + 1)).replace("{split}", String(split))
     : t("pickChord").replace("{n}", String(barPickerBar + 1));
   const selected = chordHistory[barPickerHistoryIndex] || null;
-  const piano = instruments.compose !== "guitar";
+  const piano = !isGuitarMode(instruments.compose);
   $("barPickerBackdrop").hidden = false;
   box.hidden = false;
   box.innerHTML = `
@@ -4092,7 +4655,7 @@ $("whimsyBtn").addEventListener("click", () => {
   }
 });
 
-$("addToBarBtn").addEventListener("click", () => putSlot(editorSpec(), compose.voicingFrets, instruments.compose, instruments.compose === "guitar" ? null : compose.pianoMidis));
+$("addToBarBtn").addEventListener("click", () => putSlot(editorSpec(), compose.voicingFrets, instruments.compose, isGuitarMode(instruments.compose) ? null : compose.pianoMidis));
 const hearEditorChord = () => { if (compose.voicingFrets) playFrets(compose.voicingFrets, instruments.compose, editorSpec(), compose.pianoMidis); };
 $("editorDiagram").addEventListener("click", hearEditorChord);
 $("editorChordName").addEventListener("click", hearEditorChord);
@@ -4125,13 +4688,17 @@ $("composeScale").addEventListener("change", renderEditor);
 
 function startComposePlayback(fromSelected) {
   if (compose.stop) {
+    const mode = fromSelected ? "selected" : "start";
+    const wasMode = compose.playMode;
     stopComposePlayback();
-    return;
+    // Same button again = stop. The other play button re-triggers
+    // from its own start point, with the old sound cut first.
+    if (wasMode === mode) return;
   }
   track("progression_play", { bars: compose.bars.length });
   compose.playMode = fromSelected ? "selected" : "start";
   compose.stop = playProgression(compose.bars, {
-    instrument: instruments.compose,
+    instrument: soundFor("compose"),
     tempo: Number($("tempo").value) || 120,
     startBar: fromSelected ? compose.selected : 0,
     startPart: fromSelected ? compose.selectedPart : 0,
@@ -4310,7 +4877,7 @@ function renderFavModal() {
   const hear = box.querySelector("[data-fav-hear]");
   if (hear && detail) hear.addEventListener("click", () => {
     const spec = favSpecFor(detail, favDetailRootPc);
-    playFrets(favTransposed(detail, favDetailRootPc), "guitar", spec);
+    playFrets(favTransposed(detail, favDetailRootPc), soundFor("compose"), spec);
   });
   const exp = box.querySelector("[data-fav-export]");
   if (exp && detail) exp.addEventListener("click", () => {
@@ -4370,7 +4937,13 @@ function savedItems() {
 // folders saved before nesting open as top level). The gar-saved array
 // shape and the profile bundle are untouched.
 const FOLDER_MAX_DEPTH = 3;
-let savedFolderFilter = null; // null = all, "__favorites" = favorites list, else folder id
+let savedFolderFilter = null;
+// Collapsed folder ids in the saved tree, kept in this browser so the
+// tree opens the way it was left. Only folders with children collapse.
+const collapsedFolders = new Set(
+  (Array.isArray(store.get("gar-folder-collapsed", [])) ? store.get("gar-folder-collapsed", []) : [])
+    .filter((x) => typeof x === "string"));
+function storeCollapsedFolders() { store.set("gar-folder-collapsed", [...collapsedFolders]); } // null = all, "__favorites" = favorites list, else folder id
 function savedFolders() {
   const f = store.get("gar-saved-folders", []);
   return Array.isArray(f) ? f.filter((x) => x && x.id && x.name) : [];
@@ -4558,6 +5131,8 @@ function renderSaved() {
   const favCount = favList().length;
   const folderIcon = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
     stroke-width="1.7" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+  const folderOpenIcon = `<svg viewBox="0 0 24 24" width="24" height="22" fill="none" stroke="currentColor"
+    stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v2"/><path d="M3 18l2.2-7h16.3L19.5 18a2 2 0 0 1-2 1.5H5A2 2 0 0 1 3 18z"/></svg>`;
   // A folder's count and list include its subfolders' progressions;
   // the meta line shows the full path when an item sits deeper than
   // the folder being viewed.
@@ -4578,15 +5153,23 @@ function renderSaved() {
   const folderNode = (f) => {
     const kids = folderChildren(folders, f.id);
     const showCreate = createParentId === f.id;
+    // Icon + name together are the collapse/expand target (rename is
+    // its own button). The tap also selects the folder. Selecting
+    // another folder never opens or closes this one.
+    const collapsed = kids.length && collapsedFolders.has(f.id);
     return `
         <div class="ft-node"><div class="ft-row">
-          <button type="button" class="ft-main" data-folder-filter="${escapeHtml(f.id)}" aria-pressed="${savedFolderFilter === f.id}">
+          ${kids.length ? `<button type="button" class="ft-main" data-folder-toggle="${escapeHtml(f.id)}"
+              aria-expanded="${!collapsed}" aria-pressed="${savedFolderFilter === f.id}">
+            ${collapsed ? folderIcon : folderOpenIcon}<span class="ft-name">${escapeHtml(f.name)}</span><span class="ft-count">${folderItemCount(f.id)}</span>
+          </button>`
+            : `<button type="button" class="ft-main" data-folder-filter="${escapeHtml(f.id)}" aria-pressed="${savedFolderFilter === f.id}">
             ${folderIcon}<span class="ft-name">${escapeHtml(f.name)}</span><span class="ft-count">${folderItemCount(f.id)}</span>
-          </button>
+          </button>`}
           ${savedFolderFilter === f.id ? `<button type="button" class="ft-manage" data-folder-rename="1">${t("folderRename")}</button>
           <button type="button" class="ft-manage" data-folder-move="1">${t("folderMove")}</button>
           <button type="button" class="ft-manage" data-folder-delete="1" aria-label="${t("folderDelete")}">✕</button>` : ""}
-        </div>${kids.length || showCreate ? `<div class="ft-children">${kids.map(folderNode).join("")}${showCreate ? createNode : ""}</div>` : ""}</div>`;
+        </div>${!collapsed && (kids.length || showCreate) ? `<div class="ft-children">${kids.map(folderNode).join("")}${showCreate ? createNode : ""}</div>` : ""}</div>`;
   };
   const folderTree = `
     <li class="folder-tree-li"><div class="folder-tree" role="group" aria-label="${t("folderLabel")}">
@@ -4666,6 +5249,15 @@ function renderSaved() {
   $("savedList").querySelectorAll("[data-folder-filter]").forEach((b) =>
     b.addEventListener("click", () => {
       savedFolderFilter = b.dataset.folderFilter || null;
+      renderSaved();
+    }));
+  $("savedList").querySelectorAll("[data-folder-toggle]").forEach((b) =>
+    b.addEventListener("click", () => {
+      const id = b.dataset.folderToggle;
+      if (collapsedFolders.has(id)) collapsedFolders.delete(id);
+      else collapsedFolders.add(id);
+      storeCollapsedFolders();
+      savedFolderFilter = id;
       renderSaved();
     }));
   const createBtn = $("savedList").querySelector("[data-folder-create]");
@@ -4777,7 +5369,7 @@ function renderSaved() {
       compose.playingBar = -1;
       compose.playingPart = -1;
       compose.stop = playProgression(item.bars.map(normalizeBar), {
-        instrument: instruments.compose,
+        instrument: soundFor("compose"),
         tempo: item.tempo ? clampTempo(item.tempo) : currentTempo(),
         loop: () => false,
         clickOn: () => false,
@@ -4889,7 +5481,7 @@ function renderChords() {
     const best = collectPatterns(c.spec).best;
     const frets = best ? best.frets : [-1, -1, -1, -1, -1, -1];
     return `<div class="dcard">
-      ${instruments.chords === "guitar" ? favStarBtn(c.spec, frets, i) : ""}
+      ${isGuitarMode(instruments.chords) ? favStarBtn(c.spec, frets, i) : ""}
       <button type="button" class="dcard-main" data-hear="${i}"
         aria-label="${t("hearIt")} ${chordName(c.spec)}">
         <span class="roman">${c.roman}</span>
@@ -4923,7 +5515,7 @@ function renderChords() {
   $("diatonicGrid").querySelectorAll("[data-add]").forEach((b) =>
     b.addEventListener("click", () => {
       const addSpec = chords[Number(b.dataset.add)].spec;
-      const midis = instruments.chords === "guitar" ? null : pianoMidisForSpec(addSpec);
+      const midis = isGuitarMode(instruments.chords) ? null : pianoMidisForSpec(addSpec);
       addToComposeAnimated(b.closest(".dcard") || b, addSpec, null, instruments.chords, midis);
     }));
   renderChordDetail();
@@ -4978,11 +5570,11 @@ function renderChordDetail() {
   const { patterns } = collectPatterns(spec);
   const inversions = inversionSpecs(spec);
   const mode = instruments[chordsState.tab] || instruments.chords;
-  const orderedInversions = mode === "guitar"
+  const orderedInversions = isGuitarMode(mode)
     ? [...inversions].sort((a, b) => compareFretPosition(
         voicingsForBass(spec, a.bassPc)[0], voicingsForBass(spec, b.bassPc)[0]))
     : inversions;
-  const piano = mode !== "guitar";
+  const piano = !isGuitarMode(mode);
   const pVoicings = pianoVoicings(spec);
   // One variation card: tapping the diagram (or ▶) sounds it,
   // + Compose files that exact shape into Compose.
@@ -5054,7 +5646,7 @@ function renderChordDetail() {
   });
   box.querySelectorAll("[data-variant]").forEach((b) =>
     b.addEventListener("click", () => { chordsState.variant = b.dataset.variant; renderChordDetail(); }));
-  const hearGuitar = (i) => playFrets(patterns[i].frets);
+  const hearGuitar = (i) => playFrets(patterns[i].frets, mode);
   const hearPiano = (i) => playFrets([], mode, spec, pVoicings[i].midis);
   box.querySelectorAll("[data-vhear]").forEach((b) =>
     b.addEventListener("click", () => hearGuitar(Number(b.dataset.vhear))));
@@ -5070,7 +5662,7 @@ function renderChordDetail() {
         return;
       }
       const v = voicingsForBass(spec, bassPc)[0];
-      if (v) playFrets(v.frets);
+      if (v) playFrets(v.frets, mode);
     }));
   // + Compose from the popup: close it, then fly from where the card was.
   const addFromPopup = (sourceEl, addSpec, frets, midis) => {
@@ -5121,7 +5713,7 @@ let searchCarouselItems = [];
 function renderSearchCarousel(spec) {
   const mode = instruments.search;
   const items = [];
-  if (mode === "guitar") {
+  if (isGuitarMode(mode)) {
     collectPatterns(spec).patterns.forEach((v) => items.push({
       spec, frets: v.frets, midis: null, slash: false,
       label: `${patternLabel(spec, v)}<br>${fretNotation(v.frets)}`,
@@ -5164,7 +5756,7 @@ function renderSearchCarousel(spec) {
     </div>
     <div class="search-carousel" aria-label="${chordName(spec)} ${t("inversions")}">
       ${items.map((item, i) => `<div class="dcard">
-        ${mode === "guitar" && item.frets ? favStarBtn(item.spec, item.frets, i) : ""}
+        ${isGuitarMode(mode) && item.frets ? favStarBtn(item.spec, item.frets, i) : ""}
         <button type="button" class="dcard-main" data-carousel-hear="${i}"
           aria-label="${t("hearIt")} ${chordName(spec)}">
           ${item.diagram}
@@ -5224,7 +5816,7 @@ function bindSearchCards(container, chords, prefix) {
     const spec = chords[i].spec;
     const best = collectPatterns(spec).best;
     if (best) playFrets(best.frets, instruments.search, spec,
-      instruments.search === "guitar" ? null : pianoMidisForSpec(spec));
+      isGuitarMode(instruments.search) ? null : pianoMidisForSpec(spec));
   };
   container.querySelectorAll(`[data-${prefix}-hear]`).forEach((b) =>
     b.addEventListener("click", () => hear(Number(b.dataset[prefix + "Hear"]))));
@@ -5236,7 +5828,7 @@ function bindSearchCards(container, chords, prefix) {
     b.addEventListener("click", () => {
       const spec = chords[Number(b.dataset[prefix + "Add"])].spec;
       addToComposeAnimated(b.closest(".dcard") || b, spec, null, instruments.search,
-        instruments.search === "guitar" ? null : pianoMidisForSpec(spec));
+        isGuitarMode(instruments.search) ? null : pianoMidisForSpec(spec));
     }));
 }
 function searchScaleCandidates(spec) {
@@ -5314,7 +5906,7 @@ function openHintDetail(hintIndex) {
     const spec = chords[i].spec;
     const best = collectPatterns(spec).best;
     if (best) playFrets(best.frets, mode, spec,
-      mode === "guitar" ? null : pianoMidisForSpec(spec));
+      isGuitarMode(mode) ? null : pianoMidisForSpec(spec));
   };
   box.querySelectorAll("[data-hint-hear]").forEach((b) =>
     b.addEventListener("click", () => hear(Number(b.dataset.hintHear))));
@@ -5328,7 +5920,7 @@ function openHintDetail(hintIndex) {
       document.body.appendChild(anchor);
       closeHintDetail();
       addToComposeAnimated(anchor, spec, null, mode,
-        mode === "guitar" ? null : pianoMidisForSpec(spec));
+        isGuitarMode(mode) ? null : pianoMidisForSpec(spec));
       setTimeout(() => anchor.remove(), 900);
     }));
 }
@@ -5562,7 +6154,7 @@ function renderReverseGuitar() {
     b.addEventListener("click", () => {
       const s = Number(b.dataset.string), f = Number(b.dataset.fret);
       if (reverse.frets[s] === f) reverse.frets[s] = -1;
-      else { reverse.frets[s] = f; playNoteAt(s, f); }
+      else { reverse.frets[s] = f; playNoteAt(s, f, instruments.reverse); }
       renderReverse();
     }));
 }
@@ -5606,7 +6198,7 @@ function renderReverseResult() {
       if (instruments.reverse === "piano") {
         playFrets([], "piano", null, [...reverse.pianoMidis].sort((a, b2) => a - b2));
       } else {
-        playFrets(reverse.frets);
+        playFrets(reverse.frets, instruments.reverse);
       }
     }));
   box.querySelectorAll("[data-use]").forEach((b) =>
@@ -5617,7 +6209,7 @@ function renderReverseResult() {
         addToComposeAnimated(source, c.spec, null, "piano",
           [...reverse.pianoMidis].sort((a, b2) => a - b2));
       } else {
-        addToComposeAnimated(source, c.spec, reverse.frets, "guitar");
+        addToComposeAnimated(source, c.spec, reverse.frets, instruments.reverse);
       }
       // Stay on Reverse lookup; the star motion shows it was added.
     }));
@@ -5631,7 +6223,7 @@ $("reversePlay").addEventListener("click", () => {
   if (instruments.reverse === "piano") {
     playFrets([], "piano", null, [...reverse.pianoMidis].sort((a, b) => a - b));
   } else {
-    playFrets(reverse.frets);
+    playFrets(reverse.frets, instruments.reverse);
   }
 });
 $("reverseToCompose").addEventListener("click", (event) => {
@@ -5642,7 +6234,7 @@ $("reverseToCompose").addEventListener("click", (event) => {
       [...reverse.pianoMidis].sort((a, b) => a - b));
   } else {
     addToComposeAnimated(event.currentTarget, spec,
-      reverse.frets, "guitar", spec.unnamed ? guitarPitches(reverse.frets) : null);
+      reverse.frets, instruments.reverse, spec.unnamed ? guitarPitches(reverse.frets) : null);
   }
   // Stay on Reverse lookup; the star motion shows it was added.
 });
@@ -5921,6 +6513,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-23-new-sounds", date: "2026-12-23", title: "ギターとピアノの音が新しくなりました",
+    body: "エレキギターとエレピの音に変わりました。保存フォルダはタップで開閉できます。" },
   { id: "2026-12-22-folder-nesting", date: "2026-12-22", title: "フォルダの中にフォルダを作れるようになりました",
     body: "保存フォルダは3階層まで作れて、別のフォルダへ移動もできます。保存した進行の名前はタップで変更できます。" },
   { id: "2026-12-22-saved-folders", date: "2026-12-22", title: "保存にフォルダ分けが付きました",
