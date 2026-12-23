@@ -165,6 +165,8 @@ main{max-width:1120px;margin:0 auto;padding:0 22px 64px}
 .site-footer{border-top:1px solid var(--line);padding:28px 22px 40px;max-width:1120px;margin:0 auto;
   display:flex;flex-direction:column;gap:10px}
 .site-footer p{margin:0}
+.site-footer .tm-mark{font-size:.6em;font-weight:600;letter-spacing:0;margin-left:1px;vertical-align:super;line-height:0}
+.site-footer .rights-note{font-size:11px;line-height:1.6;opacity:.8}
 .analytics-toggle{background:none;border:none;padding:0;color:var(--muted);
   font:inherit;text-decoration:underline;cursor:pointer}
 .analytics-toggle:hover{color:var(--text)}
@@ -1384,7 +1386,7 @@ h2,h3{letter-spacing:.02em}
 </main>
 
 <footer class="site-footer">
-  <p><strong>GAR CHORD LAB</strong> <span data-i18n="byGar">by GAR STUDIO</span></p>
+  <p><strong>GAR CHORD LAB<sup class="tm-mark" aria-hidden="true">™</sup></strong> <span data-i18n="byGar">by GAR STUDIO</span></p>
   <nav class="dev-links" aria-label="Developer links">
     <a href="#" data-placeholder="hp">GAR STUDIO</a>
     <a href="guide.html">Guides</a>
@@ -1395,6 +1397,8 @@ h2,h3{letter-spacing:.02em}
   </nav>
   <p class="note" data-i18n="privacyNote">Your progressions stay in your browser. Analytics, when enabled, counts visits and feature use without identifying you.</p>
   <p class="note"><button id="analyticsToggle" class="analytics-toggle" type="button" aria-pressed="false">Turn off anonymous analytics</button></p>
+  <p class="note rights-note" data-i18n="rightsNote">Rights in the GAR CHORD LAB™ name, logo, screen design and content belong to the operator. Unauthorized use, reproduction, redistribution or imitation is prohibited. If infringement is confirmed, we will respond strictly, including warnings and legal action.</p>
+  <p class="note">© 2026 GAR STUDIO</p>
 </footer>
 
 <script>
@@ -3018,6 +3022,7 @@ const I18N = {
     fbCategory: "Category", fbCatRequest: "Request", fbCatBug: "Bug report", fbCatOther: "Other", fbName: "Name (optional)", fbMessage: "Message", fbSend: "Send",
     byGar: "by GAR STUDIO",
     privacyNote: "Your progressions and records stay in this browser. Clearing browser data deletes them, and they cannot move to another device yet. When analytics is on, a random ID stored in this browser counts visits, repeat use and feature use. Chord names are counted anonymously by month, unlinked to that ID, to show which chords are popular. A progression is shared only if you tick the box when saving, and then only its chord names. Saved names, memos and feedback text are never sent to analytics.",
+    rightsNote: "Rights in the GAR CHORD LAB™ name, logo, screen design and content belong to the operator. Unauthorized use, reproduction, redistribution or imitation is prohibited. If infringement is confirmed, we will respond strictly, including warnings and legal action.",
     shareStatsLabel: "Share this progression anonymously for popularity stats (chord names only, no name or memo)",
     analyticsOptOut: "Turn off anonymous analytics", analyticsOptIn: "Turn anonymous analytics back on",
     empty: "Empty", addToCompose: "+ Compose", inversions: "Inversions", substitute: "Substitute",
@@ -3067,6 +3072,7 @@ const I18N = {
     fbCategory: "種類", fbCatRequest: "要望", fbCatBug: "バグ報告", fbCatOther: "その他", fbName: "名前（任意）", fbMessage: "本文", fbSend: "送る",
     byGar: "by GAR STUDIO",
     privacyNote: "進行と記録はこのブラウザの中に残る。ブラウザのデータを消すと記録も消える。端末を変えた場合の引き継ぎはまだできない。解析が有効な場合、このブラウザに保存されるランダムなIDで訪問、再訪、機能の利用を数える。コード名は人気の集計のため、そのIDと結び付けず月ごとに匿名で数える。進行は保存時にチェックを入れた場合だけ、コード名のみ共有される。保存名、メモ、意見本文は解析へ送らない。",
+    rightsNote: "GAR CHORD LAB™の名称、ロゴ、画面デザイン、コンテンツに関する権利は、運営者に帰属します。無断での使用、複製、転載、模倣は禁止します。権利侵害を確認した場合は、警告および法的措置を含め、厳正に対応します。",
     shareStatsLabel: "この進行を匿名統計にシェアする（コード名のみ、名前とメモは送らない）",
     analyticsOptOut: "匿名解析をオフにする", analyticsOptIn: "匿名解析をオンに戻す",
     empty: "空", addToCompose: "+スケッチ", inversions: "転回形", substitute: "裏コード",
@@ -3116,6 +3122,7 @@ const I18N = {
     fbCategory: "類別", fbCatRequest: "需求", fbCatBug: "錯誤回報", fbCatOther: "其他", fbName: "名字（可選）", fbMessage: "內容", fbSend: "送出",
     byGar: "由 GAR STUDIO 開發",
     privacyNote: "你的進行與紀錄只留在這個瀏覽器裡。清除瀏覽器資料會刪除紀錄，目前也無法轉移到其他裝置。分析啟用時，會用儲存在這個瀏覽器的隨機ID計算造訪、再次使用與功能使用。和弦名稱會以不連結該ID的方式按月匿名計算，以顯示受歡迎的和弦。進行只在儲存時勾選才會分享，且只分享和弦名稱。儲存名稱、備註與意見內容都不會送到分析。",
+    rightsNote: "GAR CHORD LAB™ 的名稱、標誌、畫面設計與內容相關權利，歸營運者所有。禁止未經授權的使用、複製、轉載與模仿。若確認有侵權情形，將嚴正處理，包括警告與法律措施。",
     shareStatsLabel: "匿名分享這個進行作人氣統計（只有和弦名稱，不含名稱與備註）",
     analyticsOptOut: "關閉匿名分析", analyticsOptIn: "重新開啟匿名分析",
     empty: "空", addToCompose: "+ Compose", inversions: "轉位", substitute: "代理和弦",
@@ -3479,7 +3486,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-23-count2";
+const APP_VERSION = "2026-12-23-rights1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
