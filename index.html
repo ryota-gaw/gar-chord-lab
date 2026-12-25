@@ -12,16 +12,18 @@
 <link rel="alternate" hreflang="ja" href="https://garchordlab.com/ja/">
 <link rel="alternate" hreflang="x-default" href="https://garchordlab.com/">
 <meta property="og:site_name" content="GAR CHORD LAB">
-<meta property="og:title" content="GAR CHORD LAB — Chord Progression, Guitar TAB &amp; Fretboard Chord Finder">
-<meta property="og:description" content="Every voicing on the fretboard. Any shape, named. Save your chord progressions. By GAR STUDIO.">
+<meta property="og:title" content="GAR CHORD LAB（がるこーど）｜ずっと欲しかったコードの道具。">
+<meta property="og:description" content="コードを引いて、鳴らして、進行にして残す。ギターとピアノのコード逆引き・指板表・コード進行メモ。by GAR STUDIO">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://garchordlab.com/">
-<meta property="og:image" content="https://garchordlab.com/og-image.png">
+<meta property="og:image" content="https://garchordlab.com/og-image-v2.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="GAR CHORD LAB by GAR STUDIO">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="GAR CHORD LAB — Chord Progression, Guitar TAB &amp; Fretboard Chord Finder">
-<meta name="twitter:description" content="Every voicing on the fretboard. Any shape, named. Save your chord progressions. By GAR STUDIO.">
-<meta name="twitter:image" content="https://garchordlab.com/og-image.png">
+<meta name="twitter:title" content="GAR CHORD LAB（がるこーど）｜ずっと欲しかったコードの道具。">
+<meta name="twitter:description" content="コードを引いて、鳴らして、進行にして残す。ギターとピアノのコード逆引き・指板表・コード進行メモ。by GAR STUDIO">
+<meta name="twitter:image" content="https://garchordlab.com/og-image-v2.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"GAR CHORD LAB","alternateName":["がるこーど","がるこーどらぼ","GAR CHORD","CHORD LAB"],"applicationCategory":"MusicApplication","operatingSystem":"Web","author":{"@type":"Organization","name":"GAR STUDIO"},"description":"Fretboard chord finder, guitar TAB voicing dictionary and chord progression sketchpad for composers, producers and guitarists.","inLanguage":["en","ja","zh-Hant"]}
 </script>
@@ -1041,6 +1043,49 @@ h2,h3{letter-spacing:.02em}
 @keyframes goMoon{0%{opacity:0;transform:translateY(16px) rotate(-8deg) scale(.88)}45%{opacity:1}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
 @keyframes goShooting{0%{opacity:0;transform:translate3d(70px,-34px,0) rotate(-24deg)}18%{opacity:1}100%{opacity:0;transform:translate3d(-190px,86px,0) rotate(-24deg)}}
 @media (prefers-reduced-motion:reduce){#gar-opening{display:none}}
+</style>
+<style id="gar-tutorial-style">
+/* Tutorial (2026-12-25): spotlight overlay on the real screen. */
+/* Replay ? lives inside the visible tab panel, top-right, in the
+   same spot on every tab (Ryota, 2026-12-25). Shape matches the
+   other round header buttons (lang globe / news: 38px circle,
+   panel2 fill, line border). Panel-head reserves right space so
+   headings and controls never slide under it. */
+.panel[role="tabpanel"]{position:relative}
+.panel[role="tabpanel"] .panel-head{padding-right:50px}
+.tutorial-open{position:absolute;top:14px;right:14px;z-index:5;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:17px;font-weight:800;line-height:1}
+.tutorial-open:hover{color:var(--text)}
+#garTutorial{position:fixed;inset:0;z-index:9000}
+#garTutorial[hidden]{display:none!important}
+#garTutorial .gt-dim{position:absolute;background:rgba(4,7,14,.72);touch-action:none}
+#garTutorial .gt-blocker{position:absolute;background:transparent;touch-action:none}
+#garTutorial .gt-frame{position:absolute;border:3px solid var(--accent,#f5b942);border-radius:14px;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 0 24px rgba(245,185,66,.45);pointer-events:none;transition:left .25s ease,top .25s ease,width .25s ease,height .25s ease}
+#garTutorial .gt-finger{position:absolute;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55));animation:gtTap 1.1s ease-in-out infinite;transition:left .25s ease,top .25s ease}
+@keyframes gtTap{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(7px) scale(.92)}}
+#garTutorial .gt-card{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:rgba(18,23,34,.97);border:1px solid var(--line,#2a3350);border-radius:18px;padding:16px 18px 14px;box-shadow:0 18px 44px rgba(0,0,0,.5);color:var(--text,#eef1f6)}
+#garTutorial .gt-title{margin:0 0 6px;font-size:17px;font-weight:800}
+#garTutorial .gt-body{margin:0;font-size:14px;line-height:1.65;color:#c6cede}
+#garTutorial .gt-dots{display:flex;gap:6px;justify-content:center;margin:14px 0 10px}
+#garTutorial .gt-dot{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.22)}
+#garTutorial .gt-dot.on{background:var(--accent,#f5b942)}
+#garTutorial .gt-actions{display:flex;align-items:center;gap:10px}
+#garTutorial .gt-actions button{border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;min-height:44px}
+#garTutorial .gt-skip{background:transparent;border-color:transparent;color:var(--muted,#93a0ba);padding-left:6px;padding-right:6px}
+#garTutorial .gt-spacer{flex:1}
+#garTutorial .gt-back{background:transparent;color:var(--text,#eef1f6)}
+#garTutorial .gt-next{background:var(--accent,#f5b942);border-color:var(--accent,#f5b942);color:#14100a}
+#garTutorial .gt-back[disabled]{opacity:.35}
+#garTutorialPrompt{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(4,7,14,.66);padding:20px}
+#garTutorialPrompt[hidden]{display:none!important}
+#garTutorialPrompt .gt-prompt-card{width:min(400px,100%);background:rgba(18,23,34,.98);border:1px solid var(--line,#2a3350);border-radius:20px;padding:22px;box-shadow:0 18px 44px rgba(0,0,0,.5);color:var(--text,#eef1f6);text-align:center}
+#garTutorialPrompt .gt-prompt-moon{font-size:30px;line-height:1;margin-bottom:10px}
+#garTutorialPrompt h2{margin:0 0 8px;font-size:19px}
+#garTutorialPrompt p{margin:0 0 18px;font-size:14px;line-height:1.65;color:#c6cede}
+#garTutorialPrompt .gt-prompt-actions{display:flex;gap:10px;justify-content:center}
+#garTutorialPrompt button{border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;min-height:44px}
+#garTutorialPrompt .gt-prompt-yes{background:var(--accent,#f5b942);border-color:var(--accent,#f5b942);color:#14100a}
+#garTutorialPrompt .gt-prompt-no{background:transparent;color:var(--text,#eef1f6)}
+@media (prefers-reduced-motion:reduce){#garTutorial .gt-finger{animation:none}#garTutorial .gt-frame{transition:none}}
 </style>
 </head>
 <body>
@@ -3530,7 +3575,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-23-link1";
+const APP_VERSION = "2026-12-25-tutorial1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -6754,6 +6799,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-25-tutorial", date: "2026-12-25", title: "初めての人向けに使い方の案内を追加しました",
+    body: "検索から逆引き、スケッチ、保存までの流れを画面の上で案内します。パネル右上の？からいつでも見直せます。" },
   { id: "2026-12-23-split-duplicate", date: "2026-12-23", title: "分割の中でも複製と入れ替えができるようになりました",
     body: "2分割・4分割の枠を複製したり、長押しで入れ替えたりできます。小節ごとの複製は、次の小節を上書きせず押し出します。" },
   { id: "2026-12-23-player-count", date: "2026-12-23", title: "使ってる人の数が見られるようになりました",
@@ -8022,6 +8069,406 @@ track("page_view", {});
     try{sessionStorage.setItem("gar-opening-seen","1");}catch(e){}
     play();
   }
+})();
+</script>
+<script id="gar-tutorial-script">
+/* Tutorial (2026-12-25): first-visit spotlight walkthrough on the real
+   screen, replayable from the ? button inside each tab panel. Steps follow Ryota's
+   order: search, reverse lookup, reverse -> sketch, play the sketch,
+   swap bars, sketch -> reverse, favorite star, save.
+   Half hands-on: safe controls stay tappable through the spotlight
+   hole; the sketch runs on a demo progression and the player's own
+   sketch, reverse shape, tab and scroll are restored on exit.
+   Favorite and save are shown only, never actually done. */
+(function () {
+  "use strict";
+  var SEEN_KEY = "gar-tutorial-seen-v1";
+  var TEXT = {
+    ja: {
+      help: "使い方を見る",
+      promptTitle: "使い方を短く見るか？",
+      promptBody: "引いて、鳴らして、残すまでの流れを、実際の画面で案内する。あとからパネル右上の？でも見直せる。",
+      promptYes: "見る", promptNo: "今はいい",
+      next: "次へ", back: "戻る", skip: "スキップ", finish: "おわり",
+      steps: [
+        ["検索する", "ルートと種類を選ぶと、コードが引ける。実際に触ってみて。"],
+        ["逆引きする", "指板をタップして形を作ると、コード名が分かる。今は見本の形が置いてある。"],
+        ["スケッチに入れる", "+スケッチで、今のコードを小節に入れられる。"],
+        ["スケッチを鳴らす", "再生ボタンで進行が鳴る。左が最初から、右が選んだ場所から。"],
+        ["入れ替える", "小節を長押しして、別の小節へ運ぶと入れ替わる。"],
+        ["逆引きに戻す", "小節のこのボタンで、コードを逆引きへ送れる。"],
+        ["お気に入り", "星を押すと、その形をお気に入りに残せる。保存タブで見られる。"],
+        ["保存する", "名前を付けて保存すると、保存タブに残る。あとは自由に引いてみて。"]
+      ]
+    },
+    en: {
+      help: "How to use",
+      promptTitle: "Want a short tour?",
+      promptBody: "A quick walk through finding a chord, hearing it, and keeping it, right on this screen. You can replay it anytime from the ? at the top right of each panel.",
+      promptYes: "Show me", promptNo: "Not now",
+      next: "Next", back: "Back", skip: "Skip", finish: "Done",
+      steps: [
+        ["Search", "Pick a root and a type, and the chord is yours. Try touching it."],
+        ["Name a shape", "Tap the fretboard to build a shape and its chord name appears. A sample shape is placed for you."],
+        ["Into the sketch", "+ Sketch puts this chord into a bar."],
+        ["Play the sketch", "The play buttons sound the progression. Left is from the start, right is from the selected bar."],
+        ["Swap bars", "Long-press a bar and carry it onto another bar to swap them."],
+        ["Back to reverse", "This button on a bar sends its chord back to reverse lookup."],
+        ["Favorite", "Tap the star to keep that shape as a favorite. You will find it in the Saved tab."],
+        ["Save", "Save it with a name and it stays in the Saved tab. Now go find your own chords."]
+      ]
+    },
+    "zh-Hant": {
+      help: "查看用法",
+      promptTitle: "要快速看一下用法嗎？",
+      promptBody: "直接在這個畫面上，帶你走過找和弦、聽聲音、留下來的流程。之後也能從面板右上角的？再看一次。",
+      promptYes: "看一下", promptNo: "先不用",
+      next: "下一步", back: "上一步", skip: "跳過", finish: "完成",
+      steps: [
+        ["搜尋", "選根音和種類，就能找到和弦。實際碰碰看。"],
+        ["逆向查詢", "點指板做出形狀，和弦名稱就會出現。現在先放了一個範例形狀。"],
+        ["放入草稿", "+草稿可以把現在的和弦放進小節。"],
+        ["播放草稿", "播放按鈕會讓進行響起來。左邊是從頭，右邊是從選取的小節。"],
+        ["交換小節", "長按小節，拖到另一個小節上就能交換。"],
+        ["送回逆向查詢", "小節上的這個按鈕，可以把和弦送回逆向查詢。"],
+        ["我的最愛", "按星星就能把這個形狀留成最愛，在保存分頁裡看得到。"],
+        ["保存", "取個名字保存下來，就會留在保存分頁。接下來自由地找和弦吧。"]
+      ]
+    }
+  };
+  function L() { return TEXT[typeof lang !== "undefined" && TEXT[lang] ? lang : "en"]; }
+
+  var state = { active: false, index: 0, backup: null, demoReady: false };
+
+  function demoSlot(rootPc, rootName, qualityId) {
+    var q = QUALITIES.find(function (x) { return x.id === qualityId; }) || QUALITIES[0];
+    var spec = specFromQuality(rootPc, rootName, q);
+    var best = (collectPatterns(spec).best || {}).frets || [-1, -1, -1, -1, -1, -1];
+    return Object.assign({}, spec, { frets: best.slice() });
+  }
+  function setupDemo() {
+    if (state.demoReady) return;
+    state.demoReady = true;
+    compose.bars = [
+      demoSlot(0, "C", "maj7"), demoSlot(9, "A", "m7"),
+      demoSlot(5, "F", "maj7"), demoSlot(7, "G", "7"),
+      null, null, null, null
+    ];
+    compose.selected = 0; compose.selectedPart = 0;
+    var bc = document.getElementById("barCount");
+    if (bc) bc.value = "8";
+    renderBars();
+  }
+  function setupReverseDemo() {
+    if (instruments.reverse === "piano") instruments.reverse = "guitar";
+    reverse.frets = [-1, 3, 2, 0, 0, 0];
+    reverse.pianoMidis = [];
+    if (typeof renderReverse === "function") renderReverse();
+  }
+
+  function unionRect(els) {
+    var r = null;
+    els.forEach(function (el) {
+      if (!el) return;
+      var b = el.getBoundingClientRect();
+      if (!b.width && !b.height) return;
+      r = r ? { left: Math.min(r.left, b.left), top: Math.min(r.top, b.top),
+                right: Math.max(r.right, b.right), bottom: Math.max(r.bottom, b.bottom) }
+            : { left: b.left, top: b.top, right: b.right, bottom: b.bottom };
+    });
+    return r;
+  }
+  function q(sel) { return document.querySelector(sel); }
+  var STEPS = [
+    { tab: "search", touch: true,
+      target: function () { return q("#panel-search .controls"); } },
+    { tab: "reverse", touch: true, setup: setupReverseDemo,
+      target: function () { return document.getElementById("reverseBoard"); } },
+    { tab: "reverse", touch: true, setup: setupReverseDemo,
+      target: function () { return document.getElementById("reverseToCompose"); } },
+    { tab: "compose", touch: true, setup: setupDemo,
+      target: function () { return q("#panel-compose .compose-row-play"); } },
+    { tab: "compose", touch: true, setup: setupDemo,
+      target: function () {
+        return unionRect([q('#barGrid [data-bar="0"]'), q('#barGrid [data-bar="1"]')]);
+      } },
+    { tab: "compose", touch: true, setup: setupDemo,
+      target: function () { return q('#barGrid [data-bar="0"] .bar-reverse-btn'); } },
+    { tab: "compose", touch: false, setup: setupDemo,
+      target: function () { return q('#barGrid [data-bar="0"] .fav-star'); } },
+    { tab: "compose", touch: false, setup: setupDemo,
+      target: function () { return document.getElementById("quickSaveBtn"); } }
+  ];
+
+  /* ---- overlay DOM ---- */
+  var root = document.createElement("div");
+  root.id = "garTutorial"; root.hidden = true;
+  root.setAttribute("role", "dialog"); root.setAttribute("aria-modal", "true");
+  root.innerHTML =
+    '<div class="gt-dim" data-gt="top"></div><div class="gt-dim" data-gt="bottom"></div>' +
+    '<div class="gt-dim" data-gt="left"></div><div class="gt-dim" data-gt="right"></div>' +
+    '<div class="gt-blocker" hidden></div>' +
+    '<div class="gt-frame"></div><div class="gt-finger" aria-hidden="true">👆</div>' +
+    '<div class="gt-card"><h2 class="gt-title"></h2><p class="gt-body"></p>' +
+    '<div class="gt-dots"></div><div class="gt-actions">' +
+    '<button type="button" class="gt-skip"></button><span class="gt-spacer"></span>' +
+    '<button type="button" class="gt-back"></button>' +
+    '<button type="button" class="gt-next"></button></div></div>';
+  document.body.appendChild(root);
+  var el = {};
+  ["top", "bottom", "left", "right"].forEach(function (k) {
+    el[k] = root.querySelector('[data-gt="' + k + '"]');
+  });
+  el.blocker = root.querySelector(".gt-blocker");
+  el.frame = root.querySelector(".gt-frame");
+  el.finger = root.querySelector(".gt-finger");
+  el.title = root.querySelector(".gt-title");
+  el.body = root.querySelector(".gt-body");
+  el.dots = root.querySelector(".gt-dots");
+  el.skip = root.querySelector(".gt-skip");
+  el.back = root.querySelector(".gt-back");
+  el.next = root.querySelector(".gt-next");
+  el.dots.innerHTML = STEPS.map(function () { return '<span class="gt-dot"></span>'; }).join("");
+
+  var prompt = document.createElement("div");
+  prompt.id = "garTutorialPrompt"; prompt.hidden = true;
+  prompt.setAttribute("role", "dialog"); prompt.setAttribute("aria-modal", "true");
+  prompt.innerHTML =
+    '<div class="gt-prompt-card"><div class="gt-prompt-moon" aria-hidden="true">🌙</div>' +
+    '<h2></h2><p></p><div class="gt-prompt-actions">' +
+    '<button type="button" class="gt-prompt-no"></button>' +
+    '<button type="button" class="gt-prompt-yes"></button></div></div>';
+  document.body.appendChild(prompt);
+
+  function place(rect, touch) {
+    var pad = 8, vw = window.innerWidth, vh = window.innerHeight;
+    var x = Math.max(4, rect.left - pad), y = Math.max(4, rect.top - pad);
+    var r = Math.min(vw - 4, rect.right + pad), b = Math.min(vh - 4, rect.bottom + pad);
+    function set(node, left, top, width, height) {
+      node.style.left = left + "px"; node.style.top = top + "px";
+      node.style.width = Math.max(0, width) + "px";
+      node.style.height = Math.max(0, height) + "px";
+    }
+    set(el.top, 0, 0, vw, y);
+    set(el.bottom, 0, b, vw, vh - b);
+    set(el.left, 0, y, x, b - y);
+    set(el.right, r, y, vw - r, b - y);
+    set(el.frame, x, y, r - x, b - y);
+    el.blocker.hidden = touch;
+    if (!touch) set(el.blocker, x, y, r - x, b - y);
+    el.finger.style.left = Math.min(vw - 40, Math.max(4, r - 18)) + "px";
+    el.finger.style.top = Math.min(vh - 130, b - 6) + "px";
+  }
+
+  function showStep() {
+    var step = STEPS[state.index], text = L();
+    if (step.setup) step.setup();
+    showTab(step.tab);
+    el.title.textContent = text.steps[state.index][0];
+    el.body.textContent = text.steps[state.index][1];
+    el.skip.textContent = text.skip;
+    el.back.textContent = text.back;
+    el.back.disabled = state.index === 0;
+    el.next.textContent = state.index === STEPS.length - 1 ? text.finish : text.next;
+    Array.prototype.forEach.call(el.dots.children, function (d, i) {
+      d.classList.toggle("on", i === state.index);
+    });
+    root.setAttribute("aria-label", text.steps[state.index][0]);
+    /* Let the tab switch settle, scroll the target into the upper
+       part of the screen (clear of the card), then draw the frame. */
+    requestAnimationFrame(function () {
+      if (!state.active) return;
+      var target = step.target();
+      var rect = target && target.getBoundingClientRect ? target.getBoundingClientRect() : target;
+      if (!rect) return;
+      var tabs = document.querySelector(".tabs");
+      var clearTop = (tabs ? tabs.offsetHeight : 0) + 64;
+      var cardTop = window.innerHeight - 230;
+      if (rect.top < clearTop || rect.bottom > cardTop)
+        window.scrollBy(0, rect.top - clearTop);
+      requestAnimationFrame(function () {
+        if (!state.active) return;
+        var t2 = step.target();
+        var r2 = t2 && t2.getBoundingClientRect ? t2.getBoundingClientRect() : t2;
+        if (r2) place(r2, step.touch);
+      });
+    });
+  }
+
+  function backup() {
+    var sel = document.querySelector('.tabs [data-tab][aria-selected="true"]');
+    return {
+      bars: JSON.parse(JSON.stringify(compose.bars)),
+      selected: compose.selected, selectedPart: compose.selectedPart,
+      reverseFrets: reverse.frets.slice(),
+      reverseMidis: (reverse.pianoMidis || []).slice(),
+      reverseInstrument: instruments.reverse,
+      tab: sel ? sel.getAttribute("data-tab") : "search",
+      scrollY: window.scrollY,
+      undo: sketchHistory.undo.slice(), redo: sketchHistory.redo.slice(),
+      last: sketchHistory.last
+    };
+  }
+  function restore(b) {
+    if (!b) return;
+    compose.bars = b.bars.map(normalizeBar);
+    compose.selected = Math.min(b.selected, compose.bars.length - 1);
+    compose.selectedPart = b.selectedPart;
+    var bc = document.getElementById("barCount");
+    if (bc) bc.value = String(compose.bars.length);
+    store.set("gar-bars", compose.bars);
+    sketchHistory.undo = b.undo; sketchHistory.redo = b.redo;
+    sketchHistory.last = b.last;
+    if (typeof updateHistoryButtons === "function") updateHistoryButtons();
+    reverse.frets = b.reverseFrets; reverse.pianoMidis = b.reverseMidis;
+    instruments.reverse = b.reverseInstrument;
+    if (typeof renderReverse === "function") renderReverse();
+    renderBars();
+    showTab(b.tab);
+    window.scrollTo(0, b.scrollY);
+  }
+
+  function markSeen() { try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {} }
+  function start() {
+    if (state.active) return;
+    prompt.hidden = true;
+    state.backup = backup();
+    state.demoReady = false;
+    state.active = true;
+    state.index = 0;
+    root.hidden = false;
+    showStep();
+    el.next.focus();
+  }
+  function end() {
+    if (!state.active) { prompt.hidden = true; markSeen(); return; }
+    state.active = false;
+    root.hidden = true;
+    markSeen();
+    restore(state.backup);
+    state.backup = null;
+  }
+  function next() {
+    if (!state.active) return;
+    if (state.index >= STEPS.length - 1) { end(); return; }
+    state.index++; showStep();
+  }
+  function back() {
+    if (!state.active || state.index === 0) return;
+    state.index--; showStep();
+  }
+  el.next.addEventListener("click", next);
+  el.back.addEventListener("click", back);
+  el.skip.addEventListener("click", end);
+  root.addEventListener("touchmove", function (e) {
+    if (e.target.classList && e.target.classList.contains("gt-dim")) e.preventDefault();
+  }, { passive: false });
+  document.addEventListener("keydown", function (e) {
+    if (state.active && e.key === "Escape") end();
+  });
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    if (!state.active) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(showStep, 120);
+  });
+
+  /* ---- replay entry: ? button inside the visible tab panel ----
+     One button, re-parented into whichever panel is showing, so it
+     sits at the panel's top-right on every tab and never shifts. */
+  var helpBtn = document.createElement("button");
+  helpBtn.id = "tutorialOpen"; helpBtn.className = "tutorial-open"; helpBtn.type = "button";
+  helpBtn.textContent = "?";
+  function labelHelp() {
+    helpBtn.setAttribute("aria-label", L().help);
+    helpBtn.title = L().help;
+  }
+  labelHelp();
+  var TAB_PANELS = ["search", "chords", "reverse", "fretboard", "compose", "saved"];
+  function placeHelp() {
+    var sel = document.querySelector('.tabs [data-tab][aria-selected="true"]');
+    var name = sel ? sel.getAttribute("data-tab") : "search";
+    if (TAB_PANELS.indexOf(name) < 0) name = "search";
+    var panel = document.getElementById("panel-" + name);
+    if (panel && helpBtn.parentNode !== panel) panel.appendChild(helpBtn);
+  }
+  placeHelp();
+  document.querySelectorAll(".tabs [data-tab]").forEach(function (tabBtn) {
+    tabBtn.addEventListener("click", placeHelp);
+  });
+  /* Programmatic tab switches (tutorial steps, +スケッチ, saved
+     open) bypass tab clicks, so watch panel visibility too. */
+  if (window.MutationObserver) {
+    var panelObserver = new window.MutationObserver(placeHelp);
+    TAB_PANELS.forEach(function (n) {
+      var panel = document.getElementById("panel-" + n);
+      if (panel) panelObserver.observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    });
+  }
+  helpBtn.addEventListener("click", start);
+  var langSelect = document.getElementById("langSelect");
+  if (langSelect) langSelect.addEventListener("change", function () {
+    labelHelp();
+    if (state.active) showStep();
+  });
+
+  /* ---- first visit ---- */
+  function isExistingUser() {
+    try {
+      var saved = store.get("gar-saved", []);
+      if (Array.isArray(saved) && saved.length) return true;
+      var bars = store.get("gar-bars", []);
+      if (Array.isArray(bars) && flattenBars(bars).some(Boolean)) return true;
+      var history = store.get("gar-chord-history", []);
+      if (Array.isArray(history) && history.length) return true;
+      var p = store.get("gar-profile-test-v1", null);
+      if (p && (p.plays > 0 || p.sketchAdds > 0 || p.lifetimeSaves > 0 ||
+          (Array.isArray(p.favorites) && p.favorites.length) || p.name)) return true;
+    } catch (e) {}
+    return false;
+  }
+  function askFirst() {
+    var text = L();
+    prompt.querySelector("h2").textContent = text.promptTitle;
+    prompt.querySelector("p").textContent = text.promptBody;
+    prompt.querySelector(".gt-prompt-yes").textContent = text.promptYes;
+    prompt.querySelector(".gt-prompt-no").textContent = text.promptNo;
+    prompt.hidden = false;
+    prompt.querySelector(".gt-prompt-yes").focus();
+  }
+  prompt.querySelector(".gt-prompt-yes").addEventListener("click", start);
+  prompt.querySelector(".gt-prompt-no").addEventListener("click", function () {
+    prompt.hidden = true; markSeen();
+  });
+
+  function maybeAsk() {
+    var seen = false;
+    try { seen = localStorage.getItem(SEEN_KEY) === "1"; } catch (e) {}
+    if (seen) return;
+    /* A signed sketch link brings its own progression: never interrupt
+       it. The ? button remains the way in. */
+    if (/(?:^|[#&])p=/.test(location.hash || "")) { markSeen(); return; }
+    if (isExistingUser()) { markSeen(); return; }
+    var opening = document.getElementById("gar-opening");
+    var waited = 0;
+    var timer = setInterval(function () {
+      waited += 250;
+      var openingDone = !opening || opening.hidden ||
+        opening.classList.contains("gar-opening-hide");
+      if (openingDone || waited > 5000) {
+        clearInterval(timer);
+        setTimeout(askFirst, openingDone ? 350 : 0);
+      }
+    }, 250);
+  }
+  if (document.readyState === "loading")
+    document.addEventListener("DOMContentLoaded", maybeAsk);
+  else maybeAsk();
+
+  window.__garTutorial = {
+    start: start, next: next, back: back, end: end,
+    state: function () { return { active: state.active, index: state.index, steps: STEPS.length }; }
+  };
 })();
 </script>
 </body>
