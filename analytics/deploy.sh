@@ -49,6 +49,17 @@ PY
 echo "== schema =="
 $W d1 execute "$DBNAME" --remote --file analytics/schema.sql -y -c "$CFG" 2>&1 | tail -5
 
+# Column added 2026-12-26 (tutorial drop-off step). CREATE TABLE IF NOT
+# EXISTS above does not add it to an existing database, and the Worker
+# insert names it, so add it before deploying when it is missing.
+COLS="$($W d1 execute "$DBNAME" --remote --command "PRAGMA table_info(events);" -y -c "$CFG" 2>/dev/null || echo '')"
+if printf '%s' "$COLS" | grep -q prop_tutorial_step; then
+  echo "prop_tutorial_step already present"
+else
+  echo "== add prop_tutorial_step column =="
+  $W d1 execute "$DBNAME" --remote --command "ALTER TABLE events ADD COLUMN prop_tutorial_step TEXT;" -y -c "$CFG" 2>&1 | tail -5
+fi
+
 echo "== secret =="
 SECRETS="$($W secret list -c "$CFG" 2>/dev/null || echo '[]')"
 if printf '%s' "$SECRETS" | grep -q ANALYTICS_SALT; then

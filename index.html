@@ -1085,6 +1085,8 @@ h2,h3{letter-spacing:.02em}
 #garTutorialPrompt button{border-radius:999px;padding:11px 20px;font-size:14px;font-weight:700;min-height:44px}
 #garTutorialPrompt .gt-prompt-yes{background:var(--accent,#f5b942);border-color:var(--accent,#f5b942);color:#14100a}
 #garTutorialPrompt .gt-prompt-no{background:transparent;color:var(--text,#eef1f6)}
+#garTutorial .gt-fly{position:absolute;z-index:6;transform:translate(-50%,-50%);padding:5px 12px;border-radius:999px;background:var(--accent,#f5b942);color:#14100a;font-size:14px;font-weight:800;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.45);white-space:nowrap}
+.tabs [data-tab].gt-tab-pulse{outline:3px solid var(--accent,#f5b942);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#garTutorial .gt-finger{animation:none}#garTutorial .gt-frame{transition:none}}
 </style>
 </head>
@@ -3281,6 +3283,7 @@ const ANALYTICS_EVENTS = Object.freeze([
   "share_prompt_click", "feedback_open", "feedback_send",
   "language_switch", "piano_size_switch", "whimsy",
   "favorite_add", "favorites_open",
+  "tutorial_start", "tutorial_complete", "tutorial_skip",
 ]);
 
 const CHORD_NAME_RE = /^[A-G](#|b)?[A-Za-z0-9#+\-()]{0,12}(\/[A-G](#|b)?)?$/;
@@ -3292,6 +3295,9 @@ const PROP_RULES = {
   category: ["request", "bug", "other"],
   language: ["en", "ja", "zh-Hant"],
   size: ["medium", "large", "full"],
+  // Tutorial drop-off step only ("0" = declined the first-visit
+  // prompt, "1".."10" = step shown when skipped). No content.
+  tutorial_step: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
 };
 
 function bucketCount(n) {
@@ -3575,7 +3581,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-25-tutorial1";
+const APP_VERSION = "2026-12-26-tutorial2";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -6799,6 +6805,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-26-tutorial-ten-steps", date: "2026-12-26", title: "使い方の案内が10ステップになりました",
+    body: "どのタブで何ができるか、押したらどうなるかが分かる案内になりました。パネル右上の？からいつでも見直せます。" },
   { id: "2026-12-25-tutorial", date: "2026-12-25", title: "初めての人向けに使い方の案内を追加しました",
     body: "検索から逆引き、スケッチ、保存までの流れを画面の上で案内します。パネル右上の？からいつでも見直せます。" },
   { id: "2026-12-23-split-duplicate", date: "2026-12-23", title: "分割の中でも複製と入れ替えができるようになりました",
@@ -8072,10 +8080,14 @@ track("page_view", {});
 })();
 </script>
 <script id="gar-tutorial-script">
-/* Tutorial (2026-12-25): first-visit spotlight walkthrough on the real
-   screen, replayable from the ? button inside each tab panel. Steps follow Ryota's
-   order: search, reverse lookup, reverse -> sketch, play the sketch,
-   swap bars, sketch -> reverse, favorite star, save.
+/* Tutorial (2026-12-25, 10 steps 2026-12-26): first-visit spotlight
+   walkthrough on the real screen, replayable from the ? button inside
+   each tab panel. Steps follow Ryota's order: search, pick a tab,
+   reverse lookup, reverse -> sketch, play the sketch, swap bars,
+   sketch -> reverse, favorite star, save, reopen from Saved (folders
+   mentioned there). Start / complete / skip (with the step shown)
+   are counted anonymously; no chord names or content are sent, and
+   analytics opt-out is honoured by track() itself.
    Half hands-on: safe controls stay tappable through the spotlight
    hole; the sketch runs on a demo progression and the player's own
    sketch, reverse shape, tab and scroll are restored on exit.
@@ -8091,14 +8103,16 @@ track("page_view", {});
       promptYes: "見る", promptNo: "今はいい",
       next: "次へ", back: "戻る", skip: "スキップ", finish: "おわり",
       steps: [
-        ["検索する", "ルートと種類を選ぶと、コードが引ける。実際に触ってみて。"],
-        ["逆引きする", "指板をタップして形を作ると、コード名が分かる。今は見本の形が置いてある。"],
-        ["スケッチに入れる", "+スケッチで、今のコードを小節に入れられる。"],
-        ["スケッチを鳴らす", "再生ボタンで進行が鳴る。左が最初から、右が選んだ場所から。"],
-        ["入れ替える", "小節を長押しして、別の小節へ運ぶと入れ替わる。"],
-        ["逆引きに戻す", "小節のこのボタンで、コードを逆引きへ送れる。"],
-        ["お気に入り", "星を押すと、その形をお気に入りに残せる。保存タブで見られる。"],
-        ["保存する", "名前を付けて保存すると、保存タブに残る。あとは自由に引いてみて。"]
+        ["検索タブで探す", "ここは検索タブ。ルートと種類を選ぶと押さえ方が見えて、音も聴ける。気に入ったコードは後でスケッチへ送れる。"],
+        ["タブを選ぶ", "上のタブで画面が切り替わる。検索・スケール・逆引きでコードを探し、スケッチで進行を組み、保存に残す。"],
+        ["逆引きタブで調べる", "ここは逆引きタブ。指板をタップして形を作ると、その形のコード名が分かる。今は見本の形を置いてある。"],
+        ["スケッチに入れる", "+スケッチを押すと、今のコードがスケッチタブの小節へ飛んで入る。進行はスケッチタブで組み立てていく。"],
+        ["スケッチタブで鳴らす", "ここはスケッチタブ。再生を押すと小節のコードが順に鳴る。左は最初から、右は選んだ小節から。"],
+        ["小節を入れ替える", "スケッチタブで小節を長押しして別の小節へ運ぶと入れ替わる。進行の順番は後から直せる。"],
+        ["逆引きに戻す", "小節のこのボタンを押すと、コードが逆引きタブへ戻る。指板の上で押さえ方を確かめ直せる。"],
+        ["お気に入り★", "星を押すと、その形が保存タブのお気に入りへ飛んで集まる。次の耳コピですぐ取り出せる。"],
+        ["保存する", "保存を押すと、進行が保存タブへ飛んで残る。名前を付ければ、後からそのまま開ける。"],
+        ["保存から開く", "ここは保存タブ。フォルダで分けることもできる。開くと進行がそのままスケッチタブへ戻る。あとは自由にコードを探してくれ。"]
       ]
     },
     en: {
@@ -8108,14 +8122,16 @@ track("page_view", {});
       promptYes: "Show me", promptNo: "Not now",
       next: "Next", back: "Back", skip: "Skip", finish: "Done",
       steps: [
-        ["Search", "Pick a root and a type, and the chord is yours. Try touching it."],
-        ["Name a shape", "Tap the fretboard to build a shape and its chord name appears. A sample shape is placed for you."],
-        ["Into the sketch", "+ Sketch puts this chord into a bar."],
-        ["Play the sketch", "The play buttons sound the progression. Left is from the start, right is from the selected bar."],
-        ["Swap bars", "Long-press a bar and carry it onto another bar to swap them."],
-        ["Back to reverse", "This button on a bar sends its chord back to reverse lookup."],
-        ["Favorite", "Tap the star to keep that shape as a favorite. You will find it in the Saved tab."],
-        ["Save", "Save it with a name and it stays in the Saved tab. Now go find your own chords."]
+        ["Search in the Search tab", "This is the Search tab. Pick a root and a type to see fingerings and hear the chord. A chord you like can go into your sketch later."],
+        ["Pick a tab", "The tabs up top switch screens: find chords in Search, Scale and Name a shape, build a progression in Compose, and keep it in Saved."],
+        ["Look it up in Name a shape", "This is the Name a shape tab. Tap the fretboard to build a shape and its chord name appears. A sample shape is placed for you."],
+        ["Put it in the sketch", "Press + Compose and the current chord flies into a bar in the Compose tab, where the progression comes together."],
+        ["Play it in the Compose tab", "This is the Compose tab. Press play and the chords in the bars sound in order. Left is from the start, right is from the selected bar."],
+        ["Swap bars", "In the Compose tab, long-press a bar and carry it onto another bar to swap them, so you can fix the order later."],
+        ["Send it back to Name a shape", "This button on a bar sends the chord back to the Name a shape tab, where you can check the fingering on the fretboard again."],
+        ["Favorite ★", "Press the star and that shape flies into Favorites in the Saved tab, ready to pull out next time you copy a song by ear."],
+        ["Save it", "Press Save and the progression flies into the Saved tab and stays there. Give it a name and you can reopen it just as it was."],
+        ["Reopen from Saved", "This is the Saved tab. You can sort progressions into folders too. Opening one brings it back into the Compose tab just as it was. Now go find your own chords."]
       ]
     },
     "zh-Hant": {
@@ -8125,14 +8141,16 @@ track("page_view", {});
       promptYes: "看一下", promptNo: "先不用",
       next: "下一步", back: "上一步", skip: "跳過", finish: "完成",
       steps: [
-        ["搜尋", "選根音和種類，就能找到和弦。實際碰碰看。"],
-        ["逆向查詢", "點指板做出形狀，和弦名稱就會出現。現在先放了一個範例形狀。"],
-        ["放入草稿", "+草稿可以把現在的和弦放進小節。"],
-        ["播放草稿", "播放按鈕會讓進行響起來。左邊是從頭，右邊是從選取的小節。"],
-        ["交換小節", "長按小節，拖到另一個小節上就能交換。"],
-        ["送回逆向查詢", "小節上的這個按鈕，可以把和弦送回逆向查詢。"],
-        ["我的最愛", "按星星就能把這個形狀留成最愛，在保存分頁裡看得到。"],
-        ["保存", "取個名字保存下來，就會留在保存分頁。接下來自由地找和弦吧。"]
+        ["在搜尋分頁搜尋", "這裡是搜尋分頁。選根音和種類，就能看到按法並聽到聲音。喜歡的和弦之後可以送到草稿。"],
+        ["選分頁", "上面的分頁切換畫面：在搜尋、音階、反查和弦找和弦，在草稿組成進行，再留在已儲存。"],
+        ["在反查和弦分頁查詢", "這裡是反查和弦分頁。點指板做出形狀，那個形狀的和弦名稱就會出現。現在先放了一個範例形狀。"],
+        ["放入草稿", "按 + Compose，現在的和弦會飛進草稿分頁的小節，進行就在草稿分頁裡組起來。"],
+        ["在草稿分頁播放", "這裡是草稿分頁。按播放，小節裡的和弦會依序響起。左邊是從頭，右邊是從選取的小節。"],
+        ["交換小節", "在草稿分頁長按小節並拖到另一個小節上就能交換，之後也能修正進行的順序。"],
+        ["送回反查和弦", "按小節上的這個按鈕，和弦會回到反查和弦分頁，可以在指板上重新確認按法。"],
+        ["我的最愛", "按星星，那個形狀會飛進已儲存分頁的最愛裡，下次抓歌時能馬上拿出來。"],
+        ["保存", "按保存，進行會飛進已儲存分頁並留下來。取個名字，之後就能原樣再開啟。"],
+        ["從已儲存開啟", "這裡是已儲存分頁。也能用資料夾分類，按下開啟，進行就會原樣回到草稿分頁。接下來自由地找和弦吧。"]
       ]
     }
   };
@@ -8182,9 +8200,11 @@ track("page_view", {});
   var STEPS = [
     { tab: "search", touch: true,
       target: function () { return q("#panel-search .controls"); } },
+    { tab: "search", touch: true,
+      target: function () { return q(".tabs"); } },
     { tab: "reverse", touch: true, setup: setupReverseDemo,
       target: function () { return document.getElementById("reverseBoard"); } },
-    { tab: "reverse", touch: true, setup: setupReverseDemo,
+    { tab: "reverse", touch: true, setup: setupReverseDemo, fly: { to: "compose", label: "Cmaj7" },
       target: function () { return document.getElementById("reverseToCompose"); } },
     { tab: "compose", touch: true, setup: setupDemo,
       target: function () { return q("#panel-compose .compose-row-play"); } },
@@ -8194,10 +8214,18 @@ track("page_view", {});
       } },
     { tab: "compose", touch: true, setup: setupDemo,
       target: function () { return q('#barGrid [data-bar="0"] .bar-reverse-btn'); } },
-    { tab: "compose", touch: false, setup: setupDemo,
+    { tab: "compose", touch: false, setup: setupDemo, fly: { to: "saved", label: "★" },
       target: function () { return q('#barGrid [data-bar="0"] .fav-star'); } },
-    { tab: "compose", touch: false, setup: setupDemo,
-      target: function () { return document.getElementById("quickSaveBtn"); } }
+    { tab: "compose", touch: false, setup: setupDemo, fly: { to: "saved", label: "♪" },
+      target: function () { return document.getElementById("quickSaveBtn"); } },
+    /* Saved tab: show only, so nothing is opened, renamed or deleted.
+       Frame the folder tree plus the first saved progression when one
+       exists; first-time players see the tree and the empty note. */
+    { tab: "saved", touch: false,
+      target: function () {
+        return unionRect([q("#savedList .folder-tree-li"),
+                          q("#savedList > li:not(.folder-tree-li)")]);
+      } }
   ];
 
   /* ---- overlay DOM ---- */
@@ -8260,6 +8288,49 @@ track("page_view", {});
     el.finger.style.top = Math.min(vh - 130, b - 6) + "px";
   }
 
+
+  /* Result made visible: on the +sketch / favorite / save steps a
+     small chip flies from the button to the tab it lands in, and
+     that tab pulses. Show-only steps stay show-only: the blocker
+     catches the tap and only the chip moves, nothing is saved or
+     favorited. Plays once when the step appears and again on tap. */
+  function flyChip() {
+    var step = STEPS[state.index];
+    if (!state.active || !step.fly) return;
+    if (root.querySelector(".gt-fly")) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var target = step.target();
+    var from = target && target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+    var destBtn = document.querySelector('.tabs [data-tab="' + step.fly.to + '"]');
+    if (!from || !destBtn) return;
+    var to = destBtn.getBoundingClientRect();
+    var chip = document.createElement("div");
+    chip.className = "gt-fly"; chip.textContent = step.fly.label;
+    chip.setAttribute("aria-hidden", "true");
+    chip.style.left = (from.left + from.width / 2) + "px";
+    chip.style.top = (from.top + from.height / 2) + "px";
+    root.appendChild(chip);
+    var dx = (to.left + to.width / 2) - (from.left + from.width / 2);
+    var dy = (to.top + to.height / 2) - (from.top + from.height / 2);
+    var anim = chip.animate([
+      { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+      { transform: "translate(calc(-50% + " + dx * 0.55 + "px), calc(-50% + " + (dy * 0.55 - 46) + "px)) scale(1.12)", opacity: 1, offset: 0.55 },
+      { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(.55)", opacity: 0.15 }
+    ], { duration: 780, easing: "cubic-bezier(.3,.7,.4,1)" });
+    anim.onfinish = function () {
+      chip.remove();
+      destBtn.classList.add("gt-tab-pulse");
+      setTimeout(function () { destBtn.classList.remove("gt-tab-pulse"); }, 650);
+    };
+  }
+  el.blocker.addEventListener("click", flyChip);
+  document.addEventListener("click", function (e) {
+    if (!state.active) return;
+    var step = STEPS[state.index];
+    if (step.fly && step.touch && e.target.closest && e.target.closest("#reverseToCompose"))
+      flyChip();
+  }, true);
+
   function showStep() {
     var step = STEPS[state.index], text = L();
     if (step.setup) step.setup();
@@ -8291,6 +8362,8 @@ track("page_view", {});
         var t2 = step.target();
         var r2 = t2 && t2.getBoundingClientRect ? t2.getBoundingClientRect() : t2;
         if (r2) place(r2, step.touch);
+        if (step.fly) { var flyIndex = state.index;
+          setTimeout(function () { if (state.index === flyIndex) flyChip(); }, 500); }
       });
     });
   }
@@ -8329,6 +8402,13 @@ track("page_view", {});
   }
 
   function markSeen() { try { localStorage.setItem(SEEN_KEY, "1"); } catch (e) {} }
+  /* Anonymous counts only: start, complete, and skip with the step
+     that was showing. track() drops everything else and sends
+     nothing when analytics is off. */
+  function count(event, step) {
+    if (typeof track === "function")
+      track(event, step === undefined ? {} : { tutorial_step: String(step) });
+  }
   function start() {
     if (state.active) return;
     prompt.hidden = true;
@@ -8337,11 +8417,14 @@ track("page_view", {});
     state.active = true;
     state.index = 0;
     root.hidden = false;
+    count("tutorial_start");
     showStep();
     el.next.focus();
   }
-  function end() {
+  function end(completed) {
     if (!state.active) { prompt.hidden = true; markSeen(); return; }
+    if (completed) count("tutorial_complete");
+    else count("tutorial_skip", state.index + 1);
     state.active = false;
     root.hidden = true;
     markSeen();
@@ -8350,7 +8433,7 @@ track("page_view", {});
   }
   function next() {
     if (!state.active) return;
-    if (state.index >= STEPS.length - 1) { end(); return; }
+    if (state.index >= STEPS.length - 1) { end(true); return; }
     state.index++; showStep();
   }
   function back() {
@@ -8359,12 +8442,12 @@ track("page_view", {});
   }
   el.next.addEventListener("click", next);
   el.back.addEventListener("click", back);
-  el.skip.addEventListener("click", end);
+  el.skip.addEventListener("click", function () { end(false); });
   root.addEventListener("touchmove", function (e) {
     if (e.target.classList && e.target.classList.contains("gt-dim")) e.preventDefault();
   }, { passive: false });
   document.addEventListener("keydown", function (e) {
-    if (state.active && e.key === "Escape") end();
+    if (state.active && e.key === "Escape") end(false);
   });
   var resizeTimer = null;
   window.addEventListener("resize", function () {
@@ -8439,6 +8522,7 @@ track("page_view", {});
   prompt.querySelector(".gt-prompt-yes").addEventListener("click", start);
   prompt.querySelector(".gt-prompt-no").addEventListener("click", function () {
     prompt.hidden = true; markSeen();
+    count("tutorial_skip", 0);
   });
 
   function maybeAsk() {

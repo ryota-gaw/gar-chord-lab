@@ -16,6 +16,7 @@
 
 export const ALLOWED_EVENTS = new Set([
   "favorite_add", "favorites_open",
+  "tutorial_start", "tutorial_complete", "tutorial_skip",
   "page_view", "session_start", "tab_view", "instrument_switch",
   "chord_add", "progression_play", "progression_save", "progression_load",
   "reverse_lookup", "share", "share_prompt_show", "share_prompt_close",
@@ -35,6 +36,9 @@ const PROP_RULES = {
   size: ["medium", "large", "full"],
   bars_bucket: ["1-4", "5-8", "9+"],
   saved_count_bucket: ["0", "1", "2-5", "6-20", "21+"],
+  // Tutorial drop-off step only ("0" = declined the first-visit
+  // prompt, "1".."10" = step shown when skipped). No content.
+  tutorial_step: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"],
 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -198,8 +202,8 @@ export async function handleRequest(request, env) {
        received_at, page_path, language, country, referrer_domain,
        utm_source, utm_medium, utm_campaign, device_class, is_new_visitor,
        prop_tab, prop_instrument, prop_method, prop_category, prop_size,
-       prop_bars_bucket, prop_saved_count_bucket
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       prop_bars_bucket, prop_saved_count_bucket, prop_tutorial_step
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     event.event_id, visitorHash, sessionHash, event.event_name, jstDate(now),
     now, event.page_path, event.language, country, event.referrer_domain,
@@ -208,7 +212,8 @@ export async function handleRequest(request, env) {
     event.props.tab || null, event.props.instrument || null,
     event.props.method || null, event.props.category || null,
     event.props.size || null, event.props.bars_bucket || null,
-    event.props.saved_count_bucket || null
+    event.props.saved_count_bucket || null,
+    event.props.tutorial_step || null
   ).run();
 
   await env.DB.prepare(

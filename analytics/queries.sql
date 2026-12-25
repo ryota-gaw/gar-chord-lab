@@ -102,3 +102,12 @@ ORDER BY count DESC LIMIT 30;
 SELECT progression, count FROM progression_stats
 WHERE month = '2026-12' AND count >= 20
 ORDER BY count DESC LIMIT 30;
+
+-- 10. Tutorial funnel: starts, completes, skips, and the step shown
+-- when skipped ("0" = declined the first-visit prompt).
+SELECT event_name, COUNT(*) AS n FROM events
+WHERE event_name IN ('tutorial_start', 'tutorial_complete', 'tutorial_skip')
+GROUP BY event_name;
+SELECT prop_tutorial_step, COUNT(*) AS skips FROM events
+WHERE event_name = 'tutorial_skip'
+GROUP BY prop_tutorial_step ORDER BY prop_tutorial_step;

@@ -23,8 +23,12 @@ CREATE TABLE IF NOT EXISTS events (
   prop_category TEXT,
   prop_size TEXT,
   prop_bars_bucket TEXT,
-  prop_saved_count_bucket TEXT
+  prop_saved_count_bucket TEXT,
+  prop_tutorial_step TEXT   -- tutorial drop-off step "0".."10", no content
 );
+-- Existing databases created before 2026-12-26 need the new column once:
+--   ALTER TABLE events ADD COLUMN prop_tutorial_step TEXT;
+-- analytics/deploy.sh runs it when the column is missing.
 CREATE INDEX IF NOT EXISTS idx_events_date ON events (event_date_jst);
 CREATE INDEX IF NOT EXISTS idx_events_name_date ON events (event_name, event_date_jst);
 CREATE INDEX IF NOT EXISTS idx_events_visitor ON events (visitor_hash, event_date_jst);
@@ -61,4 +65,12 @@ CREATE TABLE IF NOT EXISTS progression_stats (
   progression TEXT NOT NULL,
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (month, progression)
+);
+
+-- Player headcount: one row per anonymous browser ID (salted hash
+-- only), kept beyond the 400-day raw-event retention so the public
+-- count only grows. No names, no records.
+CREATE TABLE IF NOT EXISTS players (
+  visitor_hash TEXT PRIMARY KEY,
+  first_seen_at INTEGER NOT NULL
 );
