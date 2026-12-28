@@ -3637,7 +3637,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-29-community1";
+const APP_VERSION = "2026-12-29-community2";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -6940,8 +6940,6 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
-  { id: "2026-12-29-custom-icon", date: "2026-12-29", title: "プロフィールに好きな画像をアイコンにできるようになりました",
-    body: "プロフィールのアイコンに自分の画像を使えるようになりました。だれかのコード進行では、使ってる人の顔ぶれも見られます。" },
   { id: "2026-12-26-tutorial-ten-steps", date: "2026-12-26", title: "使い方の案内が10ステップになりました",
     body: "どのタブで何ができるか、押したらどうなるかが分かる案内になりました。パネル右上の？からいつでも見直せます。" },
   { id: "2026-12-25-tutorial", date: "2026-12-25", title: "初めての人向けに使い方の案内を追加しました",
@@ -7607,7 +7605,6 @@ track("page_view", {});
     $("gpIcons").innerHTML =
       (st.customIcon ? '<button type="button" data-gp-icon="__custom" aria-pressed="' +
         (st.icon === "__custom") + '" aria-label="カスタム画像"><img src="' + st.customIcon + '" alt=""></button>' : "") +
-      '<button type="button" class="gp-icon-upload" id="gpIconUpload" aria-label="画像をアップロード">画像をアップロード</button>' +
       (st.customIcon ? '<button type="button" class="gp-icon-upload" data-gp-icon-remove="1">画像を消す</button>' : "") +
       ICONS.map(function (ic) {
       return '<button type="button" data-gp-icon="' + ic + '" aria-pressed="' +
@@ -7741,7 +7738,12 @@ track("page_view", {});
   /* Custom icon: centre-crop to a square and shrink to 128px on this
      device, then keep it as a small JPEG data URL inside the profile
      bundle (about 6 KB for a typical photo/illustration, measured
-     against the 5 MB localStorage budget). It is never uploaded. */
+     against the 5 MB localStorage budget). It is never uploaded.
+     NOTE 2026-12-29: the upload entry point was withdrawn the same
+     day it shipped; custom icons are parked as a paid-feature
+     candidate. A custom icon already saved on a device still
+     displays and can be removed, but no new one can be set. To
+     revive, restore the gpIconUpload button in the icon picker. */
   $("gpIconFile").addEventListener("change", function () {
     var file = $("gpIconFile").files && $("gpIconFile").files[0];
     $("gpIconFile").value = "";
