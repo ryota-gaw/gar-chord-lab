@@ -27,10 +27,10 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"GAR CHORD LAB","alternateName":["がるこーど","がるこーどらぼ","GAR CHORD","CHORD LAB"],"applicationCategory":"MusicApplication","operatingSystem":"Web","author":{"@type":"Organization","name":"GAR STUDIO"},"description":"Fretboard chord finder, guitar TAB voicing dictionary and chord progression sketchpad for composers, producers and guitarists.","inLanguage":["en","ja","zh-Hant"]}
 </script>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b0e14">
@@ -680,6 +680,23 @@ button.fav-star[aria-pressed="true"]{color:var(--accent);background:rgba(11,14,2
 .community-modal p{color:var(--muted);margin:0 auto 16px;max-width:320px}
 .community-close{position:absolute;top:12px;right:12px;width:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:10px;font-size:16px}
 .community-share{border-radius:999px;padding:9px 26px}
+.community-list{display:flex;flex-direction:column;gap:8px;margin:14px auto 0;max-width:340px;text-align:left}
+.community-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:rgba(23,30,44,.58)}
+.community-item img.ci-img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.community-item .ci-emoji{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--panel2);flex:none}
+.community-item .ci-default{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:rgba(255,255,255,.82);flex:none}
+.community-item .ci-default svg{width:24px;height:24px}
+.community-item .ci-main{min-width:0}
+.community-item .ci-name{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gp-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.gar-profile-chip .gp-icon img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.gp-icons button img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.gp-icons button.gp-icon-upload{font-size:12px;width:auto;padding:0 12px;border-radius:999px}
+button.community-item{width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+button.community-item:hover{border-color:var(--accent2)}
+.community-dev-backdrop{position:fixed;inset:0;background:rgba(4,6,10,.55);z-index:68}
+.community-dev-backdrop[hidden],.community-dev-modal[hidden]{display:none}
+.community-dev-modal{z-index:69}
 .community-choices{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:12px}
 .community-choices button{border-radius:999px;padding:7px 14px;font-size:13px}
 @media (max-width:760px){
@@ -1164,6 +1181,7 @@ h2,h3{letter-spacing:.02em}
         <span class="gaw-peer-icon-wrap"><img id="gawPeerImg" class="gaw-peer-img" alt="" aria-hidden="true"><span class="gaw-peer-dot" aria-hidden="true"></span></span>
         <span class="gaw-peer-text"><span class="gaw-peer-name">Gaw</span><span class="gaw-peer-title">開発の相棒</span></span>
       </button>
+      <button id="ryotaPeer" class="peer-player" type="button" aria-haspopup="dialog" aria-controls="communityModal" aria-label="Ryotaのコード進行"><span class="gaw-peer-icon-wrap"><img id="ryotaPeerImg" class="gaw-peer-img" src="data:image/jpeg;base64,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" alt="" aria-hidden="true"></span><span class="gaw-peer-text"><span class="gaw-peer-name">Ryota</span></span></button>
       <button class="peer-player" type="button" aria-haspopup="dialog" aria-controls="communityModal" aria-label="aoのコード進行"><span class="peer-default-icon" data-tone="1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6z"/></svg></span><span class="gaw-peer-text"><span class="gaw-peer-name">ao</span></span></button>
       <button class="peer-player" type="button" aria-haspopup="dialog" aria-controls="communityModal" aria-label="soraのコード進行"><span class="peer-default-icon" data-tone="2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6z"/></svg></span><span class="gaw-peer-text"><span class="gaw-peer-name">sora</span></span></button>
       <button class="peer-player" type="button" aria-haspopup="dialog" aria-controls="communityModal" aria-label="renのコード進行"><span class="peer-default-icon" data-tone="3" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6z"/></svg></span><span class="gaw-peer-text"><span class="gaw-peer-name">ren</span></span></button>
@@ -1466,6 +1484,7 @@ h2,h3{letter-spacing:.02em}
     <p data-i18n="communityBody">This feature is still in development. If more people start using it, we might be able to build it. Want to cheer it on?</p>
     <button id="communityShare" class="primary community-share" type="button" data-i18n="communitySupport">Cheer it on</button>
     <p id="communityPlayers" class="community-players" hidden></p>
+    <div id="communityList" class="community-list"></div>
     <div id="communityChoices" class="community-choices" hidden>
       <button type="button" data-share="mail" data-i18n="shareByMail">Share by email</button>
       <button type="button" data-share="x" data-i18n="shareOnX">Share on X</button>
@@ -1473,6 +1492,16 @@ h2,h3{letter-spacing:.02em}
       <button type="button" data-share="copy" data-i18n="copyLink">Copy link</button>
       <span id="communityStatus" class="share-status" role="status"></span>
     </div>
+  </section>
+  <!-- FIXED-ENTRY NOTICE: tapping a pinned sample row only shows this
+       in-development popup. It never loads, plays or opens the sample
+       progression, and it is not connected to any saved data. -->
+  <div id="communityDevBackdrop" class="community-dev-backdrop" hidden></div>
+  <section id="communityDevModal" class="panel community-modal community-dev-modal" role="alertdialog" aria-modal="true" aria-labelledby="communityDevTitle" hidden>
+    <button id="communityDevClose" class="community-close" type="button" aria-label="Close">✕</button>
+    <h2 id="communityDevTitle" data-i18n="communityTitle">Someone's chord progressions</h2>
+    <p data-i18n="communityBody">This feature is still in development. If more people start using it, we might be able to build it. Want to cheer it on?</p>
+    <button id="communityDevShare" class="primary community-share" type="button" data-i18n="communitySupport">Cheer it on</button>
   </section>
 </main>
 
@@ -3096,6 +3125,7 @@ const I18N = {
     communityPlayers: "{count} people are using GAR CHORD LAB",
     communityBody: "This feature is still in development. If more people start using it, we might be able to build it. Want to cheer it on?",
     communitySupport: "Cheer it on",
+    unnamedProfile: "No name",
     tabSearch: "Search", tabFretboard: "Fretboard", searchTitle: "Chord search", relatedChords: "Related chords", progressionHints: "Progression hints", score: "Score", degreeLabel: "Degrees", noteLabel: "Notes", tabCompose: "Compose", tabChords: "Scale", tabReverse: "Name a shape", tabSaved: "Saved", tabFeedback: "Feedback",
     composeTitle: "Progression sketchpad", bars: "Bars", tempo: "Tempo", loop: "Loop", click: "Click",
     play: "Play", playFromStart: "Play from the start", playFromSelected: "Play from the selected bar", playFromStartShort: "From start", playFromSelectedShort: "From here", stop: "Stop", clear: "Clear", undo: "Undo", redo: "Redo",
@@ -3146,6 +3176,7 @@ const I18N = {
     communityPlayers: "がるこーどを使ってる人 {count}人",
     communityBody: "機能開発中だ。ユーザーがもっと増えたら作れるかもしれない。応援してみるか？",
     communitySupport: "応援する",
+    unnamedProfile: "名称未設定",
     tabSearch: "検索", tabFretboard: "指板表", searchTitle: "コード検索", relatedChords: "関連コード", progressionHints: "進行ヒント", score: "楽譜", degreeLabel: "度数", noteLabel: "音名", tabCompose: "スケッチ", tabChords: "スケール", tabReverse: "逆引き", tabSaved: "保存", tabFeedback: "意見箱",
     composeTitle: "スケッチ", bars: "小節", tempo: "テンポ", loop: "ループ", click: "クリック",
     play: "再生", playFromStart: "最初から再生", playFromSelected: "選択位置から再生", playFromStartShort: "最初から", playFromSelectedShort: "ここから", stop: "停止", clear: "クリア", undo: "1つ戻す", redo: "1つ進める",
@@ -3196,6 +3227,7 @@ const I18N = {
     communityPlayers: "正在使用 GAR CHORD LAB 的人 {count} 人",
     communityBody: "功能還在開發中。如果使用者再多一點，或許就能做出來。要應援一下嗎？",
     communitySupport: "應援",
+    unnamedProfile: "無名稱",
     tabSearch: "搜尋", tabFretboard: "指板表", searchTitle: "和弦搜尋", relatedChords: "相關和弦", progressionHints: "進行提示", score: "樂譜", degreeLabel: "級數", noteLabel: "音名", tabCompose: "草稿", tabChords: "音階", tabReverse: "反查和弦", tabSaved: "已儲存", tabFeedback: "意見箱",
     composeTitle: "進行草稿", bars: "小節", tempo: "速度", loop: "循環", click: "節拍器",
     play: "播放", playFromStart: "從頭播放", playFromSelected: "從選取位置播放", playFromStartShort: "從頭", playFromSelectedShort: "從這裡", stop: "停止", clear: "清除", undo: "復原", redo: "重做",
@@ -3287,6 +3319,28 @@ const ANALYTICS_EVENTS = Object.freeze([
 ]);
 
 const CHORD_NAME_RE = /^[A-G](#|b)?[A-Za-z0-9#+\-()]{0,12}(\/[A-G](#|b)?)?$/;
+const AUTHOR_ICONS = ["🎸", "🎹", "🐺", "🌙", "⭐", "🌿", "☕", "🔥", "🎧", "🌊"];
+// Author identity for shared progressions: only the display name and
+// icon kind the user picked for their public profile. A custom image
+// is never sent (icon: "custom" only); the Worker does not store any
+// of this yet, so other players cannot see it until the server side
+// lands (see the community proposal notes).
+function cleanAuthor(author) {
+  if (!author || typeof author !== "object") return null;
+  const name = String(author.name || "").replace(/[<>&"'\u0000-\u001f]/g, "").trim().slice(0, 24);
+  const icon = AUTHOR_ICONS.includes(author.icon) ? author.icon
+    : author.icon === "custom" ? "custom" : null;
+  if (!name && !icon) return null;
+  return { ...(name ? { name } : {}), ...(icon ? { icon } : {}) };
+}
+function currentAuthor() {
+  try {
+    const p = JSON.parse(localStorage.getItem("gar-profile-test-v1") || "null");
+    if (!p) return null;
+    return { name: p.name || "",
+      icon: p.icon === "__custom" ? "custom" : p.icon || "" };
+  } catch { return null; }
+}
 
 const PROP_RULES = {
   tab: ["chords", "search", "scale", "reverse", "compose", "saved", "fretboard"],
@@ -3472,7 +3526,7 @@ function createAnalytics(options = {}) {
   // Chord popularity counters: names only, never linked to the
   // visitor/session IDs above. `progression` must only be passed when
   // the user explicitly opted in to sharing it for anonymous stats.
-  function shareStats({ chords = [], progression = null } = {}) {
+  function shareStats({ chords = [], progression = null, author = null } = {}) {
     if (!enabled()) return false;
     const clean = (list, max) => (Array.isArray(list) ? list : [])
       .filter((c) => typeof c === "string" && CHORD_NAME_RE.test(c)).slice(0, max);
@@ -3480,9 +3534,11 @@ function createAnalytics(options = {}) {
     const cleanProgression = progression ? clean(progression, 16) : null;
     if (!cleanChords.length && !(cleanProgression && cleanProgression.length >= 2)) return false;
     const statsUrl = endpoint.replace(/\/events$/, "/stats");
+    const cleanAuthorValue = progression ? cleanAuthor(author) : null;
     send({ chords: cleanChords,
       ...(cleanProgression && cleanProgression.length >= 2
-        ? { progression: cleanProgression } : {}) }, statsUrl);
+        ? { progression: cleanProgression } : {}),
+      ...(cleanAuthorValue ? { author: cleanAuthorValue } : {}) }, statsUrl);
     return true;
   }
 
@@ -3498,7 +3554,7 @@ function createAnalytics(options = {}) {
     }
   }
 
-  return { track, shareStats, enabled, optedOut, setOptOut };
+  return { track, shareStats, enabled, optedOut, setOptOut, currentAuthor };
 }
 
 const analytics = createAnalytics({
@@ -3581,7 +3637,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-28-icon1";
+const APP_VERSION = "2026-12-29-community1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -5729,8 +5785,21 @@ $("saveForm").addEventListener("submit", (e) => {
   savedFolderFilter = folderId;
   track("progression_save", { saved_count: items.length });
   const barChords = flattenBars(compose.bars).filter((b) => b && !b.unnamed).map((b) => chordName(b));
+  const shareOn = $("shareStatsOptIn").checked;
   analytics.shareStats({ chords: barChords,
-    progression: $("shareStatsOptIn").checked ? barChords : null });
+    progression: shareOn ? barChords : null,
+    author: shareOn ? analytics.currentAuthor() : null });
+  if (shareOn && barChords.length >= 2) {
+    try {
+      const prof = JSON.parse(localStorage.getItem("gar-profile-test-v1") || "null") || {};
+      const mine = JSON.parse(localStorage.getItem("gar-community-local") || "[]");
+      mine.unshift({ name: (prof.name || "").trim(), prog: barChords.slice(0, 16),
+        icon: prof.icon && prof.icon !== "__custom" ? prof.icon : "",
+        customIcon: prof.icon === "__custom" && prof.customIcon ? prof.customIcon : "",
+        at: Date.now() });
+      localStorage.setItem("gar-community-local", JSON.stringify(mine.slice(0, 20)));
+    } catch {}
+  }
   renderSaved();
   setSaveOpen(false);
   const tab = document.querySelector('.tabs [data-tab="saved"]');
@@ -6656,13 +6725,68 @@ function renderCommunityPlayers() {
 }
 function loadCommunityPlayers() {
   if (communityPlayerCount) { renderCommunityPlayers(); return; }
+  if (typeof fetch !== "function") return;
   fetch("https://analytics.garchordlab.com/players").then((r) => r.ok ? r.json() : null)
     .then((d) => { if (d && Number.isFinite(d.players) && d.players > 0) { communityPlayerCount = d.players; renderCommunityPlayers(); } })
     .catch(() => {});
 }
+// Pinned rows. Display only: icon + name, no progression text, and never
+// read from (or written to) the user's saved progressions. Tapping a
+// pinned row only opens the in-development notice (see below); it never
+// loads, plays or opens any progression.
+const COMMUNITY_FIXED = [
+  { name: "Gaw", kind: "gaw", fixed: true },
+  { name: "Ryota", kind: "ryota", fixed: true },
+];
+function communityLocalEntries() {
+  try { const v = JSON.parse(localStorage.getItem("gar-community-local") || "[]"); return Array.isArray(v) ? v : []; }
+  catch { return []; }
+}
+function communityIconHtml(entry) {
+  if (entry.kind === "gaw") {
+    const art = document.querySelector(".community-modal .gaw-art");
+    return art && art.getAttribute("src") ? `<img class="ci-img" src="${art.getAttribute("src")}" alt="">` : '<span class="ci-emoji">🐺</span>';
+  }
+  if (entry.kind === "ryota") {
+    const img = $("ryotaPeerImg");
+    return img && img.getAttribute("src") ? `<img class="ci-img" src="${img.getAttribute("src")}" alt="">` : '<span class="ci-emoji">🎸</span>';
+  }
+  if (entry.customIcon) return `<img class="ci-img" src="${entry.customIcon}" alt="">`;
+  if (entry.icon) return `<span class="ci-emoji">${escapeHtml(entry.icon)}</span>`;
+  return '<span class="ci-default" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6z"/></svg></span>';
+}
+function renderCommunityList() {
+  const wrap = $("communityList");
+  if (!wrap) return;
+  const rows = [...COMMUNITY_FIXED, ...communityLocalEntries()];
+  wrap.innerHTML = rows.map((entry) => {
+    const inner = `
+      ${communityIconHtml(entry)}
+      <span class="ci-main">
+        <span class="ci-name">${escapeHtml(entry.name || "") || t("unnamedProfile")}</span>
+      </span>`;
+    // Pinned rows are buttons whose only action is the in-development
+    // notice. Local (own-device) entries stay plain, non-interactive rows.
+    return entry.fixed
+      ? `<button type="button" class="community-item ci-fixed">${inner}</button>`
+      : `<div class="community-item">${inner}</div>`;
+  }).join("");
+  wrap.querySelectorAll(".ci-fixed").forEach((btn) => {
+    btn.addEventListener("click", () => setCommunityDevNotice(true));
+  });
+}
+// In-development notice shown over the community popup when a pinned
+// sample row is tapped. It deliberately does nothing with the row's
+// progression: no load, no playback, no detail view.
+function setCommunityDevNotice(open) {
+  $("communityDevModal").hidden = !open;
+  $("communityDevBackdrop").hidden = !open;
+  if (open) $("communityDevClose").focus();
+}
 function setCommunityOpen(open, trigger) {
   if (trigger) communityTrigger = trigger;
-  if (open) loadCommunityPlayers();
+  if (!open) setCommunityDevNotice(false);
+  if (open) { loadCommunityPlayers(); renderCommunityList(); }
   $("communityModal").hidden = !open;
   $("communityBackdrop").hidden = !open;
   if (open) {
@@ -6679,6 +6803,14 @@ document.querySelectorAll(".peer-player").forEach((btn) => {
 });
 $("communityClose").addEventListener("click", () => setCommunityOpen(false));
 $("communityBackdrop").addEventListener("click", () => setCommunityOpen(false));
+$("communityDevClose").addEventListener("click", () => setCommunityDevNotice(false));
+$("communityDevBackdrop").addEventListener("click", () => setCommunityDevNotice(false));
+$("communityDevShare").addEventListener("click", async () => {
+  if (await tryNativeShare() === "unavailable") {
+    setCommunityDevNotice(false);
+    $("communityChoices").hidden = false;
+  }
+});
 $("communityShare").addEventListener("click", async () => {
   if (await tryNativeShare() === "unavailable")
     $("communityChoices").hidden = false;
@@ -6694,7 +6826,10 @@ $("communityChoices").querySelectorAll("[data-share]").forEach((btn) => {
 });
 document.addEventListener("keydown", (e) => {
   if ($("communityModal").hidden) return;
-  if (e.key === "Escape") { setCommunityOpen(false); return; }
+  if (e.key === "Escape") {
+    if (!$("communityDevModal").hidden) { setCommunityDevNotice(false); return; }
+    setCommunityOpen(false); return;
+  }
   if (e.key !== "Tab") return;
   const focusables = [...$("communityModal").querySelectorAll("button:not([disabled])")]
     .filter((el) => el.offsetParent !== null);
@@ -6805,6 +6940,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-29-custom-icon", date: "2026-12-29", title: "プロフィールに好きな画像をアイコンにできるようになりました",
+    body: "プロフィールのアイコンに自分の画像を使えるようになりました。だれかのコード進行では、使ってる人の顔ぶれも見られます。" },
   { id: "2026-12-26-tutorial-ten-steps", date: "2026-12-26", title: "使い方の案内が10ステップになりました",
     body: "どのタブで何ができるか、押したらどうなるかが分かる案内になりました。パネル右上の？からいつでも見直せます。" },
   { id: "2026-12-25-tutorial", date: "2026-12-25", title: "初めての人向けに使い方の案内を追加しました",
@@ -6926,6 +7063,7 @@ track("page_view", {});
     <button id="gpSaveProfile" class="primary" type="button">保存する</button>
   </div>
   <div class="gp-row gp-icons gp-editor" id="gpIcons" hidden></div>
+  <input id="gpIconFile" type="file" accept="image/*" hidden>
   <div class="gp-row gp-titles gp-editor" id="gpTitlesWrap" hidden><span id="gpTitles" style="display:contents"></span></div>
   <h3>自分の記録</h3>
   <div class="gp-stats">
@@ -6981,7 +7119,7 @@ track("page_view", {});
     var now = Date.now();
     return { schemaVersion:1, localPlayerId:newLocalId(),
              createdAt:now, updatedAt:now, garId:null, linkedAt:null,
-             name:"", icon:"🎸", titleId:"", plays:0, lifetimeSaves:0,
+             name:"", icon:"🎸", customIcon:"", titleId:"", plays:0, lifetimeSaves:0,
              useSeconds:0, sketchAdds:0, unlocked:{}, favorites:[],
              chordPlays:{}, tabSeconds:{}, tabVisits:{},
              instrumentPlays:{}, hourPlays:{} };
@@ -7447,7 +7585,8 @@ track("page_view", {});
   function render() {
     var name = st.name || "名称未設定";
     var title = currentTitle();
-    $("gpChipIcon").textContent = st.icon;
+    if (st.icon === "__custom" && st.customIcon) $("gpChipIcon").innerHTML = '<img src="' + st.customIcon + '" alt="">';
+    else $("gpChipIcon").textContent = st.icon;
     $("gpChipName").textContent = name;
     $("gpChipTitle").textContent = title || "称号なし";
     var li = levelInfo(xpTotal());
@@ -7457,14 +7596,20 @@ track("page_view", {});
     $("gpLv").textContent = "Lv." + li.lv;
     $("gpXpNext").textContent = "（次のレベルまで あと " + (li.need - li.into) + " XP）";
     $("gpModalBarFill").style.width = Math.round(li.ratio * 100) + "%";
-    $("gpAvatar").textContent = st.icon;
+    if (st.icon === "__custom" && st.customIcon) $("gpAvatar").innerHTML = '<img src="' + st.customIcon + '" alt="">';
+    else $("gpAvatar").textContent = st.icon;
     $("gpHeadName").textContent = name;
     $("gpTitleBtn").textContent = title ? "称号：" + title : "称号なし";
     var input = $("gpNameInput");
     var draft = input ? input.value : null;
     if (input && document.activeElement !== input) input.value = st.name;
     else if (input && draft !== null) input.value = draft;
-    $("gpIcons").innerHTML = ICONS.map(function (ic) {
+    $("gpIcons").innerHTML =
+      (st.customIcon ? '<button type="button" data-gp-icon="__custom" aria-pressed="' +
+        (st.icon === "__custom") + '" aria-label="カスタム画像"><img src="' + st.customIcon + '" alt=""></button>' : "") +
+      '<button type="button" class="gp-icon-upload" id="gpIconUpload" aria-label="画像をアップロード">画像をアップロード</button>' +
+      (st.customIcon ? '<button type="button" class="gp-icon-upload" data-gp-icon-remove="1">画像を消す</button>' : "") +
+      ICONS.map(function (ic) {
       return '<button type="button" data-gp-icon="' + ic + '" aria-pressed="' +
         (st.icon === ic) + '" aria-label="アイコン ' + ic + '">' + ic + "</button>";
     }).join("");
@@ -7585,8 +7730,40 @@ track("page_view", {});
     if (st.name) unlock("profile", false);
   });
   $("gpIcons").addEventListener("click", function (e) {
+    if (e.target.closest("#gpIconUpload")) { $("gpIconFile").click(); return; }
+    if (e.target.closest("[data-gp-icon-remove]")) {
+      st.customIcon = ""; if (st.icon === "__custom") st.icon = "🎸";
+      save(); render(); return;
+    }
     var b = e.target.closest("[data-gp-icon]"); if (!b) return;
     st.icon = b.getAttribute("data-gp-icon"); save(); setEditor(null); render();
+  });
+  /* Custom icon: centre-crop to a square and shrink to 128px on this
+     device, then keep it as a small JPEG data URL inside the profile
+     bundle (about 6 KB for a typical photo/illustration, measured
+     against the 5 MB localStorage budget). It is never uploaded. */
+  $("gpIconFile").addEventListener("change", function () {
+    var file = $("gpIconFile").files && $("gpIconFile").files[0];
+    $("gpIconFile").value = "";
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        var canvas = document.createElement("canvas");
+        canvas.width = 128; canvas.height = 128;
+        canvas.getContext("2d").drawImage(img,
+          (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side,
+          0, 0, 128, 128);
+        st.customIcon = canvas.toDataURL("image/jpeg", 0.82);
+        st.icon = "__custom";
+        save(); setEditor(null); render();
+      } catch (err) {}
+      URL.revokeObjectURL(url);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); };
+    img.src = url;
   });
   $("gpTitles").addEventListener("click", function (e) {
     var b = e.target.closest("[data-gp-title]"); if (!b) return;
