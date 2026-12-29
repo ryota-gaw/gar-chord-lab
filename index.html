@@ -3637,7 +3637,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-29-community2";
+const APP_VERSION = "2026-12-29-community3";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -5789,17 +5789,10 @@ $("saveForm").addEventListener("submit", (e) => {
   analytics.shareStats({ chords: barChords,
     progression: shareOn ? barChords : null,
     author: shareOn ? analytics.currentAuthor() : null });
-  if (shareOn && barChords.length >= 2) {
-    try {
-      const prof = JSON.parse(localStorage.getItem("gar-profile-test-v1") || "null") || {};
-      const mine = JSON.parse(localStorage.getItem("gar-community-local") || "[]");
-      mine.unshift({ name: (prof.name || "").trim(), prog: barChords.slice(0, 16),
-        icon: prof.icon && prof.icon !== "__custom" ? prof.icon : "",
-        customIcon: prof.icon === "__custom" && prof.customIcon ? prof.customIcon : "",
-        at: Date.now() });
-      localStorage.setItem("gar-community-local", JSON.stringify(mine.slice(0, 20)));
-    } catch {}
-  }
+  // 2026-12-29: own shared progressions are no longer kept on-device for
+  // the community popup. The community feature is not open yet, so the
+  // popup shows only the pinned Gaw / Ryota rows; the share still sends
+  // the author info to /stats for statistics only (never displayed).
   renderSaved();
   setSaveOpen(false);
   const tab = document.querySelector('.tabs [data-tab="saved"]');
@@ -6738,10 +6731,6 @@ const COMMUNITY_FIXED = [
   { name: "Gaw", kind: "gaw", fixed: true },
   { name: "Ryota", kind: "ryota", fixed: true },
 ];
-function communityLocalEntries() {
-  try { const v = JSON.parse(localStorage.getItem("gar-community-local") || "[]"); return Array.isArray(v) ? v : []; }
-  catch { return []; }
-}
 function communityIconHtml(entry) {
   if (entry.kind === "gaw") {
     const art = document.querySelector(".community-modal .gaw-art");
@@ -6751,25 +6740,22 @@ function communityIconHtml(entry) {
     const img = $("ryotaPeerImg");
     return img && img.getAttribute("src") ? `<img class="ci-img" src="${img.getAttribute("src")}" alt="">` : '<span class="ci-emoji">🎸</span>';
   }
-  if (entry.customIcon) return `<img class="ci-img" src="${entry.customIcon}" alt="">`;
-  if (entry.icon) return `<span class="ci-emoji">${escapeHtml(entry.icon)}</span>`;
   return '<span class="ci-default" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.2-6 8-6s6.8 2 8 6z"/></svg></span>';
 }
 function renderCommunityList() {
   const wrap = $("communityList");
   if (!wrap) return;
-  const rows = [...COMMUNITY_FIXED, ...communityLocalEntries()];
+  // Only the pinned rows are shown. Own shared progressions are not
+  // listed: the community feature is not open yet (2026-12-29).
+  const rows = [...COMMUNITY_FIXED];
   wrap.innerHTML = rows.map((entry) => {
     const inner = `
       ${communityIconHtml(entry)}
       <span class="ci-main">
         <span class="ci-name">${escapeHtml(entry.name || "") || t("unnamedProfile")}</span>
       </span>`;
-    // Pinned rows are buttons whose only action is the in-development
-    // notice. Local (own-device) entries stay plain, non-interactive rows.
-    return entry.fixed
-      ? `<button type="button" class="community-item ci-fixed">${inner}</button>`
-      : `<div class="community-item">${inner}</div>`;
+    // Pinned rows are buttons whose only action is the in-development notice.
+    return `<button type="button" class="community-item ci-fixed">${inner}</button>`;
   }).join("");
   wrap.querySelectorAll(".ci-fixed").forEach((btn) => {
     btn.addEventListener("click", () => setCommunityDevNotice(true));
