@@ -739,6 +739,23 @@ button.community-item:hover{border-color:var(--accent2)}
 .header-top .feedback-open{flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:999px;color:var(--muted)}
 .header-top .feedback-open svg{width:19px;height:19px;display:block}
 .header-top .feedback-open:hover{color:var(--text);border-color:var(--accent)}
+.inbox-wrap{position:relative;display:inline-flex}
+.header-top .inbox-open{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.header-top .inbox-open svg{width:19px;height:19px;display:block}
+.header-top .inbox-open:hover{color:var(--text);border-color:var(--accent)}
+.header-top .inbox-badge{top:-3px;right:-3px}
+/* Letters box (inbox) modal: list of letters, tap one to read it. */
+.inbox-list{display:grid;gap:10px;margin-top:12px}
+.inbox-item{border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow:hidden}
+.inbox-item.unread{border-color:var(--accent)}
+.inbox-head{display:grid;gap:3px;width:100%;text-align:left;background:none;border:0;padding:11px 13px;cursor:pointer;color:var(--text)}
+.inbox-kind-row{display:flex;align-items:center;gap:8px}
+.inbox-kind{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--accent);border:1px solid var(--accent);border-radius:999px;padding:1px 8px}
+.inbox-date{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em}
+.inbox-item-title{font-weight:700;font-size:14px}
+.inbox-item.unread .inbox-item-title::after{content:" ●";color:#e5484d;font-size:10px;vertical-align:2px}
+.inbox-body{padding:0 13px 12px;color:var(--muted);font-size:13.5px;line-height:1.65;white-space:pre-wrap}
+.inbox-body[hidden]{display:none}
 .header-top .studio-link{white-space:nowrap}
 /* Player rail: stories-like row of other players beside you */
 .gaw-peer-wrap{position:relative;flex:0 1 224px;min-width:0;margin-left:auto;display:flex;align-items:center;padding:5px 7px;border:1px solid var(--line);border-radius:15px;background:rgba(23,30,44,.58);overflow:hidden}
@@ -796,7 +813,7 @@ button.community-item:hover{border-color:var(--accent2)}
   .header-top .brand-text{font-size:11px;letter-spacing:.02em}
   .header-top .dev-links{font-size:12px}
   .header-top .dev-row{gap:4px}
-  .lang-globe,.header-top .news-open,.header-top .feedback-open,.header-top .share-open{width:34px;height:34px;border-radius:999px}
+  .lang-globe,.header-top .news-open,.header-top .feedback-open,.header-top .inbox-open,.header-top .share-open{width:34px;height:34px;border-radius:999px}
   .lang-globe svg{width:18px;height:18px}
   .header-top .studio-link{font-size:10px;letter-spacing:0}
   .gar-profile-chip{max-width:calc(100% - 88px)}
@@ -816,7 +833,7 @@ button.community-item:hover{border-color:var(--accent2)}
   .header-top .brand-mark{width:26px;height:26px;font-size:16px}
   .header-top .brand-text{font-size:10.5px;letter-spacing:.025em}
   .header-top .dev-row{gap:3px}
-  .lang-globe,.header-top .news-open,.header-top .feedback-open,.header-top .share-open{width:32px;height:32px}
+  .lang-globe,.header-top .news-open,.header-top .feedback-open,.header-top .inbox-open,.header-top .share-open{width:32px;height:32px}
   .header-top .studio-link{font-size:9.5px}
   .gaw-peer-wrap{min-width:72px}
   .peer-player{flex-basis:40px}
@@ -893,7 +910,7 @@ button.gp-stat::after{content:"›";position:absolute;right:10px;top:8px;color:v
 @media(max-width:380px){
   .header-top .brand-text{font-size:10.5px;letter-spacing:.02em}
   .header-top .dev-row{gap:3px}
-  .lang-globe,.header-top .news-open,.header-top .feedback-open,.header-top .share-open{width:31px;height:31px;border-radius:999px}
+  .lang-globe,.header-top .news-open,.header-top .feedback-open,.header-top .inbox-open,.header-top .share-open{width:31px;height:31px;border-radius:999px}
   .header-top .studio-link{font-size:9.5px}
 }
 .gp-note{color:var(--muted);font-size:12px;margin-top:14px}
@@ -1153,6 +1170,9 @@ h2,h3{letter-spacing:.02em}
         <span id="newsPanel" class="news-panel" hidden></span>
       </span>
       <button id="feedbackOpen" class="feedback-open" type="button" aria-label="Feedback" title="Feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.2 13.8"/><path d="M21 3 14.6 21l-4.4-7.2L3 9.4 21 3z"/></svg></button>
+      <span class="inbox-wrap">
+        <button id="inboxOpen" class="inbox-open" type="button" aria-haspopup="dialog" aria-label="Letters" title="Letters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg><span id="inboxBadge" class="news-badge inbox-badge" hidden></span></button>
+      </span>
       <span class="share-wrap">
         <button id="shareOpen" class="share-open" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Share" title="Share"><span aria-hidden="true">❤</span></button>
         <span id="shareMenu" class="share-menu" role="menu" hidden>
@@ -1459,6 +1479,14 @@ h2,h3{letter-spacing:.02em}
       <button type="submit" class="primary" data-i18n="fbSend">Send</button>
       <p id="fbStatus" class="note" role="status"></p>
     </form>
+  </section>
+
+  <!-- LETTERS BOX (inbox): official letters + personal replies -->
+  <div id="inboxBackdrop" class="feedback-backdrop" hidden></div>
+  <section id="panel-inbox" class="panel feedback-modal inbox-modal" role="dialog" aria-modal="true" aria-labelledby="inboxHeading" hidden>
+    <button id="inboxClose" class="feedback-close" type="button" aria-label="Close">✕</button>
+    <h2 id="inboxHeading" data-i18n="inboxTitle">Letters</h2>
+    <div id="inboxList" class="inbox-list"></div>
   </section>
 
   <!-- SHARE PROMPT (once, after a few minutes of use) -->
@@ -3153,6 +3181,16 @@ const I18N = {
     fbSent: "Thanks — your feedback was sent.",
     fbFailed: "Sending failed. Your message was stored in your browser instead.",
     fbLimit: "Looks like you already sent a few today. Try again tomorrow.",
+    inboxTitle: "Letters",
+    inboxEmpty: "No letters yet. Official notes and replies to your feedback will arrive here.",
+    inboxKindOfficial: "From GAR CHORD LAB",
+    inboxKindReply: "A reply to you",
+    inboxKindThanks: "Thank-you letter",
+    fbSentNote: "An achievement opened, and a thank-you letter arrived in the letter box at the top right.",
+    inboxThanksTitle: "Thanks for your feedback",
+    inboxThanksBody: "Got it — thank you. I read every message that comes in. When a reply is needed, it will arrive in this letter box. Keep them coming.",
+    inboxTierThanksTitle: "Thanks — that's {count} from you",
+    inboxTierThanksBody: "Thanks for sending feedback {count} times. I read all of it. Replies will arrive in this letter box.",
     namePlaceholder: "Name this progression", memoPlaceholder: "Memo (optional)",
     guitar: "Guitar", piano: "Piano", instrument: "Instrument",
     acoustic: "Acoustic", electric: "Electric", epiano: "E-piano", grand: "Grand",
@@ -3204,6 +3242,16 @@ const I18N = {
     fbSent: "ありがとう。意見を送った。",
     fbFailed: "送信に失敗したため、このブラウザの中に保存した。",
     fbLimit: "今日はもう送ったみたいだ。また明日頼む。",
+    inboxTitle: "お手紙",
+    inboxEmpty: "まだ手紙はない。公式からのお知らせや、要望への返信はここに届く。",
+    inboxKindOfficial: "公式からのお知らせ",
+    inboxKindReply: "あなたへの返信",
+    inboxKindThanks: "お礼の手紙",
+    fbSentNote: "実績が開いて、お礼の手紙が右上の手紙の箱に届いた。",
+    inboxThanksTitle: "要望ありがとう",
+    inboxThanksBody: "受け取ったぞ。届いた要望は全部読んでる。返信が必要なものは、この手紙の箱に届くことがある。これからも気軽に送ってくれ。",
+    inboxTierThanksTitle: "要望{count}回目、ありがとう",
+    inboxTierThanksBody: "要望を{count}回も送ってくれてありがとう。全部読んでる。返信はこの手紙の箱に届く。",
     namePlaceholder: "進行の名前", memoPlaceholder: "メモ（任意）",
     guitar: "ギター", piano: "ピアノ", instrument: "楽器",
     acoustic: "アコギ", electric: "エレキ", epiano: "エレピ", grand: "グランド",
@@ -3255,6 +3303,16 @@ const I18N = {
     fbSent: "謝謝，意見已送出。",
     fbFailed: "送出失敗，已改存於這個瀏覽器裡。",
     fbLimit: "今天好像已經送過了，明天再來吧。",
+    inboxTitle: "信件",
+    inboxEmpty: "還沒有信件。官方通知和意見回覆會送到這裡。",
+    inboxKindOfficial: "官方通知",
+    inboxKindReply: "給你的回覆",
+    inboxKindThanks: "感謝信",
+    fbSentNote: "成就已解鎖，感謝信已送到右上角的信件箱。",
+    inboxThanksTitle: "謝謝你的意見",
+    inboxThanksBody: "收到了，謝謝你。送來的意見我都會看。需要回覆時，會送到這個信件箱。歡迎繼續告訴我。",
+    inboxTierThanksTitle: "第{count}次意見，謝謝你",
+    inboxTierThanksBody: "謝謝你送了{count}次意見，我全都看了。回覆會送到這個信件箱。",
     namePlaceholder: "進行名稱", memoPlaceholder: "備註（可選）",
     guitar: "吉他", piano: "鋼琴", instrument: "樂器",
     acoustic: "木吉他", electric: "電吉他", epiano: "電鋼琴", grand: "平台鋼琴",
@@ -3637,7 +3695,7 @@ $("langSelect").addEventListener("change", (e) => {
 // JS in memory (buttons look current but behave old). Check the served
 // page for this build's marker; if it is gone, offer a reload. Bump
 // APP_VERSION on every publish.
-const APP_VERSION = "2026-12-29-community3";
+const APP_VERSION = "2026-12-29-inbox1";
 let updateNoticeShown = false;
 async function checkForUpdate() {
   if (updateNoticeShown || !/^https?:$/.test(location.protocol)) return;
@@ -6861,6 +6919,10 @@ $("feedbackForm").addEventListener("submit", async (e) => {
     category: $("fbCategory").dataset.value || "request",
     name: $("fbName").value.trim(),
     message: $("fbMessage").value.trim(),
+    // Anonymous player ID (localPlayerId) so a personal reply can be
+    // delivered back to this browser's letter box via /inbox. No name
+    // or contact info is attached; the ID is a random local value.
+    player_id: inboxPid(),
     lang, createdAt: new Date().toISOString(),
   };
   if (!payload.message) return;
@@ -6895,7 +6957,19 @@ $("feedbackForm").addEventListener("submit", async (e) => {
     const data = await res.json().catch(() => ({}));
     if (!res.ok || data.success === false) throw new Error(String(res.status));
     store.set("gar-feedback-sent", { date: todayKey, count: sentToday() + 1 });
-    $("fbStatus").textContent = t("fbSent");
+    // Incentive loop: count lifetime successful sends on this device,
+    // open the feedback achievements, and deliver a thank-you letter
+    // to the letter box on the 1st / 3rd / 10th send.
+    const totalSent = (Number(store.get("gar-feedback-total", 0)) || 0) + 1;
+    store.set("gar-feedback-total", totalSent);
+    if (window.__garProfile && window.__garProfile.unlock) {
+      if (totalSent >= 1) window.__garProfile.unlock("firstFeedback");
+      if (totalSent >= 3) window.__garProfile.unlock("feedback3");
+      if (totalSent >= 10) window.__garProfile.unlock("feedback10");
+    }
+    const letterArrived = totalSent === 1 || totalSent === 3 || totalSent === 10;
+    if (letterArrived) addLocalThanksLetter(totalSent);
+    $("fbStatus").textContent = t("fbSent") + (letterArrived ? " " + t("fbSentNote") : "");
     $("fbMessage").value = "";
     track("feedback_send", { category: payload.category });
   } catch {
@@ -6926,6 +7000,8 @@ applyLang();
 
 // ---- news: release patches / blog updates, read state in this browser only ----
 const NEWS_ITEMS = [
+  { id: "2026-12-29-inbox", date: "2026-12-29", title: "お手紙ボックスを追加しました",
+    body: "右上の封筒のボタンから、開発者からのお知らせや、要望への返信が届くようになりました。意見箱から要望を送ると、実績も開きます。" },
   { id: "2026-12-26-tutorial-ten-steps", date: "2026-12-26", title: "使い方の案内が10ステップになりました",
     body: "どのタブで何ができるか、押したらどうなるかが分かる案内になりました。パネル右上の？からいつでも見直せます。" },
   { id: "2026-12-25-tutorial", date: "2026-12-25", title: "初めての人向けに使い方の案内を追加しました",
@@ -7024,6 +7100,141 @@ function initNews() {
 }
 
 initNews();
+
+// ---- letters box (inbox): official letters + personal replies ----
+// Server letters come from the analytics Worker's GET /inbox, fetched
+// only when analytics is on (same rule as events and /players). The
+// address is the anonymous localPlayerId from the profile bundle,
+// which the feedback form now attaches to submissions, so a reply can
+// find its way back to this browser. Thank-you letters generated on
+// this device when feedback is sent live locally (gar-inbox-local)
+// and are merged into the same list. Read state stays on the device.
+const INBOX_ENDPOINT = "https://analytics.garchordlab.com/inbox";
+let inboxServerLetters = [];
+let inboxFetchedPid = null;
+function inboxPid() {
+  try {
+    const p = JSON.parse(localStorage.getItem("gar-profile-test-v1") || "null");
+    return p && p.localPlayerId ? String(p.localPlayerId) : "";
+  } catch { return ""; }
+}
+function inboxLocalLetters() { return store.get("gar-inbox-local", []); }
+function inboxReadIds() { return store.get("gar-inbox-read", []); }
+function inboxAllLetters() {
+  const server = inboxServerLetters.map((l) => ({
+    id: "srv-" + l.id, kind: l.kind, title: l.title, body: l.body,
+    createdAt: Number(l.created_at) || 0,
+  }));
+  return [...server, ...inboxLocalLetters()]
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+function renderInboxBadge() {
+  const badge = $("inboxBadge");
+  if (!badge) return;
+  const read = inboxReadIds();
+  const unread = inboxAllLetters().filter((l) => !read.includes(String(l.id))).length;
+  badge.hidden = unread === 0;
+  badge.textContent = unread ? String(unread) : "";
+}
+function inboxKindLabel(kind) {
+  return t(kind === "reply" ? "inboxKindReply"
+    : kind === "thanks" ? "inboxKindThanks" : "inboxKindOfficial");
+}
+function renderInboxList() {
+  const wrap = $("inboxList");
+  if (!wrap) return;
+  const letters = inboxAllLetters();
+  const read = inboxReadIds();
+  if (!letters.length) {
+    wrap.innerHTML = `<p class="note">${escapeHtml(t("inboxEmpty"))}</p>`;
+    return;
+  }
+  wrap.innerHTML = letters.map((l) => {
+    const d = new Date(l.createdAt || Date.now());
+    const date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const isRead = read.includes(String(l.id));
+    return `<div class="inbox-item${isRead ? "" : " unread"}" data-inbox-id="${escapeHtml(String(l.id))}">
+      <button type="button" class="inbox-head" aria-expanded="false">
+        <span class="inbox-kind-row"><span class="inbox-kind">${escapeHtml(inboxKindLabel(l.kind))}</span><span class="inbox-date">${date}</span></span>
+        <span class="inbox-item-title">${escapeHtml(l.title || "")}</span>
+      </button>
+      <div class="inbox-body" hidden>${escapeHtml(l.body || "")}</div>
+    </div>`;
+  }).join("");
+  wrap.querySelectorAll(".inbox-item").forEach((item) => {
+    const head = item.querySelector(".inbox-head");
+    const body = item.querySelector(".inbox-body");
+    head.addEventListener("click", () => {
+      const opening = body.hidden;
+      body.hidden = !opening;
+      head.setAttribute("aria-expanded", String(opening));
+      if (opening) {
+        const ids = inboxReadIds();
+        const id = String(item.dataset.inboxId);
+        if (!ids.includes(id)) { ids.push(id); store.set("gar-inbox-read", ids); }
+        item.classList.remove("unread");
+        renderInboxBadge();
+      }
+    });
+  });
+}
+async function loadInbox() {
+  renderInboxList();
+  renderInboxBadge();
+  if (!analytics.enabled()) return;
+  // The profile bundle (and its localPlayerId) is created by the
+  // profile script, which runs after this script on a first visit, so
+  // the first fetch can go out with no pid. Refetch whenever the pid
+  // appears or changes, otherwise personal replies would never land.
+  const pid = inboxPid();
+  if (inboxFetchedPid === pid) return;
+  try {
+    const r = await fetch(INBOX_ENDPOINT + (pid ? "?pid=" + encodeURIComponent(pid) : ""));
+    if (!r.ok) return;
+    const d = await r.json();
+    if (d && Array.isArray(d.messages)) {
+      inboxServerLetters = d.messages;
+      inboxFetchedPid = pid;
+      renderInboxList();
+      renderInboxBadge();
+    }
+  } catch {}
+}
+function setInboxOpen(open) {
+  $("panel-inbox").hidden = !open;
+  $("inboxBackdrop").hidden = !open;
+  if (open) {
+    loadInbox();
+    const panel = $("panel-inbox");
+    panel.scrollTop = 0;
+    scrollPopupTop(panel);
+    $("inboxClose").focus({ preventScroll: true });
+  }
+}
+$("inboxOpen").addEventListener("click", () => setInboxOpen(true));
+$("inboxClose").addEventListener("click", () => setInboxOpen(false));
+$("inboxBackdrop").addEventListener("click", () => setInboxOpen(false));
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("panel-inbox").hidden) setInboxOpen(false);
+});
+// Thank-you letter generated on this device when feedback is sent
+// (1st send gets the full letter; the 3rd and 10th get a tier letter).
+function addLocalThanksLetter(count) {
+  const letters = inboxLocalLetters();
+  const isTier = count === 3 || count === 10;
+  letters.unshift({
+    id: "local-thanks-" + count,
+    kind: "thanks",
+    title: isTier ? t("inboxTierThanksTitle").replace("{count}", String(count)) : t("inboxThanksTitle"),
+    body: isTier ? t("inboxTierThanksBody").replace("{count}", String(count)) : t("inboxThanksBody"),
+    createdAt: Date.now(),
+  });
+  store.set("gar-inbox-local", letters.slice(0, 20));
+  renderInboxBadge();
+}
+loadInbox();
+window.addEventListener("load", loadInbox);
+
 track("page_view", {});
 
 </script>
@@ -7089,7 +7300,10 @@ track("page_view", {});
     { id:"save5", mark:"🌿", name:"5つの進行", desc:"コード進行を5件保存する", title:"小さな庭の世話人", xp:50 },
     { id:"save10", mark:"🌳", name:"10の進行", desc:"コード進行を10件保存する", title:"進行の庭師", xp:80 },
     { id:"play50", mark:"🎶", name:"50回の響き", desc:"コードを合計50回鳴らす", title:"音と仲良し", xp:50 },
-    { id:"use30", mark:"🍵", name:"ゆっくり30分", desc:"合計30分この道具と過ごす", title:"ゆっくり育つ人", xp:50 }
+    { id:"use30", mark:"🍵", name:"ゆっくり30分", desc:"合計30分この道具と過ごす", title:"ゆっくり育つ人", xp:50 },
+    { id:"firstFeedback", mark:"✉️", name:"はじめての要望", desc:"意見箱から要望を初めて送る", title:"声を届けた人", xp:20 },
+    { id:"feedback3", mark:"📮", name:"3つの要望", desc:"意見箱から要望を3回送る", title:"声の常連", xp:30 },
+    { id:"feedback10", mark:"🗳️", name:"10の要望", desc:"意見箱から要望を10回送る", title:"開発室の常連", xp:50 }
   ];
   /* GAR ID groundwork (2026-12-22): schemaVersion / localPlayerId /
      createdAt / updatedAt / garId / linkedAt let this local bundle be
@@ -7721,15 +7935,17 @@ track("page_view", {});
     var b = e.target.closest("[data-gp-icon]"); if (!b) return;
     st.icon = b.getAttribute("data-gp-icon"); save(); setEditor(null); render();
   });
-  /* Custom icon: centre-crop to a square and shrink to 128px on this
+  /* 【有料機能候補として温存中】カスタムアイコン（画像アップロード）
+     2026-12-29に公開版へ一度出したが、同日に取り下げた（良太の決定:
+     将来の有料機能にまとめる）。実装コードは捨てずにここに残す。
+     現在はアイコン選択UIからアップロードボタン（gpIconUpload）を
+     外して無効化してある。再開するときは、gpIcons の描画に
+     「画像をアップロード」ボタンを戻すだけでよい。
+     保存済みカスタムアイコンの表示・選択・削除は引き続き動く。
+     Custom icon: centre-crop to a square and shrink to 128px on this
      device, then keep it as a small JPEG data URL inside the profile
      bundle (about 6 KB for a typical photo/illustration, measured
-     against the 5 MB localStorage budget). It is never uploaded.
-     NOTE 2026-12-29: the upload entry point was withdrawn the same
-     day it shipped; custom icons are parked as a paid-feature
-     candidate. A custom icon already saved on a device still
-     displays and can be removed, but no new one can be set. To
-     revive, restore the gpIconUpload button in the icon picker. */
+     against the 5 MB localStorage budget). It is never uploaded. */
   $("gpIconFile").addEventListener("change", function () {
     var file = $("gpIconFile").files && $("gpIconFile").files[0];
     $("gpIconFile").value = "";
