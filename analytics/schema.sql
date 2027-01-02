@@ -74,3 +74,36 @@ CREATE TABLE IF NOT EXISTS players (
   visitor_hash TEXT PRIMARY KEY,
   first_seen_at INTEGER NOT NULL
 );
+
+-- Letters box (added 2026-12-29): official announcements and personal
+-- replies to feedback, read by the app via GET /inbox. target is 'all'
+-- for announcements or one anonymous player ID (localPlayerId) for a
+-- personal reply. Rows are inserted by the operator only (wrangler d1
+-- execute); there is no write endpoint. Titles/bodies are operator
+-- authored announcements, not user data.
+CREATE TABLE IF NOT EXISTS inbox_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  target TEXT NOT NULL DEFAULT 'all',
+  kind TEXT NOT NULL DEFAULT 'official',  -- 'official' | 'reply'
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  created_at INTEGER NOT NULL           -- epoch ms
+);
+CREATE INDEX IF NOT EXISTS idx_inbox_target ON inbox_messages (target, created_at);
+
+-- Song requests (added 2027-01-02): songs players asked to have
+-- registered, submitted from the song finder via POST /song-request
+-- with the anonymous player ID (localPlayerId). One row per person
+-- per song: the (title_key, player_id) primary key makes re-sends a
+-- no-op, and GET /song-requests publishes only the per-song totals
+-- (title + artist + people count), never the IDs. title_key is the
+-- normalized "title - artist" key computed by the Worker.
+CREATE TABLE IF NOT EXISTS song_requests (
+  title_key TEXT NOT NULL,
+  title TEXT NOT NULL,
+  artist TEXT NOT NULL,
+  player_id TEXT NOT NULL,
+  created_at INTEGER NOT NULL,          -- epoch ms
+  PRIMARY KEY (title_key, player_id)
+);
+CREATE INDEX IF NOT EXISTS idx_song_requests_key ON song_requests (title_key);

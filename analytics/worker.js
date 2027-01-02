@@ -7,6 +7,9 @@
 //   counters, no visitor/session ID. A progression is counted only
 //   when the client sends one, which happens only on explicit opt-in
 //   at save time. Publication uses a minimum-count threshold.
+// - Song requests (2027-01-02): POST /song-request stores one row per
+//   (song, anonymous player ID) so a song's count is its number of
+//   people; GET /song-requests publishes title + artist + count only.
 // - IP address and User-Agent are used only transiently for bot checks
 //   and are never written to D1. Country comes from Cloudflare request
 //   metadata. Referrer is reduced to a domain; UTM values are cleaned.
@@ -118,6 +121,36 @@ export function sanitizeStats(input) {
     progression: progression && progression.length >= 2 ? progression : null };
 }
 
+export function sanitizeSongRequest(input) {
+  if (!input || typeof input !== "object") return null;
+  const cleanText = (v) => {
+    if (typeof v !== "string") return null;
+    const cleaned = v.replace(/[<>\u0000-\u001F\u007F]/g, "").trim().replace(/\s+/g, " ").slice(0, 100);
+    return cleaned || null;
+  };
+  const title = cleanText(input.title);
+  const artist = cleanText(input.artist);
+  const pid = typeof input.player_id === "string" && /^[A-Za-z0-9-]{1,64}$/.test(input.player_id)
+    ? input.player_id : null;
+  if (!title || !artist || !pid) return null;
+  // Same normalization as the client: lowercase, single spaces,
+  // joined with " - ". Computed here in JS so Unicode case folding
+  // matches the browser exactly.
+  return { title, artist, playerId: pid, key: `${title} - ${artist}`.toLowerCase() };
+}
+
+async function handleSongRequest(input, env, cors) {
+  const req = sanitizeSongRequest(input);
+  if (!req) return new Response("invalid song request", { status: 400, headers: cors });
+  // INSERT OR IGNORE on the (title_key, player_id) primary key: one
+  // request per person per song, re-sends never double-count.
+  await env.DB.prepare(
+    `INSERT OR IGNORE INTO song_requests (title_key, title, artist, player_id, created_at)
+     VALUES (?, ?, ?, ?, ?)`
+  ).bind(req.key, req.title, req.artist, req.playerId, Date.now()).run();
+  return new Response(null, { status: 204, headers: cors });
+}
+
 async function handleStats(input, env, cors) {
   const stats = sanitizeStats(input);
   if (!stats) return new Response("invalid stats", { status: 400, headers: cors });
@@ -153,7 +186,52 @@ export async function handleRequest(request, env) {
     const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM (SELECT visitor_hash FROM events UNION SELECT visitor_hash FROM players)").first();
     return new Response(JSON.stringify({ players: row ? row.n : 0 }), { headers: pub });
   }
-  if (url.pathname !== "/events" && url.pathname !== "/stats") return new Response("not found", { status: 404, headers: cors });
+  if (url.pathname === "/inbox") {
+    // Letters box: official announcements (target 'all') plus personal
+    // replies addressed to one anonymous player ID (the localPlayerId
+    // from the profile bundle, which the feedback form now attaches to
+    // submissions). Read-only here: messages are inserted by the
+    // operator via wrangler D1, never from the browser. The pid is an
+    // unguessable random ID; knowing it is what lets a browser read
+    // its own replies, same trust level as the rest of this system.
+    const pub = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json", "Cache-Control": "public, max-age=60" };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: pub });
+    if (request.method !== "GET") return new Response("method not allowed", { status: 405, headers: pub });
+    const rawPid = url.searchParams.get("pid") || "";
+    const pid = /^[A-Za-z0-9-]{1,64}$/.test(rawPid) ? rawPid : "";
+    const rows = await env.DB.prepare(
+      `SELECT id, kind, title, body, created_at FROM inbox_messages
+       WHERE target = 'all' OR (? <> '' AND target = ?)
+       ORDER BY created_at DESC, id DESC LIMIT 50`
+    ).bind(pid, pid).all();
+    const messages = (rows && rows.results ? rows.results : []).map((m) => ({
+      id: m.id,
+      kind: m.kind === "reply" ? "reply" : "official",
+      title: String(m.title || ""),
+      body: String(m.body || ""),
+      created_at: m.created_at,
+    }));
+    return new Response(JSON.stringify({ messages }), { headers: pub });
+  }
+  if (url.pathname === "/song-requests") {
+    // Shared song-request totals for the "みんなのリクエスト" list:
+    // title + artist as first submitted, and how many distinct people
+    // asked. No player IDs leave the server.
+    const pub = { "Access-Control-Allow-Origin": "*", "Content-Type": "application/json", "Cache-Control": "public, max-age=60" };
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: pub });
+    if (request.method !== "GET") return new Response("method not allowed", { status: 405, headers: pub });
+    const rows = await env.DB.prepare(
+      `SELECT title, artist, COUNT(*) AS count FROM song_requests
+       GROUP BY title_key ORDER BY count DESC, title ASC LIMIT 50`
+    ).all();
+    const requests = (rows && rows.results ? rows.results : []).map((r) => ({
+      title: String(r.title || ""),
+      artist: String(r.artist || ""),
+      count: Number(r.count) || 0,
+    }));
+    return new Response(JSON.stringify({ requests }), { headers: pub });
+  }
+  if (url.pathname !== "/events" && url.pathname !== "/stats" && url.pathname !== "/song-request") return new Response("not found", { status: 404, headers: cors });
   if (request.method === "OPTIONS") {
     return allowedOrigins.includes(origin)
       ? new Response(null, { status: 204, headers: cors })
@@ -177,6 +255,7 @@ export async function handleRequest(request, env) {
   let input;
   try { input = JSON.parse(text); } catch { return new Response("bad json", { status: 400, headers: cors }); }
   if (url.pathname === "/stats") return handleStats(input, env, cors);
+  if (url.pathname === "/song-request") return handleSongRequest(input, env, cors);
   const event = sanitizeEvent(input);
   if (!event) return new Response("invalid event", { status: 400, headers: cors });
 

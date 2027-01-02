@@ -60,6 +60,28 @@ else
   $W d1 execute "$DBNAME" --remote --command "ALTER TABLE events ADD COLUMN prop_tutorial_step TEXT;" -y -c "$CFG" 2>&1 | tail -5
 fi
 
+# Table added 2026-12-29 (letters box). The schema run above creates
+# it (CREATE TABLE IF NOT EXISTS), so this is only a verification that
+# the table really landed before the Worker that reads it deploys.
+TABLES="$($W d1 execute "$DBNAME" --remote --command "SELECT name FROM sqlite_master WHERE type='table' AND name='inbox_messages';" -y -c "$CFG" 2>/dev/null || echo '')"
+if printf '%s' "$TABLES" | grep -q inbox_messages; then
+  echo "inbox_messages table present"
+else
+  echo "ERROR: inbox_messages table missing after schema run" >&2
+  exit 1
+fi
+
+# Table added 2027-01-02 (song requests). Same pattern: the schema
+# run creates it, this only verifies it landed before the Worker
+# that reads and writes it deploys.
+TABLES2="$($W d1 execute "$DBNAME" --remote --command "SELECT name FROM sqlite_master WHERE type='table' AND name='song_requests';" -y -c "$CFG" 2>/dev/null || echo '')"
+if printf '%s' "$TABLES2" | grep -q song_requests; then
+  echo "song_requests table present"
+else
+  echo "ERROR: song_requests table missing after schema run" >&2
+  exit 1
+fi
+
 echo "== secret =="
 SECRETS="$($W secret list -c "$CFG" 2>/dev/null || echo '[]')"
 if printf '%s' "$SECRETS" | grep -q ANALYTICS_SALT; then
